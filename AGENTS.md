@@ -40,6 +40,7 @@ Keep the repo clean, modular, and easy to maintain while protecting long-term UX
 - Keep component props minimal and typed.
 ## Design Consistency Rules
 Maintain a unified look and feel across the app:
+- **Strict Design Adherence:** When a reference design (HTML/CSS/Figma) is provided, match every element exactly (spacing, colors, radii, font sizes, shadows). Do not approximate.
 - **Use theme tokens:** always pull colors, spacing, fonts, and radii from `constants/theme.ts`—never hardcode values.
 - **Consistent spacing:** use a spacing scale (e.g., 4/8/12/16/24) from the theme; avoid magic numbers.
 - **Typography:** stick to the defined font families, sizes, and weights in the theme; add new variants to theme first.
