@@ -136,7 +136,7 @@ describe('sessionDigestStorage (sharded)', () => {
         const listed = await listSessionDigests();
         expect(listed.some((d) => d.sessionId === 'sess_restart')).toBe(true);
 
-        // eslint-disable-next-line no-console
+         
         console.log(
             '[session-digest-diag] after restart getSessionDigest:',
             JSON.stringify(loaded, null, 2),

@@ -120,7 +120,7 @@ describe('sessionRecall', () => {
         expect(block).toContain('Written 2026-07-01');
         expect(block).not.toContain('pasta');
 
-        // eslint-disable-next-line no-console
+         
         console.log('[recall-diag] last month block:\n', block);
     });
 

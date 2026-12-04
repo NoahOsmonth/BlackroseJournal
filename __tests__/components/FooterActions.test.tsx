@@ -7,10 +7,6 @@ import { mockReanimated } from '../mocks/reanimatedMock';
 
 jest.mock('react-native-reanimated', () => mockReanimated());
 
-jest.mock('../../hooks/use-theme-color', () => ({
-    useThemeColor: () => '#111827',
-}));
-
 jest.mock('@expo/vector-icons', () => ({
     MaterialIcons: () => null,
 }));

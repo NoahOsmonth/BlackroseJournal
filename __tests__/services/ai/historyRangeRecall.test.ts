@@ -1,6 +1,10 @@
-import fs from 'fs';
 import { setDayDigestStorageAdapter, resetDayDigestStorageAdapter, clearDayDigests, upsertJournalDayDigest } from '../../../services/memory/dayDigestStorage';
-import { buildRetrievedHistoryContext } from '../../../services/ai/historyPrefetch';
+import {
+    assembleAugmentBlob,
+    buildRetrievedHistoryContext,
+    capAugmentSegments,
+    type AugmentSegment,
+} from '../../../services/ai/historyPrefetch';
 import type { JournalEntry } from '../../../services/journal/journalStorage.types';
 
 function memoryAdapter() {
@@ -52,18 +56,62 @@ describe('historical range recall (week/month windows)', () => {
         expect(ctx).not.toContain('First of month');
     });
 
-    it('falls back to recent digests when the window has none, still framed as history', async () => {
+    it('includes in-window digests for "last month" and frames empty windows as history', async () => {
         const now = new Date(2026, 11, 28, 12, 0, 0);
         await upsertJournalDayDigest(entryForDate('2026-12-05', 'December note'));
+        await upsertJournalDayDigest(entryForDate('2026-09-01', 'September note'));
+
         const ctx = await buildRetrievedHistoryContext('What happened last month?', now);
-        // No digests inside last month's window (12/05 vs ~11/28-12/27): the
-        // response should still be a history-framed block, not a non-history fallback.
-        expect(ctx).toBeDefined();
+        expect(ctx).toContain('## Retrieved history');
+        expect(ctx).toContain('December note');
+        expect(ctx).not.toContain('September note');
+
+        await clearDayDigests();
+        await upsertJournalDayDigest(entryForDate('2026-09-01', 'September note'));
+        const emptyWindowCtx = await buildRetrievedHistoryContext('What happened last month?', now);
+        expect(emptyWindowCtx).toContain('## Retrieved history');
+        expect(emptyWindowCtx).toContain('(no completed sessions on this day)');
+        expect(emptyWindowCtx).not.toContain('September note');
     });
 
-    it('keeps the eager blob capped and whole-line', () => {
-        const source = fs.readFileSync('services/ai/historyPrefetch.ts', 'utf-8');
-        expect(source).toContain('RELATIVE_RANGE_RE');
-        expect(source).toContain('WEEK_DAYS');
+    it('keeps the eager blob capped and trims whole segments in priority order', () => {
+        const header = '## Retrieved history';
+        const highRecall = '- High-similarity recall line about slow mornings and calm focus.';
+        const lowRecall = '- Low-similarity recall line about an unrelated errands checklist.';
+        const olderDigest = 'date: 2026-07-01\nsummary: Older journal entry from the start of the month.';
+        const newerDigest = 'date: 2026-07-10\nsummary: Newer journal entry from the middle of the month.';
+
+        const segments: AugmentSegment[] = [
+            { role: 'fixed', text: header },
+            { role: 'recall', text: highRecall, similarity: 0.9 },
+            { role: 'recall', text: lowRecall, similarity: 0.2 },
+            { role: 'digest', text: olderDigest, dateKey: '2026-07-01' },
+            { role: 'digest', text: newerDigest, dateKey: '2026-07-10' },
+        ];
+
+        // Budget of 62 tokens (~248 chars) drops only the lowest-similarity recall segment.
+        const midKept = capAugmentSegments(segments, 62);
+        const midBlob = assembleAugmentBlob(segments, 62);
+        expect(Math.ceil(midBlob.length / 4)).toBeLessThanOrEqual(62);
+        expect(midBlob).toContain(header);
+        expect(midBlob).toContain(highRecall);
+        expect(midBlob).not.toContain(lowRecall);
+        expect(midBlob).toContain(olderDigest);
+        expect(midBlob).toContain(newerDigest);
+
+        // Tighter budget of 30 tokens (~120 chars) drops recall first, then the oldest digest.
+        const tightKept = capAugmentSegments(segments, 30);
+        const tightBlob = assembleAugmentBlob(segments, 30);
+        expect(Math.ceil(tightBlob.length / 4)).toBeLessThanOrEqual(30);
+        expect(tightBlob).toContain(header);
+        expect(tightBlob).not.toContain(lowRecall);
+        expect(tightBlob).not.toContain(highRecall);
+        expect(tightBlob).not.toContain(olderDigest);
+        expect(tightBlob).toContain(newerDigest);
+
+        // Every surviving segment is preserved intact (no mid-sentence truncation).
+        for (const seg of [...midKept, ...tightKept]) {
+            expect(segments.some((original) => original.text === seg.text)).toBe(true);
+        }
     });
 });

@@ -78,11 +78,6 @@ async function findChatEntry(page) {
   return null;
 }
 
-async function messageCount(page) {
-  // Chat bubbles render as Text nodes; count assistant-looking paragraphs conservatively.
-  return page.locator('[data-testid="chat-message"]').count().catch(() => -1);
-}
-
 async function submitMessage(page, text) {
   const input = page.locator('input[placeholder*="Type your thoughts"], textarea[placeholder*="Type your thoughts"]').first();
   if (!(await input.isVisible({ timeout: 5000 }).catch(() => false))) {

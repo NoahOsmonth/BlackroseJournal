@@ -14,20 +14,6 @@ describe('R2 supersession + fading (R0 ledger pricing)', () => {
     it('keeps R1\'s promotion gains and turns the recorded topical miss into a hit', async () => {
         const delta = await runR2RecallDelta({ llm: false, writeArtifacts: false });
 
-        console.log('[R2 metrics]', JSON.stringify({
-            hitRate: [delta.before.metrics.hitRate.rate, delta.after.metrics.hitRate.rate],
-            precision: [delta.before.metrics.precision.mean, delta.after.metrics.precision.mean],
-            threads: [delta.before.formalThreadIds.length, delta.after.formalThreadIds.length],
-            superseded: delta.supersession.superseded,
-            reproducible: delta.afterReproducible,
-        }));
-        delta.after.rows.forEach((row) => {
-            console.log('[R2 ' + row.probeId + '] hit=' + String(row.hit)
-                + ' selected=' + row.selectedFileIds.length
-                + ' distractors=' + row.selectedDistractors
-                + ' route=' + row.route);
-        });
-
         expect(delta.before.formalThreadIds).toEqual([]);
         expect(delta.after.formalThreadIds.length).toBeGreaterThan(0);
 
@@ -64,7 +50,10 @@ describe('R2 supersession + fading (R0 ledger pricing)', () => {
     });
 
     it('writes the delta artifact when asked', async () => {
-        const delta = await runR2RecallDelta({ llm: false, writeArtifacts: true });
+        const delta = await runR2RecallDelta({
+            llm: false,
+            writeArtifacts: Boolean(process.env.WRITE_PROBE_ARTIFACTS),
+        });
         expect(delta.phase).toBe('R2');
         expect(delta.notes.length).toBeGreaterThan(0);
         expect(delta.selection.length).toBeGreaterThan(0);

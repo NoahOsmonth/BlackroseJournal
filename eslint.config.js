@@ -5,12 +5,10 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    // `.pi/**` is the installed agent harness (own runtime, own lint rules) —
-    // linting it with this config produced 1445 bogus errors.
     // `tmp/**` is gitignored scratch (Playwright probes, one-off audit scripts)
     // and is never imported by app code; linting it failed the required
     // `npm run lint` gate on files that are not part of the build.
-    ignores: ['dist/*', 'dist-prod/*', '.agents/**', '.superpowers/**', '.worktrees/**', '.pi/**', 'tmp/**'],
+    ignores: ['dist/*', 'dist-prod/*', 'tmp/**'],
   },
   {
     // Playwriter snippets are evaluated by the Playwriter CLI, which injects this

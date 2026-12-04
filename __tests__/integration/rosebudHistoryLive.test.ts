@@ -13,7 +13,7 @@ import path from 'path';
 
 import { THERAPIST_SYSTEM_PROMPT } from '../../constants/aiPrompts';
 import { FLOWS, composeSystemPrompt } from '../../features/chat/flows';
-import { completeChat, streamChat, type Message } from '../../services/ai';
+import { streamChat, type Message } from '../../services/ai';
 import { runAgentTurnWithTools } from '../../services/ai/agentLoop';
 import {
     compactConversationIfNeeded,
@@ -156,7 +156,7 @@ describeMaybe('integration: Rosebud prompt + history live', () => {
 
     beforeAll(() => {
         liveMeta = applyLiveEnv();
-        // eslint-disable-next-line no-console
+         
         console.log(
             `[live] provider=${liveMeta.apiBaseUrl} model=${liveMeta.model} today=${getLocalDateKey()}`
         );
@@ -260,28 +260,15 @@ describeMaybe('integration: Rosebud prompt + history live', () => {
             },
         ];
 
-        // Prefer agent loop (tools); fall back to completeChat with prefetch context.
-        let answer = '';
-        let path = 'unknown';
-        try {
-            const agent = await runAgentTurnWithTools({
-                systemPrompt,
-                messages,
-                generation: { temperature: 0.4, maxTokens: 900 },
-            });
-            answer = agent.content.trim();
-            path = agent.usedTools ? 'agent+tools' : 'agent-no-tools';
-        } catch (error) {
-            // eslint-disable-next-line no-console
-            console.warn('[live] agent loop failed, completeChat fallback:', error);
-            const result = await completeChat(messages, systemPrompt, {
-                generation: { temperature: 0.4, maxTokens: 900 },
-            });
-            answer = result.content.trim();
-            path = 'completeChat-fallback';
-        }
+        const agent = await runAgentTurnWithTools({
+            systemPrompt,
+            messages,
+            generation: { temperature: 0.4, maxTokens: 900 },
+        });
+        const answer = agent.content.trim();
+        const path = agent.usedTools ? 'agent+tools' : 'agent-no-tools';
 
-        // eslint-disable-next-line no-console
+         
         console.log(`[live] yesterday path=${path} answer=\n${answer.slice(0, 800)}`);
 
         expect(answer.length).toBeGreaterThan(40);
@@ -327,13 +314,13 @@ describeMaybe('integration: Rosebud prompt + history live', () => {
         }
 
         if (onError.mock.calls.length) {
-            // eslint-disable-next-line no-console
+             
             console.warn('[live] stream error', onError.mock.calls[0]?.[0]);
         }
         expect(onError).not.toHaveBeenCalled();
         expect(onComplete).toHaveBeenCalled();
         const [content] = onComplete.mock.calls[0] as [string, string];
-        // eslint-disable-next-line no-console
+         
         console.log(`[live] rant reply=\n${content.slice(0, 800)}`);
         expect(content.trim().length).toBeGreaterThan(40);
         // Companion should sound engaged, not like a sterile form
@@ -357,7 +344,7 @@ describeMaybe('integration: Rosebud prompt + history live', () => {
             contextWindow: 16_384,
             keepRecent: 6,
         });
-        // eslint-disable-next-line no-console
+         
         console.log(
             `[live] compact before=${before} after=${result.estimatedTokensAfter} compacted=${result.compacted}`
         );

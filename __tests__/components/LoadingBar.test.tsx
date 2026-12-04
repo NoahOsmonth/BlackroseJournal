@@ -3,10 +3,9 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { mockReanimated } from '../mocks/reanimatedMock';
+import { LoadingBar } from '../../components/ui/LoadingBar';
 
 jest.mock('react-native-reanimated', () => mockReanimated());
-
-import { LoadingBar } from '../../components/ui/LoadingBar';
 
 
 describe('LoadingBar', () => {

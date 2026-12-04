@@ -109,7 +109,7 @@ describe('identity name survives session (Memory v2 §9 golden)', () => {
         expect(applied?.preferredName?.value).toBe('Sigurd');
         expect(applied?.preferredName?.pendingCandidate).toBeUndefined();
 
-        // eslint-disable-next-line no-console
+         
         console.log(
             '[identity-diag] Session A store after AI "I am Sigurd":',
             JSON.stringify(applied, null, 2),
@@ -118,7 +118,7 @@ describe('identity name survives session (Memory v2 §9 golden)', () => {
         // Session B: new freeform session prompt weave (fresh buildIdentityContext read).
         const prompt = await composeSessionBPrompt();
 
-        // eslint-disable-next-line no-console
+         
         console.log(
             '[identity-diag] Session B Identity slice:',
             (await buildIdentityContext()) ?? '<EMPTY — bug>',

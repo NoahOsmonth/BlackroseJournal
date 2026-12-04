@@ -2,10 +2,9 @@ import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 import { mockReanimated } from '../mocks/reanimatedMock';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 jest.mock('react-native-reanimated', () => mockReanimated());
-
-import { Skeleton } from '../../components/ui/Skeleton';
 
 
 describe('Skeleton', () => {

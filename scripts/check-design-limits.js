@@ -4,12 +4,12 @@
 /**
  * check-design-limits.js
  *
- * Scans design/UI files (per AGENTS.md) and reports line counts.
+ * Scans design/UI files and reports line counts.
  * - Fails if any file exceeds 500 lines (hard max)
  * - Warns if any file is >= 450 lines (approaching limit)
- * - Target range is 200–500 lines per AGENTS.md
+ * - Target range is 200–500 lines
  *
- * Design/UI file globs (from AGENTS.md):
+ * Design/UI file globs:
  *   - app/**
  *   - components/**
  *   - components/ui/**

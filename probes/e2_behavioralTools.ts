@@ -264,7 +264,6 @@ export async function runE2(): Promise<{
             ['Q1_semantic', E2_Q1],
             ['Q2_list_only', E2_Q2],
         ] as const) {
-            // eslint-disable-next-line no-console
             console.log(`[E2] ${model} ${qid}…`);
             const run = await runQuestion(model, qid, q, fixture, env);
             runs.push(run);

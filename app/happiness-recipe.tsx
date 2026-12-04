@@ -19,8 +19,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HappinessRecipeSkeleton } from '@/components/happiness/HappinessRecipeSkeleton';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useHappinessRecipe } from '@/hooks/useHappinessRecipe';
-import { RecipeItem, RecipeItemType } from '@/services/happinessRecipeStorage.types';
+import { useHappinessRecipe } from '@/hooks/happiness-recipe/useHappinessRecipe';
+import { RecipeItem, RecipeItemType } from '@/services/happiness-recipe/happinessRecipeStorage.types';
 import { webConfirm } from '@/components/ui/webConfirm';
 
 const SERIF = { fontFamily: 'PlayfairDisplayRegular' };

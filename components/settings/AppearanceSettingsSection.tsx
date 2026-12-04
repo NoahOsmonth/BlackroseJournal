@@ -72,12 +72,12 @@ export function AppearanceSettingsSection({
     onEmojiStyleChange,
     embedded = false,
 }: AppearanceSettingsSectionProps) {
-    const switches: Array<{
+    const switches: {
         key: string;
-        options: Array<{ label: string; value: string; accessibilityLabel: string }>;
+        options: { label: string; value: string; accessibilityLabel: string }[];
         active: string;
         onPress: (value: string) => void;
-    }> = [
+    }[] = [
         {
             key: 'theme',
             options: [

@@ -26,10 +26,6 @@ jest.mock('../../hooks/use-color-scheme', () => ({
     useColorScheme: () => 'light',
 }));
 
-jest.mock('../../hooks/use-theme-color', () => ({
-    useThemeColor: () => '#FF9F0A',
-}));
-
 jest.mock('../../hooks/useJournalEntries', () => ({
     useJournalEntries: () => ({
         completed: [

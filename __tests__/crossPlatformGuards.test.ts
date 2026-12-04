@@ -18,10 +18,10 @@ import { glob } from 'glob';
  *     `__tests__/mocks/repoPath.ts` (`relPosix`).
  *
  * A third class is guarded here too: an absolute path from either OS
- * (a `C:\Users\...` path for `.agents/skills` once shipped in AGENTS.md).
+ * (e.g., a machine-specific `C:\Users\...` path).
  *
- * Markdown is deliberately not scanned: `AGENTS.md` and the dated docs under
- * `docs/` record these incidents and must be able to name the tokens.
+ * Markdown is deliberately not scanned: dated docs under `docs/` record these
+ * incidents and must be able to name the tokens.
  */
 const SCANNED_DIRS = [
     // Test + tooling surfaces: these must run on both platforms.
@@ -218,8 +218,8 @@ describe('crossPlatformGuards — Windows and Linux are both dev machines', () =
         }
 
         const absoluteSamples = [
-            String.raw`const skills = 'C:\Users\me\projects\BlackroseJournal\.agents\skills';`,
-            `const skills = 'C:/Users/me/projects/BlackroseJournal';`,
+            String.raw`const dir = 'C:\Users\me\projects\BlackroseJournal\scripts';`,
+            `const dir = 'C:/Users/me/projects/BlackroseJournal';`,
         ];
         for (const sample of absoluteSamples) {
             expect(WINDOWS_ABSOLUTE_PATH.some((pattern) => pattern.test(sample))).toBe(true);

@@ -172,4 +172,31 @@ describe('askRosebud service with goals context', () => {
         expect(goalsIdx).toBeGreaterThan(-1);
         expect(goalsIdx).toBeLessThan(entriesIdx);
     });
+
+    it('uses flash modelPurpose, temperature 0.7, agent-default model, and omits memoryNamespace', async () => {
+        mockListGoals.mockResolvedValue([]);
+        mockFetchDirect.mockResolvedValue(
+            new Response(JSON.stringify({
+                choices: [{ message: { content: 'ok' } }],
+            }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            })
+        );
+
+        const answer = await askRosebud('How am I doing?', 'this-week', [
+            {
+                title: 'Monday',
+                createdAt: Date.UTC(2026, 0, 1),
+                messages: [{ content: 'I felt focused after walking.' }],
+            },
+        ]);
+
+        expect(answer).toBe('ok');
+        const [payload, options] = mockFetchDirect.mock.calls[0];
+        expect(payload.model).toBe('agent-default');
+        expect(options).toEqual({ modelPurpose: 'flash' });
+        expect(payload.temperature).toBe(0.7);
+        expect(payload).not.toHaveProperty('memoryNamespace');
+    });
 });

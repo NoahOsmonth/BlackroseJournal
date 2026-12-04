@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View, AccessibilityProps } from 'react-native';
+import { AccessibilityProps, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -8,7 +8,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import * as Haptics from 'expo-haptics';
-import { Platform } from 'react-native';
 
 const SPRING_CONFIG = {
     damping: 22,
@@ -46,7 +45,7 @@ export function AnimatedSwitch({
     React.useEffect(() => {
         translateX.value = withSpring(value ? 28 : 0, SPRING_CONFIG);
         trackBg.value = withSpring(value ? (trackColorOn ?? (isDark ? '#10B981' : '#059669')) : (trackColorOff ?? '#D1D5DB'), SPRING_CONFIG);
-    }, [value, trackColorOn, trackColorOff, isDark]);
+    }, [value, trackColorOn, trackColorOff, isDark, trackBg, translateX]);
 
     const triggerHaptic = () => {
         'worklet';

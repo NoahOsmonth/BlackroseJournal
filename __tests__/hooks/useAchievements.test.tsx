@@ -1,7 +1,6 @@
 /* eslint-disable import/first */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { render, waitFor } from '@testing-library/react-native';
-import { useEffect } from 'react';
 
 // Force a timezone that observes DST so the fall-back 25-hour day is real.
 process.env.TZ = 'America/New_York';

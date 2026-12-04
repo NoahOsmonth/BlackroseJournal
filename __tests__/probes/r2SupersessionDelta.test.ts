@@ -16,23 +16,6 @@ describe('R2 supersession pricing (restatement scenario)', () => {
     it('prices the pass: stale copy leaves recall, survivor keeps answering', async () => {
         const delta = await runR2SupersessionDelta({ writeArtifacts: false });
 
-        console.log('[R2S metrics]', JSON.stringify({
-            superseded: delta.supersession.superseded,
-            threads: delta.supersession.threads,
-            staleSelected: [delta.before.staleSelectedCount, delta.after.staleSelectedCount],
-            precision: [delta.before.meanPrecision, delta.after.meanPrecision],
-            contextChars: [delta.before.contextChars, delta.after.contextChars],
-            liveFiles: [delta.before.liveFileCount, delta.after.liveFileCount],
-            controlIntact: delta.controlIntact,
-        }));
-        delta.before.rows.forEach((row) => {
-            const after = delta.after.rows.find((r) => r.probeId === row.probeId);
-            console.log('[R2S ' + row.probeId + '] thread=' + String(row.resolvedProjectId)
-                + ' stale=' + String(row.staleSelected) + '->' + String(after?.staleSelected)
-                + ' hit=' + String(row.hit) + '->' + String(after?.hit)
-                + ' chars=' + String(row.contextChars) + '->' + String(after?.contextChars));
-        });
-
         expect(delta.seededFiles).toBeGreaterThanOrEqual(8);
         // Exactly one collapse, in exactly one thread: the control pair survives.
         expect(delta.supersession.superseded).toBe(1);
@@ -92,7 +75,9 @@ describe('R2 supersession pricing (restatement scenario)', () => {
     });
 
     it('writes the artifact when asked', async () => {
-        const delta = await runR2SupersessionDelta({ writeArtifacts: true });
+        const delta = await runR2SupersessionDelta({
+            writeArtifacts: Boolean(process.env.WRITE_PROBE_ARTIFACTS),
+        });
         expect(delta.supersession.superseded).toBe(1);
     });
 });

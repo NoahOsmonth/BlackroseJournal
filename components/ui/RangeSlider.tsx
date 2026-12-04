@@ -20,7 +20,6 @@ import {
     RANGE_SLIDER_HIT_HEIGHT,
     RANGE_SLIDER_SNAP_MS,
     RANGE_SLIDER_THUMB_SIZE,
-    RANGE_SLIDER_THUMB_WIDTH,
     RANGE_SLIDER_TICK_MAJOR_H,
     RANGE_SLIDER_TICK_MINOR_H,
     buildRangeSliderTicks,
@@ -28,6 +27,7 @@ import {
     roundToStep,
     valueToRatio,
 } from '@/utils/rangeSlider';
+import type { RangeSliderProps } from './rangeSlider.types';
 
 export type { RangeSliderProps } from './rangeSlider.types';
 export {
@@ -37,8 +37,6 @@ export {
     RANGE_SLIDER_THUMB_WIDTH,
     roundToStep,
 } from '@/utils/rangeSlider';
-
-import type { RangeSliderProps } from './rangeSlider.types';
 
 /**
  * Precision-instrument slider (console fader language).

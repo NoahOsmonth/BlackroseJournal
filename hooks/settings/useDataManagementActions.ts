@@ -15,7 +15,7 @@ function errorMessage(_error: unknown, fallback: string): string {
  * clear history).
  *
  * Extracted from `app/(tabs)/settings.tsx` for two reasons:
- * 1. The screen is at the 500-line design cap (AGENTS.md rule 6).
+ * 1. The screen is at the 500-line design cap.
  * 2. Every outcome must be *visible*. These actions used `Alert.alert`, which
  *    renders nothing under react-native-web, so a failed clear or restore
  *    reported success-by-silence (docs/qa/DEFECTS.md DEF-009/011/012). They now

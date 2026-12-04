@@ -32,8 +32,6 @@ import { seedDemoDataIfFirstLaunch } from '@/services/seed/seedDemoData';
 import { registerAllWorkers } from '@/services/workers';
 
 // Font imports
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
-import { Lato_400Regular, Lato_700Bold } from '@expo-google-fonts/lato';
 import { PlayfairDisplay_400Regular, PlayfairDisplay_700Bold, useFonts } from '@expo-google-fonts/playfair-display';
 import {
     PlusJakartaSans_400Regular,
@@ -64,12 +62,6 @@ export default function RootLayout() {
         PlusJakartaSansBold: PlusJakartaSans_700Bold,
         PlayfairDisplayRegular: PlayfairDisplay_400Regular,
         PlayfairDisplayBold: PlayfairDisplay_700Bold,
-        LatoRegular: Lato_400Regular,
-        LatoBold: Lato_700Bold,
-        Inter: Inter_400Regular,
-        InterMedium: Inter_500Medium,
-        InterSemiBold: Inter_600SemiBold,
-        InterBold: Inter_700Bold,
     });
 
     // Hide splash and mark ready when fonts load or after timeout

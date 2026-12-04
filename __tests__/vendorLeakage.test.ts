@@ -22,7 +22,7 @@ const SOURCE_DIRS = ['app', 'components', 'hooks', 'services', 'features', 'cons
 const SOURCE_GLOB = `{${SOURCE_DIRS.join(',')}}/**/*.{ts,tsx}`;
 
 /** Tokens that only ever belong to a specific vendor's gateway or roster. */
-const VENDOR_TOKENS: ReadonlyArray<{ name: string; pattern: RegExp }> = [
+const VENDOR_TOKENS: readonly { name: string; pattern: RegExp }[] = [
     { name: 'omniroute', pattern: /omniroute/i },
     { name: 'nano-gpt / nano_gpt', pattern: /nano[-_]?gpt/i },
     { name: 'openrouter', pattern: /openrouter/i },
@@ -94,7 +94,7 @@ describe('vendorLeakage — no vendor gateway/roster vocabulary in shipped sourc
     it('the vendor patterns actually match their canonical tokens (regression lock-in)', () => {
         // If a pattern is loosened into uselessness, fail loudly rather than
         // letting the guard above pass for the wrong reason.
-        const samples: ReadonlyArray<[string, string]> = [
+        const samples: readonly [string, string][] = [
             ['omniroute', 'https://omniroute.example/v1'],
             ['nano-gpt / nano_gpt', 'EXPO_PUBLIC_NANO_GPT_BASE'],
             ['openrouter', 'https://openrouter.ai/api/v1'],

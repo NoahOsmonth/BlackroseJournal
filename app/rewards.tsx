@@ -16,7 +16,7 @@ import { RewardsSkeleton } from '@/components/rewards/RewardsSkeleton';
 import { StaggerEntranceItem } from '@/components/ui/StaggerEntrance';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { AchievementProgress, useAchievements } from '@/hooks/useAchievements';
+import { AchievementProgress, useAchievements } from '@/hooks/achievements/useAchievements';
 
 const HAIRLINE = 'border-hairline-light dark:border-hairline-dark';
 

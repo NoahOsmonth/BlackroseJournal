@@ -249,8 +249,8 @@ describe('CustomModelSettingsSection', () => {
         // Measured in the browser at 390px: an unconstrained chip sized to its
         // label (396px) inside a 342px row, so it ran 30px past the viewport with
         // no right border and a hard-clipped word. The guard sits on a plain child
-        // View, not the pressable — `className` is dropped on pressables here
-        // (AGENTS.md), so asserting on the TouchableOpacity would assert nothing.
+        // View, not the pressable — `className` is dropped on pressables here,
+        // so asserting on the TouchableOpacity would assert nothing.
         const chip = screen.getByTestId('provider-chip-profile-2');
         expect(chip.props.className).toContain('max-w-full');
         expect(chip.props.className).toContain('min-w-0');

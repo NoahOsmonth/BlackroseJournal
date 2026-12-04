@@ -20,7 +20,7 @@ import type {
     JournalEntryCreateInput,
     JournalEntryUpdateInput,
 } from '@/services/journal/journalStorage.types';
-import { generateTitle, hasContent, inferMoodEmoji } from '@/hooks/useEntryUtils';
+import { generateTitle, hasContent, inferMoodEmoji } from '@/hooks/journal/useEntryUtils';
 import { withTimeout } from '@/utils/async';
 
 /**

@@ -30,11 +30,11 @@ export interface ScrollRevealApi {
     onScroll: AnimatedComponent;
 }
 
-type AnimatedComponent = ReturnType<typeof useAnimatedScrollHandler<{}>>;
+type AnimatedComponent = ReturnType<typeof useAnimatedScrollHandler<Record<string, unknown>>>;
 
 export function useScrollReveal(): ScrollRevealApi {
     const scrollY = useSharedValue(0);
-    const onScroll = useAnimatedScrollHandler<{}>((event) => {
+    const onScroll = useAnimatedScrollHandler<Record<string, unknown>>((event) => {
         scrollY.value = event.contentOffset.y;
     });
 

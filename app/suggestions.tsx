@@ -13,7 +13,7 @@ import { SuggestionsSkeleton } from '@/components/entries/SuggestionsSkeleton';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useEntryReflection } from '@/hooks/useEntryReflection';
-import { useHappinessRecipe } from '@/hooks/useHappinessRecipe';
+import { useHappinessRecipe } from '@/hooks/happiness-recipe/useHappinessRecipe';
 
 type SuggestionsParams = {
     entryId?: string;

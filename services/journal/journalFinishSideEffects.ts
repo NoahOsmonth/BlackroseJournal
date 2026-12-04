@@ -221,11 +221,11 @@ export function runJournalFinishBackground(
                 .filter((m) => m.role === 'user')
                 .map((m) => m.content);
 
-            const steps: Array<{
+            const steps: {
                 step: FinishBackgroundStep;
                 label: string;
                 operation: () => Promise<unknown>;
-            }> = [
+            }[] = [
                 {
                     step: 'analysis',
                     label: 'Failed to generate entry analysis in background',

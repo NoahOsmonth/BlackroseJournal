@@ -3,10 +3,9 @@ import React from 'react';
 import { Text } from 'react-native';
 
 import { mockReanimated } from '../mocks/reanimatedMock';
+import { SkeletonProvider, useSkeletonProgress } from '../../components/ui/SkeletonProvider';
 
 jest.mock('react-native-reanimated', () => mockReanimated());
-
-import { SkeletonProvider, useSkeletonProgress } from '../../components/ui/SkeletonProvider';
 
 
 function ProgressProbe() {

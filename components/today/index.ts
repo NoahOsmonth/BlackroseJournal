@@ -10,4 +10,3 @@ export { InsightActionDock } from './InsightActionDock';
 export { MyIntentionsSection } from './MyIntentionsSection';
 export { TodayRitualRow } from './TodayRitualRow';
 export { TodayWritingCard } from './TodayWritingCard';
-export { WeekdaySelector } from './WeekdaySelector';

@@ -1,6 +1,6 @@
 /**
  * Pure entry-text helpers shared by the entry service and the entry-detail
- * screen. No I/O, no hooks (AGENTS.md: utils/ stays pure).
+ * screen. No I/O, no hooks (`utils/` stays pure).
  */
 
 import type { Message } from '@/services/ai/chatTypes';

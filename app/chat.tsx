@@ -24,7 +24,7 @@ import { useKeyboardAwareScroll } from '../hooks/chat/useKeyboardAwareScroll';
 import { useReadAloud } from '../hooks/chat/useReadAloud';
 import { useChatModelPicker } from '../hooks/settings/useChatModelPicker';
 import { useChatViewSettings } from '../hooks/settings/useChatViewSettings';
-import { hasContent } from '../hooks/useEntryUtils';
+import { hasContent } from '../hooks/journal/useEntryUtils';
 import { useJournalEntries } from '../hooks/useJournalEntries';
 import type { JournalEntry } from '../services/journal/journalStorage.types';
 import { latestUserMemoryQuery, resolveMemoryCapsuleQuery } from '../utils/memoryCapsuleQuery';

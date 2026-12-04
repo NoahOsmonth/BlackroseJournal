@@ -13,11 +13,9 @@ jest.mock('../../../services/memory/sessionDigestBuild', () => ({
     buildAndSaveSessionDigest: jest.fn(async () => undefined),
 }));
 import {
-    clearAllEntries,
     createEntry,
     hasLegacyJournalEntries,
     importJournalEntriesSnapshot,
-    listEntries,
     migrateLegacyJournalEntriesToActiveAccount,
     resetStorageAdapter,
     setStorageAdapter,

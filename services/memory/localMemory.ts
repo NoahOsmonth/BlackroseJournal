@@ -662,7 +662,7 @@ export async function saveManualMemoryNote(content: string): Promise<LocalMemory
         salience: 0.9,
         confidence: 1,
     });
-    // Two stores, one bridge (AGENTS.md rule 9): the atom is passively visible in
+    // Two stores, one bridge: the atom is passively visible in
     // the capsule, but `memory_search` reads ONLY the memory-file manifest, so an
     // atom-only note is unreachable by recall. Keyed on the atom id, so the file
     // is unique per write and clearable by the demo ledger. Best effort: a file

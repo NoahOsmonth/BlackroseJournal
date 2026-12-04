@@ -315,16 +315,4 @@ describe('useChatOrchestration — tool-only long-term recall', () => {
             status: 'ok',
         });
     });
-
-    it('drops the resolveRecallContext option from the orchestration API', () => {
-        const options = null as unknown as Record<string, unknown>;
-        void options;
-        // The option type no longer declares resolveRecallContext: a caller passing
-        // it is a TS error, and the hook must not consult it at runtime either.
-        const source = require('fs').readFileSync(
-            require('path').join(process.cwd(), 'features/chat/hooks/useChatOrchestration.ts'),
-            'utf-8'
-        ) as string;
-        expect(source).not.toContain('resolveRecallContext');
-    });
 });

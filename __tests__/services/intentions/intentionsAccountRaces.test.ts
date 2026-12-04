@@ -39,14 +39,8 @@ jest.mock('../../../services/memory/sessionDigestBuild', () => ({
 }));
 
 import {
-    createCheckIn,
     createIntention,
-    listCheckIns,
 } from '../../../services/intentions/intentionsStorage';
-import { saveIntentionCheckInMemories } from '../../../services/memory/localMemory';
-import { upsertCheckInDayDigest } from '../../../services/memory/dayDigestStorage';
-import { extractIdentityFromSessionTranscript } from '../../../services/memory/identityExtraction';
-import { buildAndSaveSessionDigest } from '../../../services/memory/sessionDigestBuild';
 import {
     activateAccount,
     clearActiveAccount,
@@ -57,10 +51,6 @@ function deferred<T>() {
     let resolve!: (value: T) => void;
     const promise = new Promise<T>((nextResolve) => { resolve = nextResolve; });
     return { promise, resolve };
-}
-
-async function waitForCall(mock: jest.Mock): Promise<void> {
-    while (mock.mock.calls.length === 0) await Promise.resolve();
 }
 
 describe('intentions account-switch races', () => {

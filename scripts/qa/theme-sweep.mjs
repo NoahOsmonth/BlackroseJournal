@@ -7,8 +7,6 @@
  * context where the global `state.page` (the connected browser page) exists:
  *   playwriter -s 1 --timeout 600000 -e "$(cat scripts/qa/theme-sweep.mjs)"
  */
-/* eslint-env browser */
-/* global state */
 const BASE = process.argv[2] || "http://localhost:8081";
 
 const SCREENS = [

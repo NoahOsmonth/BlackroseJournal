@@ -1,4 +1,4 @@
-import { formatHabitItem, formatGoalItem, buildGoalsContext } from '../../../services/goals/goalsPrompt';
+import { formatHabitItem, buildGoalsContext } from '../../../services/goals/goalsPrompt';
 import type { GoalItem } from '../../../services/goals/goalsStorage.types';
 
 function habit(overrides: Partial<GoalItem> = {}): GoalItem {

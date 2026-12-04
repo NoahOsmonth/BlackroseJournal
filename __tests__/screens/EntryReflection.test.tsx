@@ -19,10 +19,6 @@ jest.mock('@/hooks/use-color-scheme', () => ({
     useColorScheme: () => 'light',
 }));
 
-jest.mock('@/hooks/use-theme-color', () => ({
-    useThemeColor: () => '#FF9F0A',
-}));
-
 // `refresh` is deliberately a fresh arrow per render (the pre-fix hook did the
 // same). The screen must not re-fire the AI call just because its identity
 // changed.

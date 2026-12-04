@@ -10,9 +10,9 @@
  *
  * No external service stubs are required: memory recall is fully offline.
  *
- * Per AGENTS.md rule 7 this is the live gate for the loop change; rule 8 says
- * memory/recall E2E must run against cleared demo data — the harness installs
- * empty storage adapters and seeds only what it needs.
+ * This is the live gate for the loop change; memory/recall E2E must run
+ * against cleared demo data — the harness installs empty storage adapters
+ * and seeds only what it needs.
  *
  * Run (PowerShell):
  *   $env:RUN_INTEGRATION_TESTS='1'

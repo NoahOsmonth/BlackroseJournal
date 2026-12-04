@@ -1,8 +1,7 @@
 # Production UI Map — Blackrose Journal
 
-Source of truth: `app/` routes + components. Prototypes in `example-design/` are visual refs only.
-Inventory screenshots: `example-design/concepts/inventory/` (prototypes) and `.../inventory/production/` (live Expo web when available).
-Blackrose redesigns: `example-design/concepts/` and `example-design/concepts/generated/`.
+Source of truth: `app/` routes + components.
+Blackrose redesigns: `example-design/concepts/generated/` and `example-design/blackrose/`.
 
 ## Tab shell
 
@@ -96,7 +95,6 @@ Custom `BottomNav` (not system tabs): Today · Explore · + FAB (chat) · Insigh
 | Ask companion | yes — `generated/black-rose-ask.png` |
 | Entry reflection | yes — `generated/black-rose-entry-reflection.png` |
 | Rewards / streak | yes — `generated/black-rose-rewards.png` |
-| Auth (login) | **retired 2026-09-18** — the auth surface was removed; not a target |
 | Graph node sheet | yes — `generated/black-rose-graph-node-sheet.png` |
 | Entry detail (read view) | optional next |
 | Light mode variants | optional later |
@@ -112,11 +110,6 @@ career pressure and quiet recovery") is that panel's own generated output.
 **The Explore/Threads design source is now `example-design/blackrose/explore-variants/`**
 (variant A, "Index"). Do not port from memory or from the retired PNG.
 `black-rose-threads.png` (the graph) is still current.
-
-Architecture companion: `docs/superpowers/specs/2026-09-19-explore-memory-architecture.html`.
-
-### Live production capture note
-The old note here ("Expo web on `:8081` redirects most unauthenticated routes to `forgot-password`") is **obsolete**: auth was removed 2026-09-18, so every route now boots straight into the device-local account and nothing redirects to a sign-in screen. Screenshots in `inventory/production/` predate that change and are historical; current screens are mapped from source (`app/`, `components/settings`, `components/memory-graph`, `components/memory`).
 
 ## Shared Blackrose system
 

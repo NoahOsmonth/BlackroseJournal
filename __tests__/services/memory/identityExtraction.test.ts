@@ -158,7 +158,7 @@ describe('identityExtraction', () => {
         expect(profile?.preferredName?.pendingCandidate).toBeUndefined();
 
         const stored = await getIdentityProfile();
-        // eslint-disable-next-line no-console
+         
         console.log(
             '[identity-diag] @rosebud_identity_profile after AI "I am Sigurd":',
             JSON.stringify(stored, null, 2),

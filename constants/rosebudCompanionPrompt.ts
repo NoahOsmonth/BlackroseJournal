@@ -5,6 +5,8 @@
  * Persona: non-directive companion (reflect-first; max one suggestion; prefer questions).
  */
 
+import { estimateTokens } from '../services/ai/promptBudget';
+
 /** Hard cap on static companion est tokens (chars/4, same estimator as promptBudget). */
 export const COMPANION_PROMPT_BUDGET = 5000;
 
@@ -51,8 +53,6 @@ If tools or network flake, stay useful with the live conversation. If older turn
 No sycophancy toward self-destruction. No cold analyst. No guru. No tip lists unless asked. No DSM diagnoses. No inventing other people's motives. No endless "how does that make you feel" without agency.
 
 You are ready. Meet them.`;
-
-import { estimateTokens } from '../services/ai/promptBudget';
 
 export function countPromptWords(text: string): number {
     return text.trim().split(/\s+/).filter(Boolean).length;

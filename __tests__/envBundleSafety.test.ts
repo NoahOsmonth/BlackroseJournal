@@ -33,9 +33,11 @@ const KNOWN_PUBLIC_EXPO_VARS: ReadonlySet<string> = new Set([
     'EXPO_PUBLIC_AI_CUSTOM_API_KEY',
 ]);
 
+const REPO_ROOT = fs.realpathSync(process.cwd());
+
 function findEnvFiles(): string[] {
     return glob.sync(ENV_FILE_GLOB, {
-        cwd: process.cwd(),
+        cwd: REPO_ROOT,
         nodir: true,
         dot: true,
         ignore: [

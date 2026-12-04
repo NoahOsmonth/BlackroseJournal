@@ -199,7 +199,7 @@ describeMaybe('PR8c live list_recent_days + search regression (PROBE_LLM=1)', ()
         }
 
         const digests = await listDayDigests({ limit: 400 });
-        // eslint-disable-next-line no-console
+         
         console.log(
             `[pr8c-live] seeded digests=${digests.length} model=${model} `
             + `oldest=${fixture.entries[0]?.dateISO} title=${fixture.entries[0]?.title} `
@@ -233,7 +233,7 @@ describeMaybe('PR8c live list_recent_days + search regression (PROBE_LLM=1)', ()
             { id: 'u1', role: 'user', content: question, timestamp: Date.now() },
         ];
 
-        // eslint-disable-next-line no-console
+         
         console.log(`[pr8c-live] Q_oldest attempt=${attemptCount} maxRounds=${MAX_AGENT_TOOL_ROUNDS}`);
 
         const toolLog: string[] = [];
@@ -281,7 +281,7 @@ describeMaybe('PR8c live list_recent_days + search regression (PROBE_LLM=1)', ()
             agent.content,
         ].join('\n');
 
-        // eslint-disable-next-line no-console
+         
         console.log(`[pr8c-live] TRANSCRIPT_OLDEST\n${transcript}`);
 
         const lower = agent.content.toLowerCase();
@@ -356,7 +356,7 @@ describeMaybe('PR8c live list_recent_days + search regression (PROBE_LLM=1)', ()
             agent.content,
         ].join('\n');
 
-        // eslint-disable-next-line no-console
+         
         console.log(`[pr8c-live] TRANSCRIPT_ZEPHYR\n${transcript}`);
         // Ensure policy still present for tools
         expect(HISTORY_TOOLS_POLICY.length).toBeGreaterThan(40);

@@ -33,7 +33,6 @@ const HAIRLINE = 'border-hairline-light dark:border-hairline-dark';
  */
 function GoalGroup({ label, items, emptyMessage, onToggle, onLongPressItem }: GoalGroupProps) {
     const isDark = useColorScheme() === 'dark';
-    const emptyColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
     const checkColor = isDark ? BLACKROSE_PALETTE.dark.bg : BLACKROSE_PALETTE.light.surface;
 
     return (

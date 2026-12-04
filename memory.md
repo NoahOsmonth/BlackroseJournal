@@ -1,37 +1,29 @@
 # Rosebud Memory Implementation Notes
 
-> **2026-09-18 — local-only.** Hindsight, Supabase, and the managed AI gateway
-> were removed. Memory is now entirely on-device (`services/memory/`, no
-> `hindsight/` directory); recall is the offline `memory_search` tool. Sections
-> below that describe Hindsight or Supabase are historical context only.
+> **Local-only memory.** Memory is entirely on-device (`services/memory/`);
+> recall is the offline `memory_search` tool, and all LLM work uses the provider
+> saved in Settings → AI Model.
 
-## Long-Term Memory (formerly Hindsight)
+## Long-Term Memory
 
 Long-term memory is **fully on-device** — `services/memory/` (memory atoms,
-memory files, digests, rollups, identity). Recall is **tool-driven**: the AI
-calls the offline `memory_search` agent tool on demand — the send path never
-awaits recall and no always-on recall block is injected. There are **no
-embeddings** — recall is purely lexical (keyword overlap + recency fading) —
-and all LLM work goes to the provider the user configured. Everything is soft-fail.
+memory files, digests, rollups, identity). The primary long-term layer is the
+offline memory files (`services/memory/memoryFiles.ts` → `memoryRetrieval.ts`).
+Recall is **tool-driven**: the AI calls the offline `memory_search` agent tool
+on demand — the send path never awaits recall and no always-on recall block is
+injected. There are **no embeddings** — recall is purely lexical (keyword overlap
++ recency fading) — and all LLM work goes to the provider the user saved in
+Settings → AI Model. Everything is soft-fail.
 
 The earlier custom cloud-memory platform (`LOCAL → MIRROR → SHADOW → CLOUD`)
 was removed on 2026-08-18; do not resurrect it or its storage keys
 (`@rosebud_cloud_memory_mirror_outbox`, `@rosebud_memory_dataset_binding`).
-Its documents were deleted in `f2415ff` and recovered read-only into
-`.planning/archive/` — requirements and invariants only, never implementation.
-
-> **Superseded details in this file.** Hindsight is now the **fallback** tier,
-> not long-term memory; the primary long-term layer is the offline memory files
-> (`services/memory/memoryFiles.ts` → `memoryRetrieval.ts`). OpenRouter went
-> 2026-09-10 and the hardcoded OmniRoute gateway went 2026-09-26 — the chat
-> provider is whatever the user saved in Settings → AI Model.
-> See AGENTS.md rule 9.
 
 ## Implemented Local Baseline
 
-Rosebud now has the first local-only memory slice of the larger Memory Loom
-architecture described in `.planning/archive/idea.md` (archived 2026-09-01;
-see `.planning/archive/README.md` for what of that roadmap landed).
+The app implements an on-device layered memory store with sharded AsyncStorage
+persistence, AI-assisted extraction with deterministic fallback, and lexical
+retrieval.
 
 ### Storage
 
@@ -188,9 +180,3 @@ The tests cover:
 - weekly history summary aggregation,
 - weekly summary UI rendering,
 - local backup inclusion for the memory store.
-
-## Long-Term Recall
-
-Hindsight retain/recall (see the top of this file). The local stores above stay
-the offline authority; Hindsight is the long-term layer and is entirely
-optional at runtime (soft-fail).

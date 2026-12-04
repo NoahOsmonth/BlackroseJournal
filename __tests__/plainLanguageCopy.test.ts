@@ -5,7 +5,7 @@ import * as ts from 'typescript';
 import { relPosix } from './mocks/repoPath';
 
 /**
- * Rule 13 guard: the person using this app writes in it, not code for it.
+ * Plain-language copy guard: the person using this app writes in it, not code for it.
  *
  * Scans JSX text, the UI attributes that carry visible copy, and the string
  * arguments of the notification helpers. It deliberately does NOT scan code
@@ -216,7 +216,7 @@ function scanRepo(): { findings: Finding[]; fileCount: number } {
     return { findings, fileCount };
 }
 
-describe('plain-language copy (AGENTS.md rule 13)', () => {
+describe('plain-language copy', () => {
     it('catches technical words in JSX text, UI attributes and notices', () => {
         const findings = scanSource(`
             export function Demo() {

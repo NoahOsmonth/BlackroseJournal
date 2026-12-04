@@ -150,9 +150,9 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                 >
                                     {/* Chrome and the width guard live on a plain child
                                         View: pressables in this codebase have silently
-                                        dropped `className` before (AGENTS.md), and this
-                                        guard is what stops a long label from running off
-                                        a phone screen. */}
+                                        dropped `className` before, and this guard is
+                                        what stops a long label from running off a
+                                        phone screen. */}
                                     <View
                                         testID={`provider-chip-${entry.id}`}
                                         className={`min-w-0 max-w-full shrink rounded-control border px-3 py-2 ${

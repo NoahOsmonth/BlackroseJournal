@@ -41,7 +41,7 @@ export function useClearJournalHistory(): UseClearJournalHistoryReturn {
             // Each group runs as its own local operation so one failure cannot
             // strand the groups after it (the previous all-in-one chain aborted
             // wholesale when the auth gateway died - DEF-011).
-            const steps: Array<readonly [string, () => Promise<void>]> = [
+            const steps: (readonly [string, () => Promise<void>])[] = [
                 ['journal entries', clearAllEntries],
                 ['intention check-ins', clearAllCheckIns],
                 ['memories from entries', () => deleteMemoryAtomsBySource('journal')],

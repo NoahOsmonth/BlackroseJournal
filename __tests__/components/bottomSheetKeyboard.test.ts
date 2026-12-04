@@ -79,7 +79,6 @@ describe('bottom-sheet keyboard handling', () => {
         for (const needle of ['rounded-t-sheet', '<TextInput']) {
             if (!src.includes(needle)) continue;
             const at = src.indexOf(needle);
-            expect(`${rel}:${needle}`).toBeTruthy();
             expect(at).toBeGreaterThan(open);
             expect(at).toBeLessThan(close);
         }

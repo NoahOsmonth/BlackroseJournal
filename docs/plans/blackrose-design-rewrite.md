@@ -11,7 +11,7 @@ Status: planning only. No production UI changes in this document.
 
 | In scope | Out of scope |
 |---|---|
-| Design tokens (both schemes) | Hindsight / OmniRoute / memory algorithms |
+| Design tokens (both schemes) | AI providers / memory algorithms |
 | Information architecture labels | Storage keys and service contracts |
 | Tab shell + navigation chrome | Auth/business logic |
 | Every user-facing screen surface | Backend / data provider |
@@ -60,7 +60,7 @@ Rule: **one serif moment per screen** (title/date). Body and controls stay sans.
 
 ### Layout language
 
-- Spacing: 4/8/12/16/24/32; `gap-*` only (never `space-y-*` — AGENTS rule 2).
+- Spacing: 4/8/12/16/24/32; `gap-*` only (never `space-y-*`).
 - Radii: 12 (controls), 16 (cards), 28 (sheets).
 - Tab bar: **Today · Threads · Insights · Archive** + compact write control (not giant center pencil FAB).
 - Settings: stack route or sheet, not a fifth crowded dock icon (map from current Settings tab).
@@ -138,9 +138,9 @@ Route map (keep Expo paths; change presentation only):
 ### Keep (do not rewrite)
 
 - All of `services/**`, `hooks/**`, `features/chat/**` behavior
-- Storage key ownership (AGENTS)
+- Storage key ownership
 - `useChatOrchestration` + `InlineTypingInput` + footer actions structure
-- Agent tools / Hindsight soft-fail
+- On-device agent tools and soft-fail memory
 - Navigation route names and deep links
 - WebView memory-graph **runtime** (engine.html) — only theme tokens pushed via `SET_THEME`
 
@@ -148,7 +148,7 @@ Route map (keep Expo paths; change presentation only):
 
 - New HTML prototypes go under `example-design/blackrose/**` (new tree).
 - Do **not** “update” old `example-design/updated/**` in place — leave as historical Rosebud reference.
-- Production never imports `example-design` (AGENTS).
+- Production never imports `example-design`.
 
 ---
 
@@ -162,7 +162,7 @@ Each phase is a vertical slice: tokens → shell → screens. Do not start scree
 - [ ] Record which components hardcode hexes (`rg` for `#FF9F0A`, `#E91E63`, `bg-black`, `text-white` without `dark:`).
 - [ ] Add `example-design/blackrose/` folder scaffold.
 - [ ] Confirm no worktree requirement conflict (ask user before mutating git main).
-- [ ] **Agent rule shipped:** `AGENTS.md` Prototype Validation now requires opening `example-design/concepts/generated/<screen>.png` before any UI port (so other agents can see the target, not just read text).
+- [ ] Open `example-design/concepts/generated/<screen>.png` before any UI port so visual targets are verified directly.
 
 **Exit:** baseline screenshots + hardcoded-color inventory.
 
@@ -209,7 +209,7 @@ Order: **Today → Archive → Insights → Threads**.
 | Insights | `app/(tabs)/insights.tsx`, `components/insights/*` |
 | Threads hub | `components/memory/MemoryHubScreen.tsx` + children |
 
-**Per screen checklist (AGENTS)**
+**Per screen checklist**
 
 - [ ] UI only calls hooks (no services imports).
 - [ ] Every `Text` has `dark:` variant.
@@ -222,7 +222,7 @@ Order: **Today → Archive → Insights → Threads**.
 
 ### Phase 4 — Chat rewrite (presentation only) (3–4 days)
 
-**Shared engine — do not fork** (AGENTS rule 5).
+**Shared engine — do not fork.**
 
 **Files**
 
@@ -303,7 +303,7 @@ Never “fix by adding a new hex in a component.” Token first.
 | Risk | Mitigation |
 |---|---|
 | Dual chat surfaces diverge | Only change shared message/composer components |
-| Graph WebView ignores theme | Explicit `SET_THEME` bridge (AGENTS); test asset |
+| Graph WebView ignores theme | Explicit `SET_THEME` bridge; test asset |
 | Silent NativeWind drop of tokens | Add tokens to `tailwind.config.js` before use; config test |
 | Contrast fail on light paper | Contrast guard test in Phase 1 |
 | Scope creep into AI/services | Out of scope table; reject drive-by logic edits |

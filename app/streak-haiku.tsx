@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StreakHaikuSkeleton } from '@/components/streak/StreakHaikuSkeleton';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useStreakHaiku } from '@/hooks/useStreakHaiku';
+import { useStreakHaiku } from '@/hooks/journal/useStreakHaiku';
 
 type StreakHaikuParams = {
     entryId?: string;

@@ -24,7 +24,7 @@ import fs from 'fs';
 import path from 'path';
 
 const root = path.resolve(__dirname, '../..');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+ 
 const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
 
 function readSource(rel: string): string {

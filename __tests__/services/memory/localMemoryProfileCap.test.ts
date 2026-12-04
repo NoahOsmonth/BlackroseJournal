@@ -8,7 +8,7 @@
  *  2. `importMemoryBundle` bypassed the cap entirely;
  *  3. manual notes escaped `MAX_MEMORY_ATOMS` (the store was unbounded);
  *  4. `saveManualMemoryNote` wrote no memory file, so `memory_search` could
- *     never find a manual note ("two stores, one bridge", AGENTS.md rule 9).
+ *     never find a manual note ("two stores, one bridge").
  *
  * A monotonic `Date.now` makes the cap's newest-wins tie-break deterministic
  * without real delays.

@@ -93,7 +93,7 @@ describe('identityProfile', () => {
         expect(profile.preferredName?.value).toBe('Sigurd');
         expect(profile.preferredName?.pendingCandidate).toBeUndefined();
         const raw = adapter.store.get(IDENTITY_PROFILE_STORAGE_KEY);
-        // eslint-disable-next-line no-console
+         
         console.log('[identity-diag] raw @rosebud_identity_profile first capture:', raw);
         expect(raw).toContain('"value":"Sigurd"');
         expect(raw).not.toContain('pendingCandidate');

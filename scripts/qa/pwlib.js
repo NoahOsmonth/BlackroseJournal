@@ -202,3 +202,17 @@ async function expandSection(headerText) {
   await p.waitForTimeout(1200);
   return true;
 }
+
+globalThis.pwlib = {
+  accountStoragePrefix,
+  tapText,
+  storageSnapshot,
+  hasText,
+  ensureVisible,
+  scrollClick,
+  captureDialogs,
+  signInIfNeeded,
+  waitFor,
+  seedDemoDataIfEmpty,
+  expandSection,
+};

@@ -108,13 +108,13 @@ npm run lint
 # Run all tests
 npm test -- --runInBand
 
-# Check design/UI file size limits (per AGENTS.md)
+# Check design/UI file size limits
 npm run check:design
 ```
 
 ### Design/UI File Limits
 
-Per `AGENTS.md`, design/UI files must stay within these limits:
+Design/UI files must stay within these limits:
 
 | Metric | Target | Warning | Hard Max |
 |--------|--------|---------|----------|
@@ -224,11 +224,10 @@ the code still increases with every version.
 
 ## Contributing
 
-1. Read `AGENTS.md` for detailed coding standards
-2. Follow the SoC architecture (UI → Hooks → Services)
-3. Keep files within size limits (`npm run check:design`)
-4. Add/update tests for every change
-5. Run all quality gates before committing
+1. Follow the SoC architecture (UI → Hooks → Services)
+2. Keep files within size limits (`npm run check:design`)
+3. Add/update tests for every change
+4. Run all quality gates before committing
 
 ## Learn More
 

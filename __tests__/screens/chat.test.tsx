@@ -69,7 +69,6 @@ jest.mock('../../components/ChatMessage', () => ({
 }));
 
 jest.mock('../../components/FooterActions', () => {
-    const ReactActual = jest.requireActual('react') as typeof import('react');
     const { Pressable, Text } = jest.requireActual('react-native') as typeof import('react-native');
     return {
         FooterActions: (props: { onFinishEntry?: () => void }) => (
@@ -227,7 +226,7 @@ jest.mock('../../services/journal/journalFinishSideEffects', () => ({
 
 import ChatScreen from '../../app/chat';
 
-function queriesPassedToCapsule(): Array<string | undefined> {
+function queriesPassedToCapsule(): (string | undefined)[] {
     return mockBuildLocalMemoryContext.mock.calls.map((call) => {
         const opts = call[0] as { query?: string } | undefined;
         return opts?.query;
