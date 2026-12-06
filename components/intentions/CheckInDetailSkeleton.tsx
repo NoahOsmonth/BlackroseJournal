@@ -7,7 +7,7 @@ import { SkeletonText } from '@/components/ui/SkeletonText';
 export function CheckInDetailSkeleton() {
     return (
         <View className="flex-1 gap-8 px-5 pt-4" accessibilityLabel="Loading check-in">
-            <View className="gap-4 rounded-card border border-hairline-light bg-surface-light p-5 dark:border-hairline-dark dark:bg-surface-dark">
+            <View className="gap-4 rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
                 <View className="flex-row justify-between">
                     <Skeleton className="h-3 w-28" accessibilityLabel="Loading check-in type" />
                     <Skeleton className="h-3 w-12" accessibilityLabel="Loading check-in time" />

@@ -1,22 +1,26 @@
 /** Chat screen — freeform / dailyCheckIn; orchestration lives in useChatOrchestration. */
 import { PromptPeriod } from '@/constants/dailyPrompts';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useAiFeedback } from '@/hooks/feedback/useAiFeedback';
 import { useGoalsContext } from '@/hooks/goals/useGoalsContext';
 import { useIdentityContext } from '@/hooks/memory/useIdentityContext';
 import { useLocalMemoryContext } from '@/hooks/memory/useLocalMemoryContext';
 import { useRecentDaysContext } from '@/hooks/memory/useRecentDaysContext';
 import { usePersonas } from '@/hooks/personas/usePersonas';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatModelPickerSheet } from '../components/ai/ChatModelPickerSheet';
+import { ModelHeaderControl } from '../components/ai/ModelHeaderControl';
 import { ChatComposerBar } from '../components/chat/ChatComposerBar';
 import { ChatTranscript } from '../components/chat/ChatTranscript';
 import { EntryFinishCelebration } from '../components/celebrations/EntryFinishCelebration';
-import { Header } from '../components/Header';
 import { InlineTypingInputRef } from '../components/InlineTypingInput';
 import { ChatPersonaSheet } from '../components/personas/ChatPersonaSheet';
+import { RoseMark } from '../components/ui/RoseMark';
 import { ChatMode, FLOWS, useChatOrchestration, useChatSessionFlush, useResumeChatSession } from '../features/chat';
 import { useChatImagePicker } from '../hooks/chat/useChatImagePicker';
 import { useJournalChatFinish } from '../hooks/chat/useJournalChatFinish';
@@ -282,32 +286,112 @@ export default function ChatScreen() {
     // A reply must never keep talking after the sitting is left.
     useEffect(() => () => stopSpeech(), [stopSpeech]);
 
+    const isDark = useColorScheme() === 'dark';
+    const closeIconColor = isDark ? '#E1E3DE' : BLACKROSE_PALETTE.light.text;
+    const secondaryTextColor = isDark ? '#878887' : BLACKROSE_PALETTE.light.text2;
+    const markColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
+    const thinkingOnColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
+    const thinkingOffColor = isDark ? '#878887' : BLACKROSE_PALETTE.light.text2;
+    const activePersonaName = activePersona?.name ?? 'Blackrose';
+    const handleTopClose = personaSheetOpen
+        ? () => setPersonaSheetOpen(false)
+        : modelPicker.visible
+            ? modelPicker.close
+            : handleClose;
+
     return (
-        <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top', 'bottom']}>
+        <SafeAreaView className="flex-1 bg-background-light dark:bg-[#0A0C0A]" edges={['top', 'bottom']}>
             <KeyboardAvoidingView behavior="padding" className="flex-1">
-            <View className="flex-1 max-w-md mx-auto w-full bg-background-light dark:bg-background-dark">
-                <Header
-                    onClose={
-                        personaSheetOpen
-                            ? () => setPersonaSheetOpen(false)
-                            : modelPicker.visible
-                                ? modelPicker.close
-                                : handleClose
-                    }
-                    title={headerTitle}
-                    personaName={activePersona?.name ?? 'Blackrose'}
-                    onPersonaPress={() => {
-                        modelPicker.close();
-                        setPersonaSheetOpen(true);
-                    }}
-                    onModelPress={() => {
-                        setPersonaSheetOpen(false);
-                        modelPicker.open();
-                    }}
-                    modelPickerDisabled={isLoading}
-                    showThinking={showThinking}
-                    onToggleThinking={() => { void toggleShowThinking(); }}
-                />
+            <View className="flex-1 max-w-md mx-auto w-full bg-background-light dark:bg-[#0A0C0A]">
+                <View className="z-10 bg-background-light px-4 pb-2 pt-3 dark:bg-[#0A0C0A]">
+                    <View className="flex-row items-center justify-between gap-3">
+                        <Pressable
+                            onPress={() => {
+                                modelPicker.close();
+                                setPersonaSheetOpen(true);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Persona: ${activePersonaName}. Tap to switch.`}
+                            className="min-w-0 flex-shrink flex-row items-center gap-2 rounded-full border border-hairline-light bg-surface-light px-3 py-1.5 active:opacity-80 dark:border-[#25242C] dark:bg-[#141614]"
+                        >
+                            <RoseMark size={16} color={markColor} variant="bloom" />
+                            <Text
+                                className="flex-shrink text-[15px] text-text-light dark:text-[#E1E3DE]"
+                                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                                numberOfLines={1}
+                            >
+                                {activePersonaName}
+                            </Text>
+                            <MaterialIcons name="expand-more" size={18} color={secondaryTextColor} />
+                        </Pressable>
+
+                        <View className="shrink-0 flex-row items-center gap-3">
+                            <Pressable
+                                onPress={() => { void handleClose(); }}
+                                accessibilityRole="button"
+                                accessibilityLabel="Open drafts"
+                                hitSlop={8}
+                                className="shrink-0 py-1 active:opacity-70"
+                            >
+                                <Text
+                                    className="text-[14px] text-text-secondary-light dark:text-[#878887]"
+                                    style={{ fontFamily: 'PlusJakartaSansMedium' }}
+                                    numberOfLines={1}
+                                >
+                                    Drafts
+                                </Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={handleTopClose}
+                                accessibilityRole="button"
+                                accessibilityLabel="Close chat"
+                                hitSlop={10}
+                                className="h-8 w-8 shrink-0 items-center justify-center rounded-full active:opacity-70"
+                            >
+                                <MaterialIcons name="close" size={22} color={closeIconColor} />
+                            </Pressable>
+                        </View>
+                    </View>
+
+                    <View className="mt-2.5 flex-row items-center gap-2">
+                        <View className="min-w-0 flex-shrink">
+                            <ModelHeaderControl
+                                onPress={() => {
+                                    setPersonaSheetOpen(false);
+                                    modelPicker.open();
+                                }}
+                                disabled={isLoading}
+                            />
+                        </View>
+
+                        <Pressable
+                            onPress={() => { void toggleShowThinking(); }}
+                            accessibilityRole="switch"
+                            accessibilityState={{ checked: showThinking }}
+                            accessibilityLabel={showThinking ? 'Hide thinking' : 'Show thinking'}
+                            hitSlop={8}
+                            className="shrink-0 flex-row items-center gap-1 rounded-control border border-hairline-light bg-surface-light px-2.5 py-1.5 dark:border-hairline-dark dark:bg-surface-dark"
+                        >
+                            <MaterialIcons
+                                name="psychology"
+                                size={14}
+                                color={showThinking ? thinkingOnColor : thinkingOffColor}
+                                accessibilityElementsHidden
+                            />
+                            <Text
+                                className="text-[11px] text-text-secondary-light dark:text-text-secondary-dark"
+                                style={[
+                                    { fontFamily: 'PlusJakartaSansMedium' },
+                                    showThinking ? { color: thinkingOnColor } : undefined,
+                                ]}
+                                numberOfLines={1}
+                            >
+                                {showThinking ? 'Thinking' : 'Thinking off'}
+                            </Text>
+                        </Pressable>
+                    </View>
+                </View>
 
                 <ChatTranscript
                     scrollViewRef={scrollViewRef}

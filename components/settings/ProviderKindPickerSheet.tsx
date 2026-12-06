@@ -3,17 +3,16 @@ import React from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BLACKROSE_PALETTE } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
     PROVIDER_KIND_OPTIONS,
     type ProviderKind,
     type ProviderKindOption,
 } from '@/services/ai/customModels';
+import { ROSEBUD_SETTINGS_COLORS, SettingsSeam } from './SettingsGroupCard';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const SUBTITLE_COLOR = '#878887';
 
 const KIND_ICONS: Record<ProviderKind, IoniconName> = {
     openai: 'git-network-outline',
@@ -23,59 +22,78 @@ const KIND_ICONS: Record<ProviderKind, IoniconName> = {
 
 function OptionRow({
     option,
+    selected,
     onPress,
 }: {
     readonly option: ProviderKindOption;
+    readonly selected: boolean;
     readonly onPress: () => void;
 }) {
-    const isDark = useColorScheme() === 'dark';
-    const ink = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
-
     return (
         <Pressable
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={`Add ${option.label} as the AI service`}
+            accessibilityState={{ selected }}
             testID={`provider-kind-${option.kind}`}
-            className="min-h-16 flex-row items-center gap-3 rounded-control border border-hairline-light bg-surface-light px-4 py-3.5 active:opacity-80 dark:border-hairline-dark dark:bg-surface-dark"
+            style={({ pressed }) => ({
+                minHeight: 64,
+                paddingHorizontal: 16,
+                paddingVertical: 14,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                opacity: pressed ? 0.72 : 1,
+            })}
         >
-            <Ionicons name={KIND_ICONS[option.kind]} size={20} color={ink} />
-            <View className="min-w-0 flex-1 gap-0.5">
+            <Ionicons
+                name={KIND_ICONS[option.kind]}
+                size={20}
+                color={selected ? ROSEBUD_SETTINGS_COLORS.ctaFill : ROSEBUD_SETTINGS_COLORS.textPrimary}
+            />
+            <View style={{ minWidth: 0, flex: 1, gap: 2 }}>
                 <Text
                     numberOfLines={1}
-                    className="text-[19px] leading-[26px] text-text-light dark:text-text-dark"
-                    style={SERIF}
+                    style={{
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                        fontSize: 15,
+                        lineHeight: 20,
+                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                    }}
                 >
                     {option.label}
                 </Text>
                 <Text
                     numberOfLines={2}
-                    className="text-[13px] leading-[18px] text-text-secondary-light dark:text-text-secondary-dark"
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 13,
+                        lineHeight: 18,
+                        color: SUBTITLE_COLOR,
+                    }}
                 >
                     {option.description}
                 </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={ink} style={{ opacity: 0.5 }} />
+            {selected ? (
+                <Ionicons name="checkmark" size={20} color={ROSEBUD_SETTINGS_COLORS.ctaFill} />
+            ) : (
+                <Ionicons name="chevron-forward" size={16} color={ROSEBUD_SETTINGS_COLORS.chevron} />
+            )}
         </Pressable>
     );
 }
 
 export type ProviderKindPickerSheetProps = {
     readonly visible: boolean;
+    readonly selectedKind?: ProviderKind;
     readonly onSelect: (kind: ProviderKind) => void;
     readonly onClose: () => void;
 };
 
-/**
- * "Add service" asks which service first.
- *
- * The alternative — appending a blank entry and letting the user discover the
- * address from a vendor console — is what this sheet replaces. Picking one
- * creates the entry with that service's address and name prefilled, all still
- * editable in the form behind it.
- */
 export function ProviderKindPickerSheet({
     visible,
+    selectedKind,
     onSelect,
     onClose,
 }: ProviderKindPickerSheetProps) {
@@ -83,48 +101,101 @@ export function ProviderKindPickerSheet({
 
     return (
         <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-            <View className="flex-1 items-center justify-end bg-black/60 dark:bg-black/80">
+            <View
+                style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                }}
+            >
                 <Pressable
-                    className="flex-1 self-stretch"
+                    style={{ flex: 1, alignSelf: 'stretch' }}
                     onPress={onClose}
                     accessibilityLabel="Dismiss the AI service picker"
                 />
-                {/* Capped and centred like the rest of the sheet chrome: on a
-                    desktop viewport a full-bleed sheet turns three rows into a
-                    1440px-wide band and the descriptions read as empty space. */}
-                <View className="w-full max-w-xl rounded-t-sheet border-t border-hairline-light bg-surface-light dark:border-hairline-dark dark:bg-surface-dark">
-                    <View className="px-4 pt-4">
-                        <View className="items-center">
-                            <View className="h-1 w-10 rounded-full bg-hairline-light dark:bg-hairline-dark" />
+                <View
+                    style={{
+                        width: '100%',
+                        maxWidth: 576,
+                        backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
+                        borderTopLeftRadius: 20,
+                        borderTopRightRadius: 20,
+                        overflow: 'hidden',
+                    }}
+                >
+                    <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 }}>
+                        <View style={{ alignItems: 'center' }}>
+                            <View
+                                style={{
+                                    width: 40,
+                                    height: 4,
+                                    borderRadius: 2,
+                                    backgroundColor: ROSEBUD_SETTINGS_COLORS.border,
+                                }}
+                            />
                         </View>
                         <Text
-                            className="mt-3 text-center text-[24px] leading-[32px] text-text-light dark:text-text-dark"
-                            style={SERIF}
+                            style={{
+                                marginTop: 14,
+                                textAlign: 'center',
+                                fontFamily: 'PlusJakartaSansSemiBold',
+                                fontSize: 18,
+                                lineHeight: 24,
+                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            }}
                         >
                             Add service
                         </Text>
-                        <Text className="mt-1 text-center text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
+                        <Text
+                            style={{
+                                marginTop: 4,
+                                textAlign: 'center',
+                                fontFamily: 'PlusJakartaSansRegular',
+                                fontSize: 13,
+                                lineHeight: 18,
+                                color: SUBTITLE_COLOR,
+                            }}
+                        >
                             Pick where your AI comes from. You can edit every field next.
                         </Text>
                     </View>
 
-                    <View className="gap-3 px-4 pt-4 pb-4">
-                        {PROVIDER_KIND_OPTIONS.map((option) => (
-                            <OptionRow
-                                key={option.kind}
-                                option={option}
-                                onPress={() => onSelect(option.kind)}
-                            />
+                    <SettingsSeam />
+                    <View>
+                        {PROVIDER_KIND_OPTIONS.map((option, idx) => (
+                            <React.Fragment key={option.kind}>
+                                {idx > 0 ? <SettingsSeam /> : null}
+                                <OptionRow
+                                    option={option}
+                                    selected={selectedKind === option.kind}
+                                    onPress={() => onSelect(option.kind)}
+                                />
+                            </React.Fragment>
                         ))}
                     </View>
+                    <SettingsSeam />
 
                     <Pressable
                         onPress={onClose}
-                        className="min-h-12 items-center justify-center border-t border-hairline-light dark:border-hairline-dark"
-                        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+                        style={({ pressed }) => ({
+                            minHeight: 52,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            paddingTop: 12,
+                            paddingBottom: Math.max(insets.bottom, 12),
+                            opacity: pressed ? 0.72 : 1,
+                        })}
+                        accessibilityRole="button"
                         accessibilityLabel="Cancel adding a service"
                     >
-                        <Text className="text-[16px] text-text-light dark:text-text-dark">
+                        <Text
+                            style={{
+                                fontFamily: 'PlusJakartaSansMedium',
+                                fontSize: 15,
+                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            }}
+                        >
                             Cancel
                         </Text>
                     </Pressable>

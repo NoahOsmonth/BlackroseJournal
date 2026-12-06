@@ -14,10 +14,10 @@ import type {
 } from '@/services/memory/identityProfileView';
 import { SettingsSection } from './SettingsSection';
 
-const SECONDARY = 'text-text-secondary-light dark:text-text-secondary-dark';
+const SECONDARY = 'text-ink-2-light dark:text-ink-2-dark';
+const MUTED_LABEL = 'font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark';
 const BODY = 'text-text-light dark:text-text-dark';
-const HAIRLINE = 'border-hairline-light dark:border-hairline-dark';
-const ACTION = `min-h-11 flex-1 items-center justify-center rounded-control border ${HAIRLINE}`;
+const ROW_SEAM = 'border-b border-background-light dark:border-background-dark';
 
 export interface IdentitySettingsSectionProps {
     readonly scalarRows: readonly IdentityScalarRow[];
@@ -29,32 +29,44 @@ export interface IdentitySettingsSectionProps {
     readonly embedded?: boolean;
 }
 
-function ConfirmedFieldRow({ row }: { readonly row: IdentityScalarRow }) {
+function ConfirmedFieldRow({
+    row,
+    showSeam,
+}: {
+    readonly row: IdentityScalarRow;
+    readonly showSeam: boolean;
+}) {
     return (
         <View
-            className={`border-b py-3.5 ${HAIRLINE}`}
+            className={`px-4 py-3.5 ${showSeam ? ROW_SEAM : ''}`}
             testID={`identity-confirmed-${row.key}`}
         >
-            <Text className={`text-[12px] uppercase tracking-[1.5px] ${SECONDARY}`}>
+            <Text className="font-sans-medium text-[12px] text-text-muted-light dark:text-text-muted-dark">
                 {row.label}
             </Text>
-            <Text className={`mt-1 text-[16px] ${BODY}`}>
+            <Text className={`mt-1 font-sans text-[15px] ${BODY}`}>
                 {row.field.value}
             </Text>
         </View>
     );
 }
 
-function CollectionRow({ row }: { readonly row: IdentityCollectionRow }) {
+function CollectionRow({
+    row,
+    showSeam,
+}: {
+    readonly row: IdentityCollectionRow;
+    readonly showSeam: boolean;
+}) {
     return (
         <View
-            className={`border-b py-3.5 ${HAIRLINE}`}
+            className={`px-4 py-3.5 ${showSeam ? ROW_SEAM : ''}`}
             testID={`identity-collection-${row.id}`}
         >
-            <Text className={`text-[12px] uppercase tracking-[1.5px] ${SECONDARY}`}>
+            <Text className="font-sans-medium text-[12px] text-text-muted-light dark:text-text-muted-dark">
                 {row.label}
             </Text>
-            <Text className={`mt-1 text-[16px] ${BODY}`}>
+            <Text className={`mt-1 font-sans text-[15px] ${BODY}`}>
                 {row.value}
             </Text>
         </View>
@@ -75,53 +87,52 @@ function PendingCandidateCard({
     const proposed = row.field.pendingCandidate ?? '';
     return (
         <View
-            className="mb-4 rounded-card border border-bone-light px-4 py-4 dark:border-bone-dark"
+            className="mb-3 rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark"
             testID={`identity-pending-${row.key}`}
             accessibilityLabel={`Pending change for ${row.label}`}
         >
-            <Text className="text-[12px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
+            <Text className={MUTED_LABEL}>
                 Pending · {row.label}
             </Text>
-            <View className="mt-2 gap-1">
-                <Text className={`text-sm ${SECONDARY}`}>
+            <View className="mt-3 gap-1">
+                <Text className={`font-sans text-[13px] ${SECONDARY}`}>
                     Current confirmed
                 </Text>
-                <Text className={`text-base font-medium ${BODY}`}>
+                <Text className={`font-sans-medium text-[15px] ${BODY}`}>
                     {row.field.value}
                 </Text>
             </View>
-            <View className="mt-2 gap-1">
-                <Text className={`text-sm ${SECONDARY}`}>
+            <View className="mt-3 gap-1">
+                <Text className={`font-sans text-[13px] ${SECONDARY}`}>
                     Proposed
                 </Text>
                 <Text
-                    className={`text-[16px] ${BODY}`}
+                    className={`font-sans-semibold text-[16px] ${BODY}`}
                     testID={`identity-proposed-${row.key}`}
-                    style={{ fontFamily: 'PlayfairDisplayRegular' }}
                 >
                     {proposed}
                 </Text>
             </View>
-            <View className="mt-3 flex-row gap-3">
+            <View className="mt-4 flex-row gap-2.5">
                 <Pressable
                     onPress={onConfirm}
                     disabled={disabled}
-                    className={`${ACTION} ${disabled ? 'opacity-50' : ''}`}
+                    className={`min-h-11 flex-1 items-center justify-center rounded-[10px] bg-bone-light active:opacity-80 dark:bg-bone-dark ${disabled ? 'opacity-50' : ''}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Confirm ${row.label} change to ${proposed}`}
                     testID={`identity-confirm-${row.key}`}
                 >
-                    <Text className={`text-[15px] ${BODY}`}>Confirm</Text>
+                    <Text className="font-sans-semibold text-[15px] text-on-bone-light dark:text-on-bone-dark">Confirm</Text>
                 </Pressable>
                 <Pressable
                     onPress={onDismiss}
                     disabled={disabled}
-                    className={`${ACTION} ${disabled ? 'opacity-50' : ''}`}
+                    className={`min-h-11 flex-1 items-center justify-center rounded-[10px] bg-background-light active:opacity-80 dark:bg-background-dark ${disabled ? 'opacity-50' : ''}`}
                     accessibilityRole="button"
                     accessibilityLabel={`Dismiss proposed ${row.label} change`}
                     testID={`identity-dismiss-${row.key}`}
                 >
-                    <Text className={`text-[15px] ${BODY}`}>Dismiss</Text>
+                    <Text className={`font-sans-medium text-[15px] ${BODY}`}>Dismiss</Text>
                 </Pressable>
             </View>
         </View>
@@ -187,8 +198,12 @@ export function IdentitySettingsSection({
     return (
         <SettingsSection title="Identity" embedded={embedded}>
             {empty ? (
-                <View testID="identity-empty-state" accessibilityLabel="No identity on device yet">
-                    <Text className={`text-sm leading-relaxed ${SECONDARY}`}>
+                <View
+                    className="rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark"
+                    testID="identity-empty-state"
+                    accessibilityLabel="No identity on device yet"
+                >
+                    <Text className={`font-sans text-[14px] leading-6 ${SECONDARY}`}>
                         No identity facts on this device yet. When you introduce yourself
                         in a journal entry, confirmed details appear here. Contradictions
                         wait for your Confirm or Dismiss.
@@ -198,7 +213,7 @@ export function IdentitySettingsSection({
 
             {pendingRows.length > 0 ? (
                 <View className="mb-4" testID="identity-pending-list">
-                    <Text className={`mb-2 text-[12px] uppercase tracking-[1.5px] ${SECONDARY}`}>
+                    <Text className={`mb-2 ${MUTED_LABEL}`}>
                         Needs your decision
                     </Text>
                     {pendingRows.map((row) => (
@@ -213,7 +228,7 @@ export function IdentitySettingsSection({
                 </View>
             ) : (
                 <View testID="identity-no-pending" className="mb-3">
-                    <Text className={`text-sm ${SECONDARY}`}>
+                    <Text className={`font-sans text-[14px] ${SECONDARY}`}>
                         No pending changes.
                     </Text>
                 </View>
@@ -221,25 +236,35 @@ export function IdentitySettingsSection({
 
             {confirmedOnly.length > 0 || collectionRows.length > 0 ? (
                 <View testID="identity-confirmed-list">
-                    <Text className={`mb-2 text-[12px] uppercase tracking-[1.5px] ${SECONDARY}`}>
+                    <Text className={`mb-2 ${MUTED_LABEL}`}>
                         Confirmed on this device
                     </Text>
-                    {confirmedOnly.map((row) => (
-                        <ConfirmedFieldRow key={row.key} row={row} />
-                    ))}
-                    {/* Pending fields still show confirmed value inside the pending card only. */}
-                    {scalarRows
-                        .filter((row) => row.hasPending)
-                        .map((row) => (
-                            <View key={`confirmed-shadow-${row.key}`} className="mb-2 opacity-70">
-                                <Text className={`text-xs ${SECONDARY}`}>
-                                    {row.label} (active while pending): {row.field.value}
-                                </Text>
-                            </View>
+                    <View className="overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
+                        {confirmedOnly.map((row, index) => (
+                            <ConfirmedFieldRow
+                                key={row.key}
+                                row={row}
+                                showSeam={index < confirmedOnly.length - 1 || collectionRows.length > 0}
+                            />
                         ))}
-                    {collectionRows.map((row) => (
-                        <CollectionRow key={row.id} row={row} />
-                    ))}
+                        {/* Pending fields still show confirmed value inside the pending card only. */}
+                        {scalarRows
+                            .filter((row) => row.hasPending)
+                            .map((row) => (
+                                <View key={`confirmed-shadow-${row.key}`} className={`px-4 py-2.5 opacity-70 ${ROW_SEAM}`}>
+                                    <Text className={`font-sans text-[12px] ${SECONDARY}`}>
+                                        {row.label} (active while pending): {row.field.value}
+                                    </Text>
+                                </View>
+                            ))}
+                        {collectionRows.map((row, index) => (
+                            <CollectionRow
+                                key={row.id}
+                                row={row}
+                                showSeam={index < collectionRows.length - 1}
+                            />
+                        ))}
+                    </View>
                 </View>
             ) : null}
         </SettingsSection>

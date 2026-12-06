@@ -1,26 +1,25 @@
 /**
- * Blackrose headers.
+ * Blackrose headers (Rosebud dark spec).
  *
- * `today` — the concept header: line rose mark + "Blackrose" wordmark on the
- * left, settings gear on the right. The streak is a quiet text row under the
- * mark, never a flame badge.
- * `history` — serif "Archive" title with a search glyph, a full-bleed hairline,
- * then a week meta line with a quiet drafts chip beneath it.
- *
- * Both variants use the shared Blackrose tokens (surface hairline, bone accent,
- * two-way ink) so the shell reads the same on every tab.
+ * `today` — top bar on `#0A0C0A`: left flame (`#FFA500`) + streak count tapping
+ * to `/streak-view`, centered `Today` title (`17px` SemiBold), right drafts
+ * icon with circular count badge (`/drafts`) and settings outline gear
+ * (`/(tabs)/settings`).
+ * `history` — clean geometric sans "Archive" title with a search glyph,
+ * hairline, then week meta line with a drafts chip beneath it.
  */
 
 import { useColorScheme } from '@/hooks/theme/use-color-scheme';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
-import { RoseMark } from '@/components/ui/RoseMark';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 type HeaderVariant = 'today' | 'history';
 
-interface AppHeaderProps {
+export interface AppHeaderProps {
     variant: HeaderVariant;
     title?: string;
     streakCount?: number;
@@ -35,50 +34,165 @@ interface AppHeaderProps {
     onSearchPress?: () => void;
 }
 
+const INACTIVE_ICON_DARK = '#6C6D6C';
+
 function TodayHeader({
+    title,
     streakCount,
     onLeftPress,
     onRightPress,
-}: Pick<AppHeaderProps, 'streakCount' | 'onLeftPress' | 'onRightPress'>) {
+    draftCount,
+    onDraftsPress,
+}: Pick<
+    AppHeaderProps,
+    'title' | 'streakCount' | 'onLeftPress' | 'onRightPress' | 'draftCount' | 'onDraftsPress'
+>) {
+    const router = useRouter();
     const isDark = useColorScheme() === 'dark';
-    const markColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
-    const gearColor = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
+    const textColor = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
+    const iconColor = isDark ? INACTIVE_ICON_DARK : BLACKROSE_PALETTE.light.text2;
+    const badgeBg = isDark ? BLACKROSE_PALETTE.dark.textMuted : BLACKROSE_PALETTE.light.textMuted;
+    const flameColor = BLACKROSE_PALETTE.dark.flame;
+    const activeDrafts = draftCount ?? 0;
+
+    const handleStreakPress = () => {
+        if (onLeftPress) {
+            onLeftPress();
+        } else {
+            router.push('/streak-view');
+        }
+    };
+
+    const handleDraftsPress = () => {
+        if (onDraftsPress) {
+            onDraftsPress();
+        } else {
+            router.push('/drafts');
+        }
+    };
+
+    const handleSettingsPress = () => {
+        if (onRightPress) {
+            onRightPress();
+        } else {
+            router.push('/(tabs)/settings');
+        }
+    };
 
     return (
-        <View className="px-6 pt-3 pb-2">
-            <View className="flex-row items-center justify-between">
-                <Pressable
-                    onPress={onLeftPress}
-                    className="flex-row items-center gap-2.5"
-                    accessibilityLabel="Open streak view"
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !onLeftPress }}
-                    hitSlop={8}
+        <View
+            className="flex-row items-center justify-between px-5"
+            style={{ height: 52, position: 'relative' }}
+        >
+            {/* Left: Streak flame + count */}
+            <Pressable
+                onPress={handleStreakPress}
+                className="flex-row items-center gap-1.5"
+                accessibilityLabel="Open streak view"
+                accessibilityRole="button"
+                hitSlop={8}
+                testID="today-streak-button"
+            >
+                <Ionicons name="flame" size={20} color={flameColor} />
+                <Text
+                    style={{
+                        color: textColor,
+                        fontSize: 15,
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                    }}
                 >
-                    <RoseMark size={28} color={markColor} variant="bloom" />
-                    {/* Wordmark is the concept's small sans line — the screen's
-                        one serif moment is the date below it. */}
-                    <Text className="text-[13px] tracking-[0.5px] text-text-light dark:text-text-dark">
-                        Blackrose
-                    </Text>
-                </Pressable>
+                    {streakCount ?? 0}
+                </Text>
+            </Pressable>
 
-                <Pressable
-                    onPress={onRightPress}
-                    className="h-9 w-9 items-center justify-center"
-                    accessibilityLabel="Open settings"
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !onRightPress }}
-                    hitSlop={8}
+            {/* Center: Today title (truly centered regardless of left/right widths) */}
+            <View
+                pointerEvents="none"
+                style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <Text
+                    style={{
+                        color: textColor,
+                        fontSize: 17,
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                    }}
+                    numberOfLines={1}
                 >
-                    <MaterialIcons name="settings" size={24} color={gearColor} />
-                </Pressable>
+                    {title ?? 'Today'}
+                </Text>
             </View>
 
-            {/* Streak is a quiet meta line, not a badge. */}
-            <Text className="mt-2 text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
-                {streakCount ?? 0} {(streakCount ?? 0) === 1 ? 'day' : 'days'}
-            </Text>
+            {/* Right: Drafts icon with count badge + Settings outline gear */}
+            <View className="flex-row items-center gap-3.5">
+                <Pressable
+                    onPress={handleDraftsPress}
+                    accessibilityLabel="Open drafts"
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    testID="drafts-button"
+                    style={{
+                        height: 36,
+                        width: 36,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        position: 'relative',
+                    }}
+                >
+                    <Ionicons name="document-text-outline" size={22} color={iconColor} />
+                    {activeDrafts > 0 && (
+                        <View
+                            testID="drafts-count-badge"
+                            style={{
+                                position: 'absolute',
+                                top: 2,
+                                right: 0,
+                                minWidth: 16,
+                                height: 16,
+                                borderRadius: 8,
+                                paddingHorizontal: 4,
+                                backgroundColor: badgeBg,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: BLACKROSE_PALETTE.dark.text,
+                                    fontSize: 10,
+                                    fontFamily: 'PlusJakartaSansSemiBold',
+                                    lineHeight: 12,
+                                }}
+                            >
+                                {activeDrafts > 99 ? '99+' : activeDrafts}
+                            </Text>
+                        </View>
+                    )}
+                </Pressable>
+
+                <Pressable
+                    onPress={handleSettingsPress}
+                    accessibilityLabel="Open settings"
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    testID="settings-button"
+                    style={{
+                        height: 36,
+                        width: 36,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <Ionicons name="settings-outline" size={22} color={iconColor} />
+                </Pressable>
+            </View>
         </View>
     );
 }
@@ -100,10 +214,9 @@ function HistoryHeader({
     return (
         <View>
             <View className="flex-row items-center justify-between px-6 pt-4 pb-3">
-                {/* One serif moment per screen: the title. */}
                 <Text
                     className="text-[26px] leading-tight text-text-light dark:text-text-dark"
-                    style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                    style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                 >
                     Archive
                 </Text>
@@ -160,6 +273,7 @@ function HistoryHeader({
 
 export function AppHeader({
     variant,
+    title,
     streakCount,
     onLeftPress,
     onRightPress,
@@ -172,9 +286,12 @@ export function AppHeader({
         <View className="bg-background-light dark:bg-background-dark">
             {variant === 'today' ? (
                 <TodayHeader
+                    title={title}
                     streakCount={streakCount}
                     onLeftPress={onLeftPress}
                     onRightPress={onRightPress}
+                    draftCount={draftCount}
+                    onDraftsPress={onDraftsPress}
                 />
             ) : (
                 <HistoryHeader

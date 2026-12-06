@@ -92,7 +92,7 @@ export function ColorThemeSettingsSection({
     const pickerPartnerSlot = pickerSlot ? getColorThemeSlotPartner(pickerSlot) : null;
     const pickerPartnerValue = pickerPartnerSlot ? colorTheme.colors[pickerPartnerSlot] : '';
 
-    const renderSwatchPair = (row: ColorFieldPair) => {
+    const renderSwatchPair = (row: ColorFieldPair, index: number) => {
         const lightHex = colorTheme.colors[row.lightSlot];
         const darkHex = colorTheme.colors[row.darkSlot];
         const lightInSync = isPartnerInSync(lightHex, darkHex, true);
@@ -109,14 +109,14 @@ export function ColorThemeSettingsSection({
                     className="flex-1 gap-1.5"
                 >
                     <Text
-                        className="text-center text-[10px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark"
+                        className="text-center font-sans-medium text-[12px] text-text-muted-light dark:text-text-muted-dark"
                         style={{ color: secondaryColor }}
                     >
                         {label}
                     </Text>
                     <View className="relative">
                         <View
-                            className="h-16 w-full rounded-control border border-hairline-light dark:border-hairline-dark"
+                            className="h-14 w-full rounded-[10px]"
                             style={{ backgroundColor: hex }}
                         />
                         {inSync ? (
@@ -125,7 +125,7 @@ export function ColorThemeSettingsSection({
                                 className="absolute top-1.5 right-1.5 flex-row items-center gap-0.5 rounded-full bg-black/55 px-1.5 py-0.5"
                             >
                                 <MaterialIcons name="auto-awesome" size={9} color="#FFFFFF" />
-                                <Text className="text-[9px] uppercase tracking-[1.2px] text-on-bone-light dark:text-on-bone-dark">
+                                <Text className="font-sans-medium text-[9px] text-white">
                                     auto
                                 </Text>
                             </View>
@@ -138,7 +138,7 @@ export function ColorThemeSettingsSection({
                         </View>
                     </View>
                     <Text
-                        className="text-center font-mono text-[11px] text-text-secondary-light dark:text-text-secondary-dark"
+                        className="text-center font-mono text-[11px] text-ink-2-light dark:text-ink-2-dark"
                         numberOfLines={1}
                         style={{ color: secondaryColor }}
                     >
@@ -149,9 +149,16 @@ export function ColorThemeSettingsSection({
         };
 
         return (
-            <View key={row.label} className="gap-2">
+            <View
+                key={row.label}
+                className={`gap-2.5 p-4 ${
+                    index < COLOR_ROWS.length - 1
+                        ? 'border-b border-background-light dark:border-background-dark'
+                        : ''
+                }`}
+            >
                 <Text
-                    className="text-[16px] text-text-light dark:text-text-dark"
+                    className="font-sans-medium text-[15px] text-text-light dark:text-text-dark"
                     style={{ color: textColor }}
                 >
                     {row.label}
@@ -168,7 +175,7 @@ export function ColorThemeSettingsSection({
         <SettingsSection title="Color Studio" embedded={embedded}>
             {/* Palette grid: 2 columns × 4 rows. Tighter wrap so 8 presets fit
                 without scrolling horizontally. */}
-            <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row flex-wrap gap-2.5">
                 {COLOR_THEME_PRESETS.map((preset) => {
                     const isActive = colorTheme.presetId === preset.presetId;
                     return (
@@ -179,10 +186,10 @@ export function ColorThemeSettingsSection({
                             accessibilityState={{ selected: isActive }}
                             accessibilityLabel={`Select ${preset.name} colors`}
                             className={[
-                                'min-w-[48%] flex-1 gap-2 rounded-control border p-2.5',
+                                'min-w-[47%] flex-1 gap-2 rounded-[14px] p-3',
                                 isActive
-                                    ? 'border-bone-light dark:border-bone-dark'
-                                    : 'border-hairline-light dark:border-hairline-dark',
+                                    ? 'bg-bone-light dark:bg-bone-dark'
+                                    : 'bg-surface-light dark:bg-surface-dark',
                             ].join(' ')}
                         >
                             {/* The bar must follow the live scheme. Reading the
@@ -223,8 +230,12 @@ export function ColorThemeSettingsSection({
                                 />
                             </View>
                             <Text
-                                className="text-center text-[15px] text-text-light dark:text-text-dark"
-                                style={{ color: textColor }}
+                                className={
+                                    isActive
+                                        ? 'text-center font-sans-semibold text-[14px] text-on-bone-light dark:text-on-bone-dark'
+                                        : 'text-center font-sans-medium text-[14px] text-text-light dark:text-text-dark'
+                                }
+                                style={isActive ? undefined : { color: textColor }}
                             >
                                 {preset.name}
                             </Text>
@@ -234,12 +245,10 @@ export function ColorThemeSettingsSection({
             </View>
 
             {/* Journal preview card — kept compact and self-contained */}
-            <View
-                className="mt-4 gap-2 rounded-card border border-hairline-light bg-surface-light p-3.5 dark:border-hairline-dark dark:bg-surface-dark"
-            >
+            <View className="mt-4 gap-2 rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
                 <View className="flex-row items-center justify-between">
                     <Text
-                        className="text-[16px] text-text-light dark:text-text-dark"
+                        className="font-sans-semibold text-[15px] text-text-light dark:text-text-dark"
                         style={{ color: textColor }}
                     >
                         Journal preview
@@ -248,26 +257,26 @@ export function ColorThemeSettingsSection({
                         onPress={onReset}
                         accessibilityRole="button"
                         accessibilityLabel="Reset color theme"
-                        className="h-8 w-8 items-center justify-center rounded-full bg-surface-light dark:bg-surface-dark"
+                        className="h-8 w-8 items-center justify-center rounded-[10px] bg-background-light dark:bg-background-dark"
                     >
                         <MaterialIcons name="refresh" size={16} color={secondaryColor} />
                     </Pressable>
                 </View>
                 <Text
-                    className="text-[11px] text-text-secondary-light dark:text-text-secondary-dark"
+                    className="font-sans text-[12px] text-ink-2-light dark:text-ink-2-dark"
                     style={{ color: secondaryColor }}
                 >
                     A calmer entry with the colors you chose.
                 </Text>
                 <View className="gap-1">
                     <Text
-                        className="text-[13px]"
+                        className="font-sans text-[13px]"
                         style={{ color: isDark ? colorTheme.colors.chatUserTextDark : colorTheme.colors.chatUserTextLight }}
                     >
                         I want the chat to feel like mine.
                     </Text>
                     <Text
-                        className="text-[13px]"
+                        className="font-sans text-[13px]"
                         style={{ color: isDark ? colorTheme.colors.chatAiTextDark : colorTheme.colors.chatAiTextLight }}
                     >
                         Blackrose can match that tone.
@@ -279,8 +288,8 @@ export function ColorThemeSettingsSection({
                 swatches. Tapping opens the picker modal which auto-derives the
                 partner variant. The "auto" badge indicates the partner is the
                 auto-derived value. */}
-            <View className="mt-4 gap-4">
-                {COLOR_ROWS.map(renderSwatchPair)}
+            <View className="mt-4 overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
+                {COLOR_ROWS.map((row, index) => renderSwatchPair(row, index))}
             </View>
 
             <ColorPickerModal

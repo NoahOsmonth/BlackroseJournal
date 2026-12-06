@@ -1,72 +1,81 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { ChatModelPickerSheet } from '@/components/ai/ChatModelPickerSheet';
 import { LoadingBar } from '@/components/ui/LoadingBar';
-import { AnimatedSwitch } from '@/components/ui/AnimatedSwitch';
 import type { UseCustomAiModelsReturn } from '@/hooks/settings/useCustomAiModels';
-import { BLACKROSE_PALETTE } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { formatPickerModelName, hostLabelFromBaseUrl } from '@/utils/ai/modelDisplay';
 import { getProviderKindOption } from '@/services/ai/customModels';
+import { formatPickerModelName, hostLabelFromBaseUrl } from '@/utils/ai/modelDisplay';
 import { ProviderAdvancedFields } from './ProviderAdvancedFields';
 import { ProviderKindPickerSheet } from './ProviderKindPickerSheet';
-import { SettingsSection } from './SettingsSection';
-
-type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+import { ROSEBUD_SETTINGS_COLORS, SettingsSeam } from './SettingsGroupCard';
 
 type CustomModelSettingsSectionProps = UseCustomAiModelsReturn & {
     readonly embedded?: boolean;
 };
 
-const INPUT_CLASS = [
-    'rounded-control border border-hairline-light dark:border-hairline-dark',
-    'bg-surface-light dark:bg-surface-dark px-3.5 py-3',
-    'text-text-light dark:text-text-dark',
-].join(' ');
-const SECONDARY_TEXT = 'text-text-secondary-light dark:text-text-secondary-dark';
+const SUBTITLE_COLOR = '#878887';
+const INPUT_BORDER_COLOR = '#2C2C2E';
+const PLACEHOLDER_COLOR = '#6C6D6C';
+const BADGE_TEXT_COLOR = '#B6B8B4';
+const CONNECTED_DOT_COLOR = '#7A9E7E';
+const SWITCH_TRACK_OFF = '#323234';
+const ERROR_COLOR = '#F87171';
 
-function ActionButton({
-    label,
-    icon,
-    busy,
-    disabled,
-    onPress,
-}: {
-    readonly label: string;
-    readonly icon: IoniconName;
-    readonly busy?: boolean;
-    readonly disabled?: boolean;
-    readonly onPress: () => void;
-}) {
-    const isDark = useColorScheme() === 'dark';
-    const iconColor = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
-    const inactive = disabled || busy;
-
-    return (
-        <TouchableOpacity
-            onPress={onPress}
-            disabled={inactive}
-            className={`min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-control border border-hairline-light px-4 dark:border-hairline-dark ${
-                inactive ? 'opacity-50' : ''
-            }`}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: inactive }}
-        >
-            {busy ? (
-                <LoadingBar size="sm" accessibilityLabel={`Working on ${label}`} />
-            ) : (
-                <>
-                    <Ionicons name={icon} size={18} color={iconColor} />
-                    <Text className="text-[15px] text-text-light dark:text-text-dark">
-                        {label}
-                    </Text>
-                </>
-            )}
-        </TouchableOpacity>
-    );
-}
+const styles = StyleSheet.create({
+    root: {
+        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+        gap: 16,
+    },
+    sectionHeader: {
+        color: ROSEBUD_SETTINGS_COLORS.textMuted,
+        fontFamily: 'PlusJakartaSansMedium',
+        fontSize: 14,
+        marginBottom: 8,
+        marginLeft: 4,
+    },
+    card: {
+        backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
+        borderRadius: 14,
+        overflow: 'hidden',
+    },
+    label: {
+        fontFamily: 'PlusJakartaSansMedium',
+        fontSize: 13,
+        color: SUBTITLE_COLOR,
+        marginBottom: 6,
+    },
+    input: {
+        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+        borderRadius: 10,
+        height: 46,
+        paddingHorizontal: 14,
+        borderWidth: 1,
+        borderColor: INPUT_BORDER_COLOR,
+        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+        fontFamily: 'PlusJakartaSansRegular',
+        fontSize: 15,
+    },
+    hint: {
+        fontFamily: 'PlusJakartaSansRegular',
+        fontSize: 12,
+        lineHeight: 17,
+        color: SUBTITLE_COLOR,
+        marginTop: 6,
+    },
+    badge: {
+        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+        borderRadius: 6,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+    },
+    badgeText: {
+        fontFamily: 'PlusJakartaSansMedium',
+        fontSize: 12,
+        color: BADGE_TEXT_COLOR,
+    },
+});
 
 export function CustomModelSettingsSection(props: CustomModelSettingsSectionProps) {
     const {
@@ -91,18 +100,15 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
         removeActiveProfile,
         selectProfile,
         renameProfile,
-        embedded = false,
     } = props;
     const [advancedOpen, setAdvancedOpen] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);
     const [kindPickerOpen, setKindPickerOpen] = useState(false);
-    const isDark = useColorScheme() === 'dark';
-    const placeholderColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
-    const chevronColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
 
     const models = profile?.models ?? [];
     const selected = models.find((model) => model.id === profile?.selectedModelId);
     const hostLabel = hostLabelFromBaseUrl(draft.baseUrl || profile?.baseUrl || '');
+    const isConnected = hostLabel !== 'Not connected' && Boolean(hostLabel);
     const selectedLabel = selected
         ? (selected.name ?? formatPickerModelName(selected.id))
         : profile?.selectedModelId
@@ -110,241 +116,460 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
             : 'Choose AI';
     const canRemoveProvider = settings.profiles.length > 1;
     const kindOption = getProviderKindOption(profile?.kind ?? 'openai');
+    const fetchDisabled = isLoading || isSaving || isFetching;
+    const saveDisabled = isLoading || isFetching || isSaving || models.length === 0;
 
     return (
-        <SettingsSection title="AI" embedded={embedded}>
-            <View className="flex-row items-center justify-between mb-4">
-                <View className="flex-1 pr-4">
-                    <Text className="text-[16px] text-text-light dark:text-text-dark">
-                        Use your own AI service
-                    </Text>
-                    <Text className={`text-xs mt-1 ${SECONDARY_TEXT}`}>
-                        Works with most AI services — OpenAI compatible, Google AI Studio
-                        or Anthropic. The address, access key and AI are yours to set.
-                    </Text>
+        <View style={styles.root}>
+            <View style={[styles.card, { padding: 16 }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text
+                            style={{
+                                fontFamily: 'PlusJakartaSansSemiBold',
+                                fontSize: 16,
+                                lineHeight: 22,
+                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            }}
+                        >
+                            Use your own AI service
+                        </Text>
+                        <Text
+                            numberOfLines={2}
+                            style={{
+                                fontFamily: 'PlusJakartaSansRegular',
+                                fontSize: 13,
+                                lineHeight: 18,
+                                color: SUBTITLE_COLOR,
+                                marginTop: 4,
+                            }}
+                        >
+                            Works with OpenAI compatible, Google AI Studio, or Anthropic services.
+                        </Text>
+                    </View>
+                    <Switch
+                        value={settings.enabled}
+                        onValueChange={setEnabled}
+                        disabled={isLoading}
+                        trackColor={{ false: SWITCH_TRACK_OFF, true: ROSEBUD_SETTINGS_COLORS.ctaFill }}
+                        thumbColor={settings.enabled ? ROSEBUD_SETTINGS_COLORS.canvas : '#FFFFFF'}
+                        accessibilityLabel="Turn on your own AI service"
+                    />
                 </View>
-                <AnimatedSwitch
-                    value={settings.enabled}
-                    onValueChange={setEnabled}
-                    disabled={isLoading}
-                    accessibilityLabel="Turn on your own AI service"
-                />
             </View>
 
             {settings.profiles.length > 1 ? (
-                <View className="mb-4 gap-2">
-                    <Text className={`text-[13px] ${SECONDARY_TEXT}`}>Saved services</Text>
-                    <View className="flex-row flex-wrap gap-2">
+                <View>
+                    <Text style={styles.sectionHeader}>Saved services</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         {settings.profiles.map((entry) => {
                             const active = entry.id === profile?.id;
                             return (
-                                <TouchableOpacity
+                                <Pressable
                                     key={entry.id}
                                     onPress={() => {
                                         void selectProfile(entry.id);
                                     }}
-                                    className="min-w-0 max-w-full shrink"
+                                    style={({ pressed }) => ({
+                                        maxWidth: '100%',
+                                        opacity: pressed ? 0.72 : 1,
+                                    })}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected: active }}
                                     accessibilityLabel={`Use ${entry.label}`}
                                 >
-                                    {/* Chrome and the width guard live on a plain child
-                                        View: pressables in this codebase have silently
-                                        dropped `className` before, and this guard is
-                                        what stops a long label from running off a
-                                        phone screen. */}
                                     <View
                                         testID={`provider-chip-${entry.id}`}
-                                        className={`min-w-0 max-w-full shrink rounded-control border px-3 py-2 ${
-                                            active
-                                                ? 'border-bone-light dark:border-bone-dark'
-                                                : 'border-hairline-light dark:border-hairline-dark'
-                                        }`}
+                                        style={{
+                                            maxWidth: '100%',
+                                            borderRadius: 10,
+                                            paddingHorizontal: 12,
+                                            paddingVertical: 8,
+                                            backgroundColor: active
+                                                ? ROSEBUD_SETTINGS_COLORS.ctaFill
+                                                : ROSEBUD_SETTINGS_COLORS.surface,
+                                            borderWidth: active ? 0 : 1,
+                                            borderColor: INPUT_BORDER_COLOR,
+                                        }}
                                     >
                                         <Text
                                             numberOfLines={1}
-                                            className="text-[14px] text-text-light dark:text-text-dark"
+                                            style={{
+                                                fontFamily: active
+                                                    ? 'PlusJakartaSansSemiBold'
+                                                    : 'PlusJakartaSansMedium',
+                                                fontSize: 13,
+                                                color: active
+                                                    ? ROSEBUD_SETTINGS_COLORS.ctaText
+                                                    : ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                            }}
                                         >
                                             {entry.label}
                                         </Text>
                                     </View>
-                                </TouchableOpacity>
+                                </Pressable>
                             );
                         })}
                     </View>
                 </View>
             ) : null}
 
-            <TouchableOpacity
-                onPress={() => setPickerOpen(true)}
-                className="mb-4 rounded-control border border-hairline-light px-4 py-3.5 dark:border-hairline-dark"
-                accessibilityRole="button"
-                accessibilityLabel="Change AI"
-            >
-                <View className="flex-row items-center justify-between gap-2">
-                    <View className="flex-1 min-w-0 gap-1">
-                        <Text className="text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
-                            AI in use
-                        </Text>
-                        <Text
-                            numberOfLines={1}
-                            className="text-[17px] text-text-light dark:text-text-dark"
-                            style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                        >
-                            {selectedLabel}
-                        </Text>
-                        <View className="flex-row items-center gap-2 mt-1">
-                            <Text className={`text-xs ${SECONDARY_TEXT}`}>{hostLabel}</Text>
-                            {profile ? (
-                                <Text className="text-[10px] uppercase tracking-[1.2px] text-text-secondary-light dark:text-text-secondary-dark">
-                                    {kindOption.label}
-                                </Text>
-                            ) : null}
-                            {profile && profile.modelFilterPatterns.length > 0 ? (
-                                <Text className="text-[10px] uppercase tracking-[1.2px] text-text-secondary-light dark:text-text-secondary-dark">
-                                    Narrowed
-                                </Text>
-                            ) : null}
+            <View>
+                <Text style={styles.sectionHeader}>Active AI</Text>
+                <View style={styles.card}>
+                    <Pressable
+                        onPress={() => setPickerOpen(true)}
+                        style={({ pressed }) => ({
+                            padding: 16,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            opacity: pressed ? 0.72 : 1,
+                        })}
+                        accessibilityRole="button"
+                        accessibilityLabel="Change AI"
+                    >
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                style={{
+                                    fontFamily: 'PlusJakartaSansMedium',
+                                    fontSize: 12,
+                                    color: SUBTITLE_COLOR,
+                                }}
+                            >
+                                AI in use
+                            </Text>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    fontFamily: 'PlusJakartaSansSemiBold',
+                                    fontSize: 16,
+                                    lineHeight: 22,
+                                    color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {selectedLabel}
+                            </Text>
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    flexWrap: 'wrap',
+                                    gap: 8,
+                                    marginTop: 8,
+                                }}
+                            >
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                    <View
+                                        style={{
+                                            width: 7,
+                                            height: 7,
+                                            borderRadius: 4,
+                                            backgroundColor: isConnected ? CONNECTED_DOT_COLOR : SUBTITLE_COLOR,
+                                        }}
+                                    />
+                                    <Text
+                                        style={{
+                                            fontFamily: 'PlusJakartaSansRegular',
+                                            fontSize: 12,
+                                            color: SUBTITLE_COLOR,
+                                        }}
+                                    >
+                                        {hostLabel}
+                                    </Text>
+                                </View>
+                                {profile ? (
+                                    <View style={styles.badge}>
+                                        <Text style={styles.badgeText}>{kindOption.label}</Text>
+                                    </View>
+                                ) : null}
+                                {profile && profile.modelFilterPatterns.length > 0 ? (
+                                    <View style={styles.badge}>
+                                        <Text style={styles.badgeText}>Narrowed</Text>
+                                    </View>
+                                ) : null}
+                            </View>
                         </View>
-                    </View>
-                    <Ionicons name="chevron-forward" size={18} color={chevronColor} />
+                        <Ionicons name="chevron-forward" size={18} color={ROSEBUD_SETTINGS_COLORS.chevron} />
+                    </Pressable>
                 </View>
-            </TouchableOpacity>
-
-            {/* Provider name is in the main form as well. It is the title of the
-                provider you are editing, and it used to live behind "Advanced",
-                so a freshly added provider kept its generated "Provider 2" name
-                unless you went hunting for the field. */}
-            <Text className="mb-2 text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
-                Service name
-            </Text>
-            <TextInput
-                value={draft.label}
-                onChangeText={setLabel}
-                onBlur={() => renameProfile(draft.label)}
-                placeholder="My AI service"
-                placeholderTextColor={placeholderColor}
-                autoCapitalize="words"
-                autoCorrect={false}
-                className={`${INPUT_CLASS} mb-4`}
-                accessibilityLabel="Service name"
-            />
-
-            <Text className="mb-2 text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
-                Access key
-            </Text>
-            <TextInput
-                value={draft.apiKey}
-                onChangeText={setApiKey}
-                placeholder="Your access key"
-                placeholderTextColor={placeholderColor}
-                autoCapitalize="none"
-                autoCorrect={false}
-                secureTextEntry
-                className={`${INPUT_CLASS} mb-2`}
-                accessibilityLabel="AI access key"
-            />
-            <Text className={`text-xs mb-4 ${SECONDARY_TEXT}`}>{kindOption.keyHint}</Text>
-
-            {/* Address sits in the main form, not behind "Advanced": it is the
-                one field you cannot add a service without. Hidden here, "Add
-                service" offered a key field and no address. */}
-            <Text className="mb-2 text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
-                Address
-            </Text>
-            <TextInput
-                value={draft.baseUrl}
-                onChangeText={setBaseUrl}
-                placeholder="https://host/v1"
-                placeholderTextColor={placeholderColor}
-                autoCapitalize="none"
-                autoCorrect={false}
-                className={`${INPUT_CLASS} mb-4`}
-                accessibilityLabel="AI service address"
-            />
-
-            <View className="flex-row gap-3 mb-4">
-                <ActionButton
-                    label="Find AI options"
-                    icon="cloud-download-outline"
-                    busy={isFetching}
-                    disabled={isLoading || isSaving}
-                    onPress={fetchModels}
-                />
-                <ActionButton
-                    label="Save"
-                    icon="save-outline"
-                    busy={isSaving}
-                    disabled={isLoading || isFetching || models.length === 0}
-                    onPress={saveSettings}
-                />
             </View>
 
-            {status.message ? (
-                <Text className={`text-sm mb-4 ${
-                    status.kind === 'error' ? 'text-red-600 dark:text-red-400' : SECONDARY_TEXT
-                }`}>
-                    {status.message}
-                </Text>
-            ) : null}
+            <View>
+                <Text style={styles.sectionHeader}>Connection</Text>
+                <View style={[styles.card, { padding: 16, gap: 14 }]}>
+                    <View>
+                        <Text style={styles.label}>Service name</Text>
+                        <TextInput
+                            value={draft.label}
+                            onChangeText={setLabel}
+                            onBlur={() => renameProfile(draft.label)}
+                            placeholder="My AI service"
+                            placeholderTextColor={PLACEHOLDER_COLOR}
+                            autoCapitalize="words"
+                            autoCorrect={false}
+                            style={styles.input}
+                            accessibilityLabel="Service name"
+                        />
+                    </View>
+                    <View>
+                        <Text style={styles.label}>Access key</Text>
+                        <TextInput
+                            value={draft.apiKey}
+                            onChangeText={setApiKey}
+                            placeholder="Your access key"
+                            placeholderTextColor={PLACEHOLDER_COLOR}
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            secureTextEntry
+                            style={styles.input}
+                            accessibilityLabel="AI access key"
+                        />
+                        <Text style={styles.hint}>{kindOption.keyHint}</Text>
+                    </View>
+                    <View>
+                        <Text style={styles.label}>Address</Text>
+                        <TextInput
+                            value={draft.baseUrl}
+                            onChangeText={setBaseUrl}
+                            placeholder="https://host/v1"
+                            placeholderTextColor={PLACEHOLDER_COLOR}
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            style={styles.input}
+                            accessibilityLabel="AI service address"
+                        />
+                    </View>
 
-            {models.length > 0 ? (
-                <Text className={`text-xs mb-4 ${SECONDARY_TEXT}`}>
-                    {`${models.length} AI option${models.length === 1 ? '' : 's'} saved.`}
-                    {profile?.lastFetchedAt
-                        ? ` Last checked ${new Date(profile.lastFetchedAt).toLocaleString()}.`
-                        : ''}
-                </Text>
-            ) : (
-                <Text className={`text-sm mb-4 ${SECONDARY_TEXT}`}>
-                    Find options to check the address and choose an AI.
-                </Text>
-            )}
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <Pressable
+                            onPress={fetchModels}
+                            disabled={fetchDisabled}
+                            style={({ pressed }) => ({
+                                flex: 1,
+                                height: 42,
+                                borderRadius: 10,
+                                borderWidth: 1,
+                                borderColor: ROSEBUD_SETTINGS_COLORS.border,
+                                backgroundColor: 'transparent',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6,
+                                opacity: fetchDisabled ? 0.45 : pressed ? 0.72 : 1,
+                            })}
+                            accessibilityRole="button"
+                            accessibilityState={{ disabled: fetchDisabled }}
+                        >
+                            {isFetching ? (
+                                <LoadingBar size="sm" accessibilityLabel="Working on Find AI options" />
+                            ) : (
+                                <>
+                                    <Ionicons
+                                        name="cloud-download-outline"
+                                        size={16}
+                                        color={ROSEBUD_SETTINGS_COLORS.textPrimary}
+                                    />
+                                    <Text
+                                        style={{
+                                            fontFamily: 'PlusJakartaSansSemiBold',
+                                            fontSize: 14,
+                                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                        }}
+                                    >
+                                        Find AI options
+                                    </Text>
+                                </>
+                            )}
+                        </Pressable>
 
-            <View className="flex-row gap-3 mb-2">
-                <ActionButton
-                    label="Add service"
-                    icon="add-outline"
-                    disabled={isLoading || isSaving}
+                        <Pressable
+                            onPress={saveSettings}
+                            disabled={saveDisabled}
+                            style={({ pressed }) => ({
+                                flex: 1,
+                                height: 42,
+                                borderRadius: 10,
+                                backgroundColor: ROSEBUD_SETTINGS_COLORS.ctaFill,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6,
+                                opacity: saveDisabled ? 0.45 : pressed ? 0.85 : 1,
+                            })}
+                            accessibilityRole="button"
+                            accessibilityState={{ disabled: saveDisabled }}
+                        >
+                            {isSaving ? (
+                                <LoadingBar size="sm" accessibilityLabel="Working on Save" />
+                            ) : (
+                                <>
+                                    <Ionicons
+                                        name="save-outline"
+                                        size={16}
+                                        color={ROSEBUD_SETTINGS_COLORS.ctaText}
+                                    />
+                                    <Text
+                                        style={{
+                                            fontFamily: 'PlusJakartaSansSemiBold',
+                                            fontSize: 14,
+                                            color: ROSEBUD_SETTINGS_COLORS.ctaText,
+                                        }}
+                                    >
+                                        Save
+                                    </Text>
+                                </>
+                            )}
+                        </Pressable>
+                    </View>
+
+                    {status.message ? (
+                        <Text
+                            style={{
+                                fontFamily: 'PlusJakartaSansRegular',
+                                fontSize: 13,
+                                lineHeight: 18,
+                                color: status.kind === 'error' ? ERROR_COLOR : SUBTITLE_COLOR,
+                            }}
+                        >
+                            {status.message}
+                        </Text>
+                    ) : null}
+
+                    <Text
+                        style={{
+                            fontFamily: 'PlusJakartaSansRegular',
+                            fontSize: 12,
+                            lineHeight: 17,
+                            color: SUBTITLE_COLOR,
+                        }}
+                    >
+                        {models.length > 0
+                            ? `${models.length} AI option${models.length === 1 ? '' : 's'} saved.${
+                                profile?.lastFetchedAt
+                                    ? ` Last checked ${new Date(profile.lastFetchedAt).toLocaleString()}.`
+                                    : ''
+                            }`
+                            : 'Find options to check the address and choose an AI.'}
+                    </Text>
+                </View>
+            </View>
+
+            <View style={{ gap: 10 }}>
+                <Pressable
                     onPress={() => setKindPickerOpen(true)}
-                />
+                    disabled={isLoading || isSaving}
+                    style={({ pressed }) => ({
+                        height: 52,
+                        borderRadius: 14,
+                        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+                        borderWidth: 1,
+                        borderStyle: 'dashed',
+                        borderColor: ROSEBUD_SETTINGS_COLORS.border,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 6,
+                        opacity: isLoading || isSaving ? 0.45 : pressed ? 0.72 : 1,
+                    })}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add service"
+                    accessibilityState={{ disabled: isLoading || isSaving }}
+                >
+                    <Ionicons name="add" size={18} color={ROSEBUD_SETTINGS_COLORS.textPrimary} />
+                    <Text
+                        style={{
+                            fontFamily: 'PlusJakartaSansMedium',
+                            fontSize: 15,
+                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        }}
+                    >
+                        Add service
+                    </Text>
+                </Pressable>
+
                 {canRemoveProvider ? (
-                    <ActionButton
-                        label="Remove"
-                        icon="trash-outline"
-                        disabled={isLoading || isSaving}
+                    <Pressable
                         onPress={() => {
                             void removeActiveProfile();
                         }}
-                    />
+                        disabled={isLoading || isSaving}
+                        style={({ pressed }) => ({
+                            height: 44,
+                            borderRadius: 12,
+                            backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
+                            borderWidth: 1,
+                            borderColor: INPUT_BORDER_COLOR,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 6,
+                            opacity: isLoading || isSaving ? 0.45 : pressed ? 0.72 : 1,
+                        })}
+                        accessibilityRole="button"
+                        accessibilityLabel="Remove"
+                        accessibilityState={{ disabled: isLoading || isSaving }}
+                    >
+                        <Ionicons name="trash-outline" size={16} color={SUBTITLE_COLOR} />
+                        <Text
+                            style={{
+                                fontFamily: 'PlusJakartaSansMedium',
+                                fontSize: 14,
+                                color: SUBTITLE_COLOR,
+                            }}
+                        >
+                            Remove
+                        </Text>
+                    </Pressable>
                 ) : null}
             </View>
 
-            <TouchableOpacity
-                onPress={() => setAdvancedOpen((open) => !open)}
-                className="flex-row items-center justify-between py-2 mb-2"
-                accessibilityRole="button"
-                accessibilityLabel="Advanced AI settings"
-            >
-                <Text className="text-[15px] text-text-light dark:text-text-dark">
-                    Advanced
-                </Text>
-                <Ionicons
-                    name={advancedOpen ? 'chevron-up' : 'chevron-down'}
-                    size={18}
-                    color={chevronColor}
-                />
-            </TouchableOpacity>
+            <View style={styles.card}>
+                <Pressable
+                    onPress={() => setAdvancedOpen((open) => !open)}
+                    style={({ pressed }) => ({
+                        minHeight: 56,
+                        paddingHorizontal: 16,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        opacity: pressed ? 0.72 : 1,
+                    })}
+                    accessibilityRole="button"
+                    accessibilityLabel="Advanced AI settings"
+                    accessibilityState={{ expanded: advancedOpen }}
+                >
+                    <Text
+                        style={{
+                            fontFamily: 'PlusJakartaSansMedium',
+                            fontSize: 15,
+                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        }}
+                    >
+                        Advanced
+                    </Text>
+                    <Ionicons
+                        name={advancedOpen ? 'chevron-up' : 'chevron-down'}
+                        size={18}
+                        color={ROSEBUD_SETTINGS_COLORS.chevron}
+                    />
+                </Pressable>
 
-            {advancedOpen ? (
-                <ProviderAdvancedFields
-                    modelFilterPatterns={draft.modelFilterPatterns}
-                    onChangeModelFilterPatterns={setModelFilterPatterns}
-                    fallbackContextWindow={draft.fallbackContextWindow}
-                    onChangeFallbackContextWindow={setFallbackContextWindow}
-                    onAddManualModel={addManualModel}
-                />
-            ) : null}
+                {advancedOpen ? (
+                    <>
+                        <SettingsSeam />
+                        <ProviderAdvancedFields
+                            modelFilterPatterns={draft.modelFilterPatterns}
+                            onChangeModelFilterPatterns={setModelFilterPatterns}
+                            fallbackContextWindow={draft.fallbackContextWindow}
+                            onChangeFallbackContextWindow={setFallbackContextWindow}
+                            onAddManualModel={addManualModel}
+                        />
+                    </>
+                ) : null}
+            </View>
 
             <ChatModelPickerSheet
                 visible={pickerOpen}
@@ -370,12 +595,13 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
 
             <ProviderKindPickerSheet
                 visible={kindPickerOpen}
+                selectedKind={profile?.kind}
                 onSelect={(kind) => {
                     setKindPickerOpen(false);
                     void addProfile(kind);
                 }}
                 onClose={() => setKindPickerOpen(false)}
             />
-        </SettingsSection>
+        </View>
     );
 }

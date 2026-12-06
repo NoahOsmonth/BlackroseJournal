@@ -34,20 +34,22 @@ module.exports = {
                 'background-dark': colorVar('background-dark'),
                 // Cards / sheets.
                 'surface-light': '#FFFDF9',
-                'surface-dark': '#151518',
-                // Nested surfaces: chat user slip, chips, inset panels.
+                'surface-dark': '#1E1E20',
+                // Nested surfaces: chat user slip, chips, disabled pills, inset panels.
                 'surface-2-light': '#EDE8DF',
-                'surface-2-dark': '#1A1A1E',
+                'surface-2-dark': '#181919',
                 // Settings tonal bands (Variant E): surface mixed 72% toward the
                 // page background. Alternating bands carry the row separation, so
                 // no hairline is drawn between rows. Computed from the palette in
                 // `constants/blackrose.ts`; `__tests__/settingsTonalBand.test.ts`
                 // fails if these drift from that mix.
                 'band-light': '#FCFAF5',
-                'band-dark': '#121215',
+                'band-dark': '#18191A',
                 // Hairlines: dividers, borders, the chat companion rule.
                 'hairline-light': '#E2DCD2',
-                'hairline-dark': '#2C2A26',
+                'hairline-dark': '#474747',
+                'hairline-subtle-light': '#EAE5DC',
+                'hairline-subtle-dark': '#323234',
 
                 // ---- Ink -------------------------------------------------------------
                 'text-light': colorVar('text-light'),
@@ -60,19 +62,23 @@ module.exports = {
                 'text-secondary-dark': colorVar('text-secondary-dark'),
                 'subtext-light': colorVar('subtext-light'),
                 'subtext-dark': colorVar('subtext-dark'),
-                // Explicit secondary-ink aliases (Blackrose `text-2`).
+                // Explicit secondary-ink aliases (Blackrose `text-2` & muted).
                 'ink-2-light': '#6B6560',
-                'ink-2-dark': '#8A8580',
+                'ink-2-dark': '#878887',
+                'text-muted-light': '#8C8680',
+                'text-muted-dark': '#646C6A',
 
-                // ---- Accent (bone) ---------------------------------------------------
+                // ---- Accent (primary CTA / FAB fill) ---------------------------------
                 'primary': colorVar('primary'),
                 'primary-dark': colorVar('primary-dark'),
-                // Static bone values for places that need the token, not the theme var.
+                // Static accent values for places that need the token, not the theme var.
                 'bone-light': '#5C564C',
-                'bone-dark': '#C9C2B6',
-                // Ink that sits ON a solid bone fill (primary CTAs).
+                'bone-dark': '#DCDCDC',
+                // Ink that sits ON a solid accent fill (primary CTAs, center FAB).
                 'on-bone-light': '#FFFDF9',
-                'on-bone-dark': '#151518',
+                'on-bone-dark': '#000000',
+                'on-accent-light': '#FFFDF9',
+                'on-accent-dark': '#000000',
 
                 // ---- Semantic --------------------------------------------------------
                 'ok-light': '#4F6F52',
@@ -82,6 +88,9 @@ module.exports = {
                 // Muted rose: persona / mood family (third graph family).
                 'rose-muted-light': '#8A5F68',
                 'rose-muted-dark': '#C4A0A6',
+                // Rosebud semantic accents.
+                'streak-flame': '#FFA500',
+                'rosebud-magenta': '#E31665',
 
                 // ---- Chat ------------------------------------------------------------
                 'user-text': colorVar('user-text'),
@@ -91,9 +100,9 @@ module.exports = {
 
                 // ---- Dividers / legacy surface aliases -------------------------------
                 'divider-light': '#E2DCD2',
-                'divider-dark': '#2C2A26',
-                'card-dark': '#151518',
-                'secondary-dark': '#1A1A1E',
+                'divider-dark': '#474747',
+                'card-dark': '#1E1E20',
+                'secondary-dark': '#181919',
 
                 // ---- Free-model badge (quiet sage, not a rainbow chip) ---------------
                 'accent-green': '#4F6F52',
@@ -102,9 +111,9 @@ module.exports = {
 
                 // ---- Status banners (finish-background pill) -------------------------
                 'status-running-bg-light': '#EDE8DF',
-                'status-running-bg-dark': '#1A1A1E',
+                'status-running-bg-dark': '#181919',
                 'status-running-text-light': '#6B6560',
-                'status-running-text-dark': '#8A8580',
+                'status-running-text-dark': '#878887',
                 'status-running-dot': '#8A6A2F',
                 'status-done-bg-light': '#E4EAE2',
                 'status-done-bg-dark': '#1B241C',
@@ -120,10 +129,10 @@ module.exports = {
                 'tool-warn': '#8A6A2F',
                 'tool-warn-dark': '#C4A0A6',
                 'tool-idle': '#6B6560',
-                'tool-idle-dark': '#8A8580',
+                'tool-idle-dark': '#878887',
 
                 // ---- Memory graph: three families, two shades each -------------------
-                'graph-bone': '#C9C2B6',
+                'graph-bone': '#DCDCDC',
                 'graph-bone-deep-dark': '#A79E8F',
                 'graph-bone-light': '#5C564C',
                 'graph-bone-deep-light': '#7A7266',
@@ -139,10 +148,13 @@ module.exports = {
             fontFamily: {
                 sans: ['PlusJakartaSansRegular', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
                 'sans-medium': ['PlusJakartaSansMedium', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-                'sans-semibold': ['PlusJakartaSansSemiBold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-                'sans-bold': ['PlusJakartaSansBold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-                serif: ['PlayfairDisplayRegular', 'Playfair Display', 'Georgia', 'serif'],
-                'serif-bold': ['PlayfairDisplayBold', 'Playfair Display', 'Georgia', 'serif'],
+                'sans-semibold': ['PlusJakartaSansSemiBold', 'PlusJakartaSans_600SemiBold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                'sans-bold': ['PlusJakartaSansBold', 'PlusJakartaSans_700Bold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                // Map serif / display headings to clean geometric sans (Plus Jakarta Sans) matching Rosebud.
+                serif: ['PlusJakartaSansSemiBold', 'PlusJakartaSans_600SemiBold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                'serif-bold': ['PlusJakartaSansBold', 'PlusJakartaSans_700Bold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                display: ['PlusJakartaSansSemiBold', 'PlusJakartaSans_600SemiBold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                'display-bold': ['PlusJakartaSansBold', 'PlusJakartaSans_700Bold', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
             },
             borderRadius: {
                 // 12 controls, 16 cards, 28 sheets (plan §2).

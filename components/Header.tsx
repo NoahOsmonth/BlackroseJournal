@@ -71,7 +71,7 @@ export function Header({
           <RoseMark size={16} color={markColor} variant="bloom" />
           <Text
             className="text-center text-[15px] text-text-light dark:text-text-dark"
-            style={{ fontFamily: 'PlayfairDisplayRegular' }}
+            style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
             numberOfLines={1}
           >
             {heading}
@@ -87,7 +87,7 @@ export function Header({
           >
             <Text
               className="text-[15px] text-text-light dark:text-text-dark"
-              style={{ fontFamily: 'PlayfairDisplayRegular' }}
+              style={{ fontFamily: 'PlusJakartaSansMedium' }}
             >
               Drafts
             </Text>

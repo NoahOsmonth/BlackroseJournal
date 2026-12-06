@@ -1,14 +1,17 @@
 import { TypingIndicator } from '@/components/ui/TypingIndicator';
 import { getMarkdownStyles } from '@/constants/markdownStyles';
+import { EASE_STANDARD, MOTION_COLORS } from '@/constants/motion';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, TextStyle, View } from 'react-native';
 import Markdown from 'react-native-marked';
 import { Image } from 'expo-image';
 import Animated, {
-  FadeInDown,
-  Layout
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import { AgentToolActivity } from '@/components/ai/AgentToolActivity';
 import type { AgentToolCallSnapshot } from '@/services/ai/agentEvents';
@@ -42,10 +45,9 @@ function hasMarkdownSyntax(value: string): boolean {
 }
 
 /**
- * One chat turn, inline (the reference transcript, not a messenger):
- * - you: your own line in the flow — no bubble, no right-aligned slip;
- * - companion: a bone left rule with the complete paragraph beside it —
- *   never a letter-by-letter typewriter.
+ * One chat turn, inline on the page canvas (no bubbles, no left accent bar):
+ * - you: plain inline text in `#E1E3DE` (dark) / dark ink (light);
+ * - companion: plain inline text in soft slate-blue (`#8AB4C9` dark / `#2E6EB1` light).
  * The companion's work (reasoning + tools) folds into one quiet line above its
  * words and disappears entirely when the reader turns thinking off.
  *
@@ -70,32 +72,106 @@ function ChatMessageComponent({
   const [displayedText, setDisplayedText] = useState('');
   const colorScheme = useColorScheme();
   const { colorTheme } = useThemeSettings();
+  const reducedMotion = useReducedMotion();
   const isDark = colorScheme === 'dark';
   const colors = colorTheme.colors;
-  const aiTextColor = isDark ? colors.chatAiTextDark : colors.chatAiTextLight;
-  const userTextColor = isDark ? colors.chatUserTextDark : colors.chatUserTextLight;
+  const aiTextColor = isDark ? '#8AB4C9' : '#2E6EB1';
+  const userTextColor = isDark ? '#E1E3DE' : colors.chatUserTextLight;
   const accentColor = isDark ? colors.accentDark : colors.accentLight;
+
+  const isActiveStream = isAi && isStreaming;
+  const wasStreamingRef = useRef(isActiveStream);
+
+  const railScaleY = useSharedValue(isActiveStream ? (reducedMotion ? 1 : 0) : 0);
+  const railOpacity = useSharedValue(isActiveStream ? (reducedMotion ? 0.55 : 1) : 0);
+  const enterOpacity = useSharedValue(isActiveStream ? 0 : 1);
+  const enterTranslateY = useSharedValue(isActiveStream && !reducedMotion ? 4 : 0);
 
   useEffect(() => {
     setDisplayedText(text);
   }, [text]);
 
-  const markdownStyles = getMarkdownStyles(isDark, {
+  useEffect(() => {
+    if (!isActiveStream) return;
+    if (reducedMotion) {
+      enterTranslateY.value = 0;
+      enterOpacity.value = withTiming(1, { duration: 120, easing: EASE_STANDARD });
+      return;
+    }
+    enterTranslateY.value = withTiming(0, { duration: 140, easing: EASE_STANDARD });
+    enterOpacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
+  }, [enterOpacity, enterTranslateY, isActiveStream, reducedMotion]);
+
+  useEffect(() => {
+    if (!isAi) return;
+    if (isStreaming) {
+      wasStreamingRef.current = true;
+      if (reducedMotion) {
+        railScaleY.value = 1;
+        railOpacity.value = withTiming(0.55, { duration: 120, easing: EASE_STANDARD });
+        return;
+      }
+      railOpacity.value = 1;
+      railScaleY.value = withTiming(1, { duration: 220, easing: EASE_STANDARD });
+      return;
+    }
+    if (wasStreamingRef.current) {
+      railOpacity.value = withTiming(0, {
+        duration: reducedMotion ? 120 : 260,
+        easing: EASE_STANDARD,
+      });
+    }
+  }, [isAi, isStreaming, railOpacity, railScaleY, reducedMotion]);
+
+  const railStyle = useAnimatedStyle(() => ({
+    opacity: railOpacity.value,
+    transform: [{ scaleY: railScaleY.value }],
+  }));
+
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: enterOpacity.value,
+    transform: [{ translateY: enterTranslateY.value }],
+  }));
+
+  const baseMarkdownStyles = getMarkdownStyles(isDark, {
     fontWeight: '400',
     color: aiTextColor,
     headingColor: aiTextColor,
     linkColor: accentColor,
+    fontSize: 16.5,
   });
+  const markdownStyles = {
+    ...baseMarkdownStyles,
+    text: {
+      ...baseMarkdownStyles.text,
+      fontFamily: 'PlusJakartaSansRegular',
+      fontSize: 16.5,
+      lineHeight: 25,
+    },
+    li: {
+      ...baseMarkdownStyles.li,
+      fontFamily: 'PlusJakartaSansRegular',
+      fontSize: 16.5,
+      lineHeight: 25,
+    },
+    paragraph: {
+      ...baseMarkdownStyles.paragraph,
+      paddingVertical: 5,
+    },
+  };
   const markdownListProps = {
     scrollEnabled: false,
     style: { backgroundColor: 'transparent' },
   };
 
   const messageTextClassName = isAi
-    ? 'text-[15px] leading-[24px] text-text-light dark:text-text-dark'
-    : 'text-[15px] leading-[24px] text-user-text dark:text-user-text-dark';
+    ? 'text-[16.5px] leading-[25px] text-text-light dark:text-text-dark'
+    : 'text-[16.5px] leading-[25px] text-user-text dark:text-user-text-dark';
   const messageTextStyle: TextStyle = {
     color: isAi ? aiTextColor : userTextColor,
+    fontFamily: 'PlusJakartaSansRegular',
+    fontSize: 16.5,
+    lineHeight: 25,
   };
 
   const renderFormattedText = (
@@ -171,19 +247,26 @@ function ChatMessageComponent({
   );
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(250).springify()}
-      layout={Layout.springify()}
-      className={`w-full ${isReadOnly ? 'opacity-80' : ''}`}
-    >
+    <Animated.View style={[{ width: '100%', position: 'relative' }, enterStyle]}>
       {isAi ? (
-        <View className="flex-row">
-          <View className="mr-4 w-px self-stretch bg-bone-light dark:bg-bone-dark" />
-          <View className="min-w-0 flex-1">{body}</View>
-        </View>
-      ) : (
-        <View className="w-full">{body}</View>
-      )}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              left: -8,
+              top: 2,
+              bottom: 2,
+              width: 1.5,
+              borderRadius: 1,
+              backgroundColor: MOTION_COLORS.ai,
+              transformOrigin: 'top',
+            },
+            railStyle,
+          ]}
+        />
+      ) : null}
+      <View className={`w-full ${isReadOnly ? 'opacity-80' : ''}`}>{body}</View>
     </Animated.View>
   );
 }

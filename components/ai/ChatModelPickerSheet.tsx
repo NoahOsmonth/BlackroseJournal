@@ -43,7 +43,7 @@ type ListItem =
     | { type: 'section'; title: string }
     | { type: 'model'; model: ChatModelOption };
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const TITLE_FONT = { fontFamily: 'PlusJakartaSansSemiBold' };
 
 function ModelRowSkeleton({ index }: { index: number }) {
     return (
@@ -132,7 +132,7 @@ export function ChatModelPickerSheet({
                             <View className="h-1 w-10 rounded-full bg-hairline-light dark:bg-hairline-dark" />
                         </View>
                         <Text className="text-center text-[24px] leading-[32px] text-text-light dark:text-text-dark"
-                            style={SERIF}>
+                            style={TITLE_FONT}>
                             Choose AI
                         </Text>
                         <View className="flex-row items-center justify-center gap-2">
@@ -186,7 +186,7 @@ export function ChatModelPickerSheet({
                             <Ionicons name="key-outline" size={26} color={iconColor} />
                             <Text
                                 className="text-center text-[21px] leading-[29px] text-text-light dark:text-text-dark"
-                                style={SERIF}
+                                style={TITLE_FONT}
                             >
                                 Add your access key
                             </Text>
@@ -216,7 +216,7 @@ export function ChatModelPickerSheet({
                             <Ionicons name="cloud-download-outline" size={28} color={iconColor} />
                             <Text
                                 className="text-center text-[21px] leading-[29px] text-text-light dark:text-text-dark"
-                                style={SERIF}
+                                style={TITLE_FONT}
                             >
                                 No AI options yet
                             </Text>

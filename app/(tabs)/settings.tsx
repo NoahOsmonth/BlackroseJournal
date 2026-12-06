@@ -1,14 +1,11 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, ScrollView, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { BottomNav } from '@/components/journal';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { APP_ABOUT_COPY, APP_PRIVACY_COPY } from '@/constants/appInfo';
-import { navAwareBottomPadding } from '@/constants/spacing';
 import {
-    AboutSettingsSection,
     AccountSettingsSection,
     AppearanceSettingsSection,
     ColorThemeSettingsSection,
@@ -17,7 +14,16 @@ import {
     GenerationSettingsSection,
     IdentitySettingsSection,
     MemorySettingsSection,
-    SettingsAccordionSection,
+    ROSEBUD_SETTINGS_COLORS,
+    SettingsDetailSheet,
+    SettingsGroupCard,
+    SettingsGroupHeader,
+    SettingsGroupRow,
+    SettingsPromoCard,
+    SettingsRitualTilePair,
+    SettingsSeam,
+    SettingsToggleRow,
+    SettingsTopBar,
     aboutSummary,
     accountSummary,
     appearanceSummary,
@@ -28,25 +34,49 @@ import {
     identitySettingsSummary,
     memorySummary,
 } from '@/components/settings';
+import { notifyUser } from '@/components/ui/webConfirm';
+import { useJournalExport } from '@/hooks/journal/useJournalExport';
 import { useIdentityProfile } from '@/hooks/memory/useIdentityProfile';
 import { useLocalMemories } from '@/hooks/memory/useLocalMemories';
-import { useCustomAiModels } from '@/hooks/settings/useCustomAiModels';
-import { useGenerationSettings } from '@/hooks/settings/useGenerationSettings';
+import { useNavBack } from '@/hooks/navigation/useNavBack';
 import { useTabNavigation } from '@/hooks/navigation/useTabNavigation';
-import { useThemeSettings } from '@/hooks/useThemeSettings';
-import { useJournalExport } from '@/hooks/journal/useJournalExport';
-import { useDataManagementActions } from '@/hooks/settings/useDataManagementActions';
-import { notifyUser } from '@/components/ui/webConfirm';
 import { useSeedDemoData } from '@/hooks/seed/useSeedDemoData';
+import { useCustomAiModels } from '@/hooks/settings/useCustomAiModels';
+import { useDataManagementActions } from '@/hooks/settings/useDataManagementActions';
+import { useGenerationSettings } from '@/hooks/settings/useGenerationSettings';
+import { useThemeSettings } from '@/hooks/useThemeSettings';
 import {
     clearDemoData,
     isDemoSeedEnabled,
     markDemoDataSeeded,
 } from '@/services/seed/seedDemoData';
 
+type SettingsSheetId =
+    | 'account'
+    | 'identity'
+    | 'memory'
+    | 'appearance'
+    | 'generation'
+    | 'customAi'
+    | 'data';
+
+const SHEET_TITLES: Record<SettingsSheetId, string> = {
+    account: 'Manage account',
+    identity: 'About me',
+    memory: 'Memory & Preferences',
+    appearance: 'Appearance & Theme',
+    generation: 'Writing style',
+    customAi: 'AI & Models',
+    data: 'Export & backup',
+};
+
+const HAPTICS_KEY = '@blackrose/pref_haptics';
+const STREAKS_KEY = '@blackrose/pref_streaks';
+
 export default function SettingsScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
+    const handleBack = useNavBack('/(tabs)/today');
     const {
         theme,
         setTheme,
@@ -77,18 +107,29 @@ export default function SettingsScreen() {
         isSeeding,
         seedProgress,
     } = useSeedDemoData();
-    const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
 
-    const toggleSection = useCallback((id: string) => {
-        setExpandedIds((prev) => {
-            const next = new Set(prev);
-            if (next.has(id)) {
-                next.delete(id);
-            } else {
-                next.add(id);
-            }
-            return next;
+    const [activeSheet, setActiveSheet] = useState<SettingsSheetId | null>(null);
+    const [hapticsEnabled, setHapticsEnabled] = useState(true);
+    const [streaksEnabled, setStreaksEnabled] = useState(true);
+
+    useEffect(() => {
+        void Promise.all([
+            AsyncStorage.getItem(HAPTICS_KEY),
+            AsyncStorage.getItem(STREAKS_KEY),
+        ]).then(([haptics, streaks]) => {
+            if (haptics !== null) setHapticsEnabled(haptics === 'true');
+            if (streaks !== null) setStreaksEnabled(streaks === 'true');
         });
+    }, []);
+
+    const handleToggleHaptics = useCallback((next: boolean) => {
+        setHapticsEnabled(next);
+        void AsyncStorage.setItem(HAPTICS_KEY, String(next));
+    }, []);
+
+    const handleToggleStreaks = useCallback((next: boolean) => {
+        setStreaksEnabled(next);
+        void AsyncStorage.setItem(STREAKS_KEY, String(next));
     }, []);
 
     const summaries = useMemo(() => ({
@@ -112,12 +153,6 @@ export default function SettingsScreen() {
         memory.atoms.length,
     ]);
 
-    const handleTabPress = (tab: 'today' | 'explore' | 'entries' | 'settings' | 'insights') => {
-        if (tab !== 'settings') {
-            goToTab(tab);
-        }
-    };
-
     const handleExportJournalJson = async () => {
         try {
             const data = await exportAsJson();
@@ -129,7 +164,6 @@ export default function SettingsScreen() {
         }
     };
 
-    /** Web: window.confirm (Playwright-friendly); native: Alert. */
     const confirmDevAction = (title: string, message: string, run: () => void) => {
         if (!isDemoSeedEnabled()) return;
         if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
@@ -152,8 +186,6 @@ export default function SettingsScreen() {
                         await seedDemoData();
                         await markDemoDataSeeded();
                         goToTab('entries');
-                        // notifyUser, not Alert.alert: Alert is a no-op on web, and a
-                        // silent finish is what made the seed look frozen (DEF-013).
                         notifyUser('Demo data added', 'Sample content ready to explore.');
                     } catch {
                         notifyUser('Adding sample data failed', 'Couldn’t add sample data.');
@@ -200,103 +232,65 @@ export default function SettingsScreen() {
         );
     };
 
-    return (
-        <ScreenContainer edges="top" className="relative">
-            <ScrollView
-                    className="flex-1"
-                    contentContainerStyle={{
-                        paddingBottom: navAwareBottomPadding(insets.bottom),
-                    }}
-                    showsVerticalScrollIndicator={false}
-                >
-                {/* Bands run edge to edge, so the gutter lives on the header and
-                    on each section's own padding — not on the ScrollView. */}
-                <View className="px-6 pt-6 pb-5">
-                    <Text
-                        className="text-[40px] leading-tight text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                    >
-                        Settings
-                    </Text>
-                    <Text className="mt-1 text-[15px] text-text-secondary-light dark:text-text-secondary-dark">
-                        Theme, AI, data & account
-                    </Text>
-                </View>
+    const handleCloseAll = useCallback(() => {
+        setActiveSheet(null);
+        handleBack();
+    }, [handleBack]);
 
-                <SettingsAccordionSection
-                    id="appearance"
-                    title="Appearance"
-                    hint="Theme and emoji treatment"
-                    summary={summaries.appearance}
-                    icon="brightness-6"
-                    index={0}
-                    expanded={expandedIds.has('appearance')}
-                    onToggle={toggleSection}
-                >
-                    <AppearanceSettingsSection
-                        theme={theme}
-                        emojiStyle={emojiStyle}
-                        onThemeChange={setTheme}
-                        onEmojiStyleChange={setEmojiStyle}
+    const renderSheetBody = () => {
+        switch (activeSheet) {
+            case 'account':
+                return <AccountSettingsSection embedded />;
+            case 'identity':
+                return (
+                    <IdentitySettingsSection
+                        scalarRows={identity.scalarRows}
+                        pendingRows={identity.pendingRows}
+                        collectionRows={identity.collectionRows}
+                        isBusy={identity.isLoading || identity.isMutating}
+                        onConfirmPending={identity.confirmPending}
+                        onDismissPending={identity.dismissPending}
                         embedded
                     />
-                </SettingsAccordionSection>
-
-                <SettingsAccordionSection
-                    id="color"
-                    index={1}
-                    title="Color Studio"
-                    hint="Palette and custom colors"
-                    summary={summaries.color}
-                    icon="palette"
-                    expanded={expandedIds.has('color')}
-                    onToggle={toggleSection}
-                >
-                    <ColorThemeSettingsSection
-                        colorTheme={colorTheme}
-                        onPresetChange={setColorThemePreset}
-                        onPickerConfirm={applyColorThemeEdit}
-                        onReset={resetColorTheme}
+                );
+            case 'memory':
+                return (
+                    <MemorySettingsSection
+                        atoms={memory.atoms}
+                        isBusy={memory.isLoading}
+                        onOpenMemoryHub={() => {
+                            setActiveSheet(null);
+                            goToTab('explore');
+                        }}
                         embedded
                     />
-                </SettingsAccordionSection>
-
-                <SettingsAccordionSection
-                    id="generation"
-                    index={2}
-                    title="Writing style"
-                    hint="How replies feel"
-                    summary={summaries.generation}
-                    icon="tune"
-                    expanded={expandedIds.has('generation')}
-                    onToggle={toggleSection}
-                >
-                    <GenerationSettingsSection {...generation} embedded />
-                </SettingsAccordionSection>
-
-                <SettingsAccordionSection
-                    id="customAi"
-                    index={3}
-                    title="AI"
-                    hint="Connect your own AI"
-                    summary={summaries.customAi}
-                    icon="smart-toy"
-                    expanded={expandedIds.has('customAi')}
-                    onToggle={toggleSection}
-                >
-                    <CustomModelSettingsSection {...customAi} embedded />
-                </SettingsAccordionSection>
-
-                <SettingsAccordionSection
-                    id="data"
-                    index={4}
-                    title="Your data"
-                    hint="Everything stays on device"
-                    summary={summaries.data}
-                    icon="folder"
-                    expanded={expandedIds.has('data')}
-                    onToggle={toggleSection}
-                >
+                );
+            case 'appearance':
+                return (
+                    <View style={{ gap: 20 }}>
+                        <AppearanceSettingsSection
+                            theme={theme}
+                            emojiStyle={emojiStyle}
+                            onThemeChange={setTheme}
+                            onEmojiStyleChange={setEmojiStyle}
+                            embedded
+                        />
+                        <SettingsSeam />
+                        <ColorThemeSettingsSection
+                            colorTheme={colorTheme}
+                            onPresetChange={setColorThemePreset}
+                            onPickerConfirm={applyColorThemeEdit}
+                            onReset={resetColorTheme}
+                            embedded
+                        />
+                    </View>
+                );
+            case 'generation':
+                return <GenerationSettingsSection {...generation} embedded />;
+            case 'customAi':
+                return <CustomModelSettingsSection {...customAi} embedded />;
+            case 'data':
+                return (
                     <DataManagementSection
                         latestBackup={latestBackup}
                         isBusy={isBusy}
@@ -313,84 +307,151 @@ export default function SettingsScreen() {
                         onClearHistory={handleClearHistory}
                         embedded
                     />
-                </SettingsAccordionSection>
+                );
+            default:
+                return null;
+        }
+    };
 
-                <SettingsAccordionSection
-                    id="identity"
-                    index={5}
-                    title="Identity"
-                    hint="What Blackrose always remembers"
-                    summary={summaries.identity}
-                    icon="badge"
-                    expanded={expandedIds.has('identity')}
-                    onToggle={toggleSection}
+    return (
+        <View style={{ flex: 1, backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas }}>
+            <View
+                className="flex-1 max-w-md mx-auto w-full relative"
+                style={{ backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas }}
+            >
+                <SettingsTopBar
+                    title="Settings"
+                    onBack={handleBack}
+                    onClose={handleBack}
+                />
+
+                <ScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{
+                        paddingBottom: Math.max(48, insets.bottom + 48),
+                    }}
+                    showsVerticalScrollIndicator={false}
                 >
-                    <IdentitySettingsSection
-                        scalarRows={identity.scalarRows}
-                        pendingRows={identity.pendingRows}
-                        collectionRows={identity.collectionRows}
-                        isBusy={identity.isLoading || identity.isMutating}
-                        onConfirmPending={identity.confirmPending}
-                        onDismissPending={identity.dismissPending}
-                        embedded
-                    />
-                </SettingsAccordionSection>
+                    <SettingsPromoCard onPress={() => setActiveSheet('customAi')} />
 
-                <SettingsAccordionSection
-                    id="memory"
-                    index={6}
-                    title="Memory"
-                    hint="What Blackrose remembers"
-                    summary={summaries.memory}
-                    icon="auto-awesome"
-                    expanded={expandedIds.has('memory')}
-                    onToggle={toggleSection}
-                >
-                    <MemorySettingsSection
-                        atoms={memory.atoms}
-                        isBusy={memory.isLoading}
-                        onOpenMemoryHub={() => goToTab('explore')}
-                        embedded
-                    />
-                </SettingsAccordionSection>
+                    <SettingsGroupHeader title="Account" />
+                    <SettingsGroupCard>
+                        <SettingsGroupRow
+                            testID="settings-row-account"
+                            label="Manage account"
+                            value={summaries.account}
+                            onPress={() => setActiveSheet('account')}
+                        />
+                    </SettingsGroupCard>
 
-                <SettingsAccordionSection
-                    id="account"
-                    index={7}
-                    title="Account"
-                    hint="Stored on this device"
-                    summary={summaries.account}
-                    icon="person"
-                    expanded={expandedIds.has('account')}
-                    onToggle={toggleSection}
-                >
-                    <AccountSettingsSection embedded />
-                </SettingsAccordionSection>
+                    <SettingsGroupHeader title="Personalize" />
+                    <SettingsGroupCard>
+                        <SettingsRitualTilePair
+                            onMorningPress={() =>
+                                router.push({ pathname: '/intentions/chat', params: { type: 'morning' } })
+                            }
+                            onEveningPress={() =>
+                                router.push({ pathname: '/intentions/chat', params: { type: 'evening' } })
+                            }
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-identity"
+                            label="About me"
+                            value={summaries.identity}
+                            onPress={() => setActiveSheet('identity')}
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-memory"
+                            label="Memory & Preferences"
+                            value={summaries.memory}
+                            onPress={() => setActiveSheet('memory')}
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-appearance"
+                            label="Appearance & Theme"
+                            swatchColor={colorTheme.colors.accentDark}
+                            value={`${summaries.color} · ${summaries.appearance.split(' · ')[0]}`}
+                            onPress={() => setActiveSheet('appearance')}
+                        />
+                    </SettingsGroupCard>
 
-                <SettingsAccordionSection
-                    id="about"
-                    index={8}
-                    title="About"
-                    hint="Version and privacy"
-                    summary={summaries.about}
-                    icon="info"
-                    expanded={expandedIds.has('about')}
-                    onToggle={toggleSection}
-                >
-                    <AboutSettingsSection
-                        onAboutPress={() => notifyUser('About', APP_ABOUT_COPY)}
-                        onPrivacyPress={() => notifyUser('Privacy Policy', APP_PRIVACY_COPY)}
-                        onCrashLogsPress={() => router.push('/crash-logs')}
-                        embedded
-                    />
-                </SettingsAccordionSection>
-            </ScrollView>
+                    <SettingsGroupHeader title="AI & Models" />
+                    <SettingsGroupCard>
+                        <SettingsGroupRow
+                            testID="settings-row-generation"
+                            label="Writing style"
+                            value={summaries.generation}
+                            onPress={() => setActiveSheet('generation')}
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-custom-ai"
+                            label="AI provider & custom models"
+                            value={summaries.customAi}
+                            onPress={() => setActiveSheet('customAi')}
+                        />
+                    </SettingsGroupCard>
 
-        <BottomNav
-            activeTab="settings"
-            onTabPress={handleTabPress}
-            onFabPress={() => router.push('/chat')}
-        />
-        </ScreenContainer>
+                    <SettingsGroupHeader title="Data & Privacy" />
+                    <SettingsGroupCard>
+                        <SettingsGroupRow
+                            testID="settings-row-data"
+                            label="Export & backup"
+                            value={summaries.data}
+                            onPress={() => setActiveSheet('data')}
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-privacy"
+                            label="Privacy Policy"
+                            onPress={() => notifyUser('Privacy Policy', APP_PRIVACY_COPY)}
+                        />
+                    </SettingsGroupCard>
+
+                    <SettingsGroupHeader title="More" />
+                    <SettingsGroupCard>
+                        <SettingsToggleRow
+                            testID="settings-toggle-haptics"
+                            label="Haptics"
+                            value={hapticsEnabled}
+                            onValueChange={handleToggleHaptics}
+                        />
+                        <SettingsSeam />
+                        <SettingsToggleRow
+                            testID="settings-toggle-streaks"
+                            label="Streaks"
+                            value={streaksEnabled}
+                            onValueChange={handleToggleStreaks}
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-crash-logs"
+                            label="Crash logs"
+                            onPress={() => router.push('/crash-logs')}
+                        />
+                        <SettingsSeam />
+                        <SettingsGroupRow
+                            testID="settings-row-about"
+                            label="About"
+                            value={summaries.about}
+                            onPress={() => notifyUser('About', APP_ABOUT_COPY)}
+                        />
+                    </SettingsGroupCard>
+                </ScrollView>
+
+                {activeSheet ? (
+                    <SettingsDetailSheet
+                        title={SHEET_TITLES[activeSheet]}
+                        onBack={() => setActiveSheet(null)}
+                        onClose={handleCloseAll}
+                    >
+                        {renderSheetBody()}
+                    </SettingsDetailSheet>
+                ) : null}
+            </View>
+        </View>
     );
 }

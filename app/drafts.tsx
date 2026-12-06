@@ -156,7 +156,7 @@ export default function DraftsScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="w-full max-w-md flex-1 self-center">
-                <View className="flex-row items-center gap-3 px-6 py-4">
+                <View className="min-h-[56px] flex-row items-center gap-2 bg-surface-light px-4 py-3 dark:bg-surface-dark">
                     <Pressable
                         onPress={() => router.back()}
                         className="h-10 w-10 shrink-0 items-center justify-center"
@@ -164,11 +164,11 @@ export default function DraftsScreen() {
                         accessibilityRole="button"
                         hitSlop={8}
                     >
-                        <MaterialIcons name="chevron-left" size={26} color={ink} />
+                        <MaterialIcons name="arrow-back" size={24} color={ink} />
                     </Pressable>
                     <Text
-                        className="flex-1 text-center text-[22px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                        className="flex-1 text-[20px] text-text-light dark:text-text-dark"
+                        style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                         numberOfLines={1}
                     >
                         Drafts
@@ -181,33 +181,33 @@ export default function DraftsScreen() {
                         hitSlop={8}
                         className="shrink-0"
                     >
-                        <View className="flex-row items-center gap-1.5 rounded-control border border-hairline-light px-3 py-1.5 dark:border-hairline-dark">
+                        <View className="flex-row items-center gap-1.5 rounded-full bg-surface-2-light px-3 py-1.5 dark:bg-surface-2-dark">
                             <MaterialIcons name="swap-vert" size={14} color={metaColor} />
-                            <Text className="text-[13px] text-text-light dark:text-text-dark">
+                            <Text
+                                className="text-[13px] text-text-light dark:text-text-dark"
+                                style={{ fontFamily: 'PlusJakartaSansMedium' }}
+                            >
                                 {sortMode === 'recent' ? 'Recent' : 'Title'}
                             </Text>
                         </View>
                     </Pressable>
                 </View>
 
-                <View className="h-px w-full bg-hairline-light dark:bg-hairline-dark" />
-
                 {isLoading ? (
-                    <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
+                    <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
                         <LoadingStatus
                             label="Loading drafts"
                             detail="Gathering your works in progress."
                             compact
                         />
-                        <View className="mt-6 gap-4">
+                        <View className="mt-4 gap-3">
                             {[1, 2, 3].map((index) => (
                                 <View
                                     key={index}
-                                    className="gap-3 rounded-card border border-hairline-light bg-surface-light p-6 dark:border-hairline-dark dark:bg-surface-dark"
+                                    className="gap-2.5 rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark"
                                 >
-                                    <Skeleton className="h-3 w-20" accessibilityLabel={`Loading draft label ${index}`} />
-                                    <Skeleton className="h-5 w-5/6" accessibilityLabel={`Loading draft title ${index}`} />
-                                    <Skeleton className="h-3 w-32" accessibilityLabel={`Loading draft time ${index}`} />
+                                    <Skeleton className="h-3 w-28" accessibilityLabel={`Loading draft label ${index}`} />
+                                    <Skeleton className="h-4 w-5/6" accessibilityLabel={`Loading draft title ${index}`} />
                                 </View>
                             ))}
                         </View>
@@ -221,8 +221,8 @@ export default function DraftsScreen() {
                         />
                     </View>
                 ) : (
-                    <ScrollView className="flex-1 px-6 pt-6 pb-8" showsVerticalScrollIndicator={false}>
-                        <View className="gap-4">
+                    <ScrollView className="flex-1 px-4 pt-4 pb-8" showsVerticalScrollIndicator={false}>
+                        <View className="gap-3">
                             {activeSessions.map((session) => (
                                 <DraftCard
                                     key={session.conversationId}

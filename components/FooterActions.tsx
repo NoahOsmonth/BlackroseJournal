@@ -1,11 +1,26 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import Animated, {
+    cancelAnimation,
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withSequence,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 
 import { LoadingBar } from '@/components/ui/LoadingBar';
 import { LoadingStatus } from '@/components/ui/LoadingStatus';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
+import {
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    triggerHaptic,
+} from '@/constants/motion';
 
 interface FooterActionsProps {
     onGoDeeper: () => void;
@@ -39,70 +54,237 @@ export function FooterActions({
     onStop,
 }: FooterActionsProps) {
     const isDark = useColorScheme() === 'dark';
+    const reducedMotion = useReducedMotion();
     const goDeeperDisabled = disabled || !canGoDeeper;
     const finishEntryDisabled = disabled || !canFinish || !onFinishEntry || isSaving;
     const showStop = isStreaming && Boolean(onStop);
     const primaryDisabled = showStop ? false : goDeeperDisabled;
-    const stopIconColor = isDark ? BLACKROSE_PALETTE.dark.bg : BLACKROSE_PALETTE.light.bg;
 
-    const outlineClass = 'flex-1 h-11 items-center justify-center rounded-control border border-hairline-light dark:border-hairline-dark px-2';
-    const filledClass = 'flex-1 h-11 flex-row items-center justify-center gap-2 rounded-control px-2 bg-bone-light dark:bg-bone-dark';
+    const finishScale = useSharedValue(1);
+    const primaryScale = useSharedValue(1);
+    const slotTranslateY = useSharedValue(0);
+    const slotOpacity = useSharedValue(1);
+    const savingScaleX = useSharedValue(0);
+    const savingOpacity = useSharedValue(0);
+    const prevShowStopRef = useRef(showStop);
+
+    useEffect(() => {
+        if (prevShowStopRef.current === showStop) return;
+        prevShowStopRef.current = showStop;
+        if (reducedMotion) {
+            slotTranslateY.value = 0;
+            slotOpacity.value = 0;
+            slotOpacity.value = withTiming(1, { duration: 120, easing: EASE_STANDARD });
+            return;
+        }
+        slotTranslateY.value = showStop ? 10 : -10;
+        slotOpacity.value = 0;
+        slotTranslateY.value = withTiming(0, { duration: 140, easing: EASE_STANDARD });
+        slotOpacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
+    }, [reducedMotion, showStop, slotOpacity, slotTranslateY]);
+
+    useEffect(() => {
+        if (isSaving) {
+            if (reducedMotion) {
+                savingScaleX.value = 1;
+                savingOpacity.value = withTiming(1, { duration: 120, easing: EASE_STANDARD });
+                return;
+            }
+            savingOpacity.value = 1;
+            savingScaleX.value = 0;
+            savingScaleX.value = withSequence(
+                withTiming(0.35, { duration: 240, easing: EASE_STANDARD }),
+                withTiming(0.75, { duration: 240, easing: EASE_STANDARD }),
+                withTiming(1.0, { duration: 240, easing: EASE_STANDARD })
+            );
+            return;
+        }
+        cancelAnimation(savingScaleX);
+        savingOpacity.value = withTiming(0, { duration: 120, easing: EASE_STANDARD });
+        savingScaleX.value = 0;
+    }, [isSaving, reducedMotion, savingOpacity, savingScaleX]);
+
+    const finishWrapStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: finishScale.value }],
+    }));
+
+    const primaryWrapStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: primaryScale.value }],
+    }));
+
+    const slotStyle = useAnimatedStyle(() => ({
+        opacity: slotOpacity.value,
+        transform: [{ translateY: slotTranslateY.value }],
+    }));
+
+    const savingHairlineStyle = useAnimatedStyle(() => ({
+        opacity: savingOpacity.value,
+        transform: [{ scaleX: savingScaleX.value }],
+    }));
+
+    const handleFinishPressIn = () => {
+        if (finishEntryDisabled) return;
+        triggerHaptic('medium');
+        if (!reducedMotion) {
+            finishScale.value = withTiming(0.96, { duration: 75, easing: EASE_STANDARD });
+        }
+    };
+
+    const handleFinishPressOut = () => {
+        if (!reducedMotion) {
+            finishScale.value = withSpring(1, SPRING_DETENT);
+        }
+    };
+
+    const handlePrimaryPressIn = () => {
+        if (primaryDisabled) return;
+        triggerHaptic('light');
+        if (!reducedMotion) {
+            primaryScale.value = withTiming(0.96, { duration: 75, easing: EASE_STANDARD });
+        }
+    };
+
+    const handlePrimaryPressOut = () => {
+        if (!reducedMotion) {
+            primaryScale.value = withSpring(1, SPRING_DETENT);
+        }
+    };
+
+    const outlineBorderColor = isDark ? '#474747' : BLACKROSE_PALETTE.light.hairline;
+    const outlineTextColor = isDark ? '#E1E3DE' : BLACKROSE_PALETTE.light.text;
+    const filledBgColor = showStop
+        ? MOTION_COLORS.surface
+        : (isDark ? MOTION_COLORS.primary : BLACKROSE_PALETTE.light.text);
+    const filledInkColor = showStop
+        ? MOTION_COLORS.ink
+        : (isDark ? '#000000' : BLACKROSE_PALETTE.light.bg);
 
     return (
-        <View className="gap-3">
-            <View className="flex-row gap-3">
-                <Pressable
-                    className={[outlineClass, finishEntryDisabled && !isSaving ? 'opacity-40' : ''].join(' ')}
-                    onPress={onFinishEntry}
-                    disabled={finishEntryDisabled}
-                    accessibilityRole="button"
-                    accessibilityLabel={isSaving ? 'Finishing entry' : 'Finish entry'}
-                    style={({ pressed }) => ({
-                        opacity: finishEntryDisabled && !isSaving ? 0.4 : pressed ? 0.7 : 1,
-                    })}
-                >
-                    {isSaving ? (
-                        <View className="flex-row items-center justify-center gap-2">
-                            <LoadingBar size="sm" tone="primary" accessibilityLabel="Finishing entry animation" />
+        <View style={{ gap: 12 }}>
+            {isSaving ? (
+                <View style={{ height: 1.5, width: '100%', overflow: 'hidden' }}>
+                    <Animated.View
+                        style={[
+                            {
+                                height: 1.5,
+                                width: '100%',
+                                backgroundColor: MOTION_COLORS.primary,
+                                transformOrigin: 'left',
+                            },
+                            savingHairlineStyle,
+                        ]}
+                    />
+                </View>
+            ) : null}
+
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Animated.View style={[{ flex: 1 }, finishWrapStyle]}>
+                    <Pressable
+                        onPress={onFinishEntry}
+                        onPressIn={handleFinishPressIn}
+                        onPressOut={handleFinishPressOut}
+                        disabled={finishEntryDisabled}
+                        accessibilityRole="button"
+                        accessibilityLabel={isSaving ? 'Finishing entry' : 'Finish entry'}
+                        style={{
+                            height: 46,
+                            borderRadius: 10,
+                            borderWidth: 1,
+                            borderColor: outlineBorderColor,
+                            backgroundColor: 'transparent',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            paddingHorizontal: 8,
+                            opacity: finishEntryDisabled && !isSaving ? 0.45 : 1,
+                        }}
+                    >
+                        {isSaving ? (
+                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                <LoadingBar size="sm" tone="primary" accessibilityLabel="Finishing entry animation" />
+                                <Text
+                                    style={{
+                                        fontFamily: 'PlusJakartaSansSemiBold',
+                                        fontSize: 15,
+                                        color: outlineTextColor,
+                                    }}
+                                    numberOfLines={1}
+                                >
+                                    Finishing
+                                </Text>
+                            </View>
+                        ) : (
                             <Text
-                                className="text-[13px] text-text-light dark:text-text-dark"
-                                style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                                style={{
+                                    textAlign: 'center',
+                                    fontFamily: 'PlusJakartaSansSemiBold',
+                                    fontSize: 15,
+                                    color: outlineTextColor,
+                                }}
                                 numberOfLines={1}
                             >
-                                Finishing
+                                Finish entry
                             </Text>
-                        </View>
-                    ) : (
-                        <Text
-                            className="text-center text-[13px] text-text-light dark:text-text-dark"
-                            style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                            numberOfLines={1}
-                        >
-                            Finish entry
-                        </Text>
-                    )}
-                </Pressable>
+                        )}
+                    </Pressable>
+                </Animated.View>
 
-                <Pressable
-                    className={[filledClass, primaryDisabled ? 'opacity-40' : ''].join(' ')}
-                    onPress={showStop ? onStop : onGoDeeper}
-                    disabled={primaryDisabled}
-                    accessibilityRole="button"
-                    accessibilityLabel={showStop ? 'Stop generating' : 'Go deeper'}
-                    accessibilityState={{ disabled: primaryDisabled }}
-                    style={({ pressed }) => ({ opacity: primaryDisabled ? 0.4 : pressed ? 0.8 : 1 })}
-                >
-                    {showStop && (
-                        <MaterialIcons name="stop" size={15} color={stopIconColor} accessibilityElementsHidden />
-                    )}
-                    <Text
-                        className="text-center text-[13px] font-medium text-on-bone-light dark:text-on-bone-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                        numberOfLines={1}
+                <Animated.View style={[{ flex: 1 }, primaryWrapStyle]}>
+                    <Pressable
+                        onPress={showStop ? onStop : onGoDeeper}
+                        onPressIn={handlePrimaryPressIn}
+                        onPressOut={handlePrimaryPressOut}
+                        disabled={primaryDisabled}
+                        accessibilityRole="button"
+                        accessibilityLabel={showStop ? 'Stop generating' : 'Go deeper'}
+                        accessibilityState={{ disabled: primaryDisabled }}
+                        style={{
+                            height: 46,
+                            borderRadius: 10,
+                            borderWidth: showStop ? 1 : 0,
+                            borderColor: showStop ? MOTION_COLORS.ai : 'transparent',
+                            backgroundColor: filledBgColor,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            paddingHorizontal: 8,
+                            opacity: primaryDisabled ? 0.45 : 1,
+                            overflow: 'hidden',
+                        }}
                     >
-                        {showStop ? 'Stop' : 'Go deeper'}
-                    </Text>
-                </Pressable>
+                        <View style={{ overflow: 'hidden', width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                            <Animated.View
+                                style={[
+                                    {
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: 8,
+                                    },
+                                    slotStyle,
+                                ]}
+                            >
+                                {showStop && (
+                                    <MaterialIcons
+                                        name="stop"
+                                        size={16}
+                                        color={MOTION_COLORS.ai}
+                                        accessibilityElementsHidden
+                                    />
+                                )}
+                                <Text
+                                    style={{
+                                        textAlign: 'center',
+                                        fontFamily: 'PlusJakartaSansSemiBold',
+                                        fontSize: 15,
+                                        color: filledInkColor,
+                                    }}
+                                    numberOfLines={1}
+                                >
+                                    {showStop ? 'Stop' : 'Go deeper'}
+                                </Text>
+                            </Animated.View>
+                        </View>
+                    </Pressable>
+                </Animated.View>
             </View>
 
             {isSaving ? (

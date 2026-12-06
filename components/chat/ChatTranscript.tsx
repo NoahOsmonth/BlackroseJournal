@@ -95,7 +95,7 @@ export function ChatTranscript({
                 )}
 
                 {isLoading && !streamingMessage && (
-                    <View className="pl-5">
+                    <View>
                         <TypingIndicator sizeClassName="text-sm" label="Thinking" />
                     </View>
                 )}

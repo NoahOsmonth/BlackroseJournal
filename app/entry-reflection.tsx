@@ -11,6 +11,12 @@ import { EntryReflectionSkeleton } from '@/components/entries/EntryReflectionSke
 import { FinishBackgroundBanner } from '@/components/entries/FinishBackgroundBanner';
 import { FeedbackCommentModal } from '@/components/intentions/FeedbackCommentModal';
 import { RoseMark } from '@/components/ui/RoseMark';
+import {
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    triggerHaptic,
+} from '@/constants/motion';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useRefreshOnFinishRun } from '@/hooks/journal/useRefreshOnFinishRun';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -19,23 +25,133 @@ import type { AiFeedbackValue } from '@/services/feedback/feedbackStorage';
 import { saveAiFeedback } from '@/services/feedback/feedbackStorage';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, {
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withDelay,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
 
 type EntryReflectionParams = {
     entryId?: string;
 };
 
+function UnmaskBlock({
+    index,
+    children,
+}: {
+    index: number;
+    children: React.ReactNode;
+}) {
+    const reducedMotion = useReducedMotion();
+    const opacity = useSharedValue(0);
+    const translateY = useSharedValue(reducedMotion ? 0 : 10);
+
+    useEffect(() => {
+        const cappedIndex = Math.min(index, 4);
+        const delayMs = reducedMotion ? 0 : cappedIndex * 60;
+        if (reducedMotion) {
+            translateY.value = 0;
+            opacity.value = withTiming(1, { duration: 120, easing: EASE_STANDARD });
+            return;
+        }
+        opacity.value = withDelay(
+            delayMs,
+            withTiming(1, { duration: 220, easing: EASE_STANDARD })
+        );
+        translateY.value = withDelay(
+            delayMs,
+            withTiming(0, { duration: 220, easing: EASE_STANDARD })
+        );
+    }, [index, opacity, reducedMotion, translateY]);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: opacity.value,
+        transform: [{ translateY: translateY.value }],
+    }));
+
+    return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+}
+
+function FeedbackThumbButton({
+    label,
+    accessibilityLabel,
+    iconName,
+    selected,
+    dimmed,
+    mutedColor,
+    onPress,
+}: {
+    label: string;
+    accessibilityLabel: string;
+    iconName: keyof typeof MaterialIcons.glyphMap;
+    selected: boolean;
+    dimmed: boolean;
+    mutedColor: string;
+    onPress: () => void;
+}) {
+    const reducedMotion = useReducedMotion();
+    const scale = useSharedValue(1);
+    const opacity = useSharedValue(1);
+
+    useEffect(() => {
+        if (selected) {
+            if (reducedMotion) {
+                scale.value = 1;
+                opacity.value = withTiming(1, { duration: 120, easing: EASE_STANDARD });
+                return;
+            }
+            scale.value = 0.92;
+            scale.value = withSpring(1, SPRING_DETENT);
+            opacity.value = withTiming(1, { duration: 160, easing: EASE_STANDARD });
+            return;
+        }
+        scale.value = 1;
+        opacity.value = withTiming(dimmed ? 0.35 : 1, {
+            duration: reducedMotion ? 120 : 180,
+            easing: EASE_STANDARD,
+        });
+    }, [dimmed, opacity, reducedMotion, scale, selected]);
+
+    const animStyle = useAnimatedStyle(() => ({
+        opacity: opacity.value,
+        transform: [{ scale: scale.value }],
+    }));
+
+    return (
+        <Animated.View style={[{ flex: 1 }, animStyle]}>
+            <Pressable
+                onPress={onPress}
+                accessibilityRole="button"
+                accessibilityLabel={accessibilityLabel}
+                accessibilityState={{ selected }}
+                className="min-h-[56px] flex-1 flex-row items-center justify-center gap-2.5"
+            >
+                <MaterialIcons
+                    name={iconName}
+                    size={20}
+                    color={selected ? MOTION_COLORS.ai : mutedColor}
+                />
+                <Text className="font-sans-medium text-[15px] text-text-light dark:text-text-dark">
+                    {label}
+                </Text>
+            </Pressable>
+        </Animated.View>
+    );
+}
+
 export default function EntryReflectionScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<EntryReflectionParams>();
     const isDark = useColorScheme() === 'dark';
-    const inkColor = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
     const mutedColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
     const accentColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
+    const onAccentColor = isDark ? BLACKROSE_PALETTE.dark.onAccent : BLACKROSE_PALETTE.light.onAccent;
     const [feedbackValue, setFeedbackValue] = useState<AiFeedbackValue | null>(null);
     const [pendingFeedback, setPendingFeedback] = useState<{
         value: AiFeedbackValue;
@@ -67,8 +183,11 @@ export default function EntryReflectionScreen() {
     };
 
     const openFeedback = (value: AiFeedbackValue) => {
+        triggerHaptic('light');
         setPendingFeedback({ value, comment: '' });
     };
+
+    const activeThumb = feedbackValue ?? pendingFeedback?.value ?? null;
 
     const handleSaveFeedback = async () => {
         if (!pendingFeedback || !data) return;
@@ -89,54 +208,49 @@ export default function EntryReflectionScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="flex-1 max-w-md mx-auto w-full">
-                <View className="min-h-[56px] flex-row items-center justify-end px-5">
+                <View className="min-h-[56px] flex-row items-center justify-end bg-surface-light px-5 dark:bg-surface-dark">
                     <Pressable
                         onPress={handleBack}
                         className="min-h-11 justify-center"
                         accessibilityRole="button"
                         accessibilityLabel="Back to entries"
                     >
-                        <Text className="text-[17px] text-text-light dark:text-text-dark">Close</Text>
+                        <Text className="font-sans-medium text-[16px] text-text-light dark:text-text-dark">Close</Text>
                     </Pressable>
                 </View>
-
-                <View className="h-px bg-hairline-light dark:bg-hairline-dark" />
 
                 <FinishBackgroundBanner />
 
                 <ScrollView
                     className="flex-1 px-5"
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingTop: 32, paddingBottom: 32 }}
+                    contentContainerStyle={{ paddingTop: 28, paddingBottom: 32 }}
                 >
-                    <Text
-                        className="text-[40px] leading-[48px] text-text-light dark:text-text-dark"
-                        style={SERIF}
-                    >
+                    <Text className="font-sans-bold text-[32px] leading-[40px] text-text-light dark:text-text-dark">
                         Your entry is saved.
                     </Text>
-                    <Text className="mt-3 text-[16px] leading-[24px] text-text-secondary-light dark:text-text-secondary-dark">
+                    <Text className="mt-2 font-sans text-[15px] leading-[22px] text-ink-2-light dark:text-ink-2-dark">
                         A private reflection is ready.
                     </Text>
 
                     {isLoading && <EntryReflectionSkeleton />}
 
                     {!isLoading && error && (
-                        <View className="mt-8 rounded-card border border-hairline-light bg-surface-light p-5 dark:border-hairline-dark dark:bg-surface-dark">
-                            <Text className="text-[16px] text-text-light dark:text-text-dark">
+                        <View className="mt-7 rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
+                            <Text className="font-sans-semibold text-[16px] text-text-light dark:text-text-dark">
                                 Couldn’t load reflection
                             </Text>
-                            <Text className="mt-1.5 text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
+                            <Text className="mt-1.5 font-sans text-[14px] text-ink-2-light dark:text-ink-2-dark">
                                 {error}
                             </Text>
                             <Pressable
                                 onPress={() => void refresh()}
                                 accessibilityRole="button"
                                 accessibilityLabel="Try loading the reflection again"
-                                className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-control border border-bone-light active:opacity-70 dark:border-bone-dark"
+                                className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-[10px] bg-bone-light active:opacity-80 dark:bg-bone-dark"
                             >
-                                <MaterialIcons name="refresh" size={20} color={inkColor} />
-                                <Text className="text-[16px] text-text-light dark:text-text-dark">
+                                <MaterialIcons name="refresh" size={20} color={onAccentColor} />
+                                <Text className="font-sans-semibold text-[15px] text-on-bone-light dark:text-on-bone-dark">
                                     Try again
                                 </Text>
                             </Pressable>
@@ -145,136 +259,125 @@ export default function EntryReflectionScreen() {
 
                     {!isLoading && !error && data && (
                         <>
-                            <View className="mt-8 rounded-card border border-hairline-light bg-surface-light p-5 dark:border-hairline-dark dark:bg-surface-dark">
-                                <View className="flex-row items-center gap-3">
-                                    <RoseMark size={26} color={accentColor} strokeWidth={1.3} variant="sprig" />
-                                    <Text
-                                        className="text-[22px] text-text-light dark:text-text-dark"
-                                        style={SERIF}
-                                    >
-                                        Reflection
-                                    </Text>
-                                </View>
-
-                                <View className="mt-4 h-px bg-hairline-light dark:bg-hairline-dark" />
-
-                                <Text
-                                    className="mt-5 text-[20px] leading-[32px] text-text-light dark:text-text-dark"
-                                    style={SERIF}
-                                >
-                                    {data.reflection}
-                                </Text>
-                            </View>
-
-                            <View className="mt-6 flex-row overflow-hidden rounded-card border border-hairline-light dark:border-hairline-dark">
-                                <Pressable
-                                    onPress={() => openFeedback('up')}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Thumbs up"
-                                    accessibilityState={{ selected: feedbackValue === 'up' }}
-                                    className="min-h-[64px] flex-1 flex-row items-center justify-center gap-2.5 active:opacity-70"
-                                >
-                                    <MaterialIcons
-                                        name="thumb-up-off-alt"
-                                        size={22}
-                                        color={feedbackValue === 'up' ? accentColor : mutedColor}
-                                    />
-                                    <Text className="text-[17px] text-text-light dark:text-text-dark">
-                                        Helpful
-                                    </Text>
-                                </Pressable>
-
-                                <View className="w-px bg-hairline-light dark:bg-hairline-dark" />
-
-                                <Pressable
-                                    onPress={() => openFeedback('down')}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Thumbs down"
-                                    accessibilityState={{ selected: feedbackValue === 'down' }}
-                                    className="min-h-[64px] flex-1 flex-row items-center justify-center gap-2.5 active:opacity-70"
-                                >
-                                    <MaterialIcons
-                                        name="thumb-down-off-alt"
-                                        size={22}
-                                        color={feedbackValue === 'down' ? accentColor : mutedColor}
-                                    />
-                                    <Text className="text-[17px] text-text-light dark:text-text-dark">
-                                        Not quite
-                                    </Text>
-                                </Pressable>
-                            </View>
-
-                            <Pressable
-                                onPress={() => openFeedback(feedbackValue ?? 'up')}
-                                accessibilityRole="button"
-                                accessibilityLabel="Tell us more"
-                                className="mt-4 min-h-11 flex-row items-center justify-center gap-2 active:opacity-70"
-                            >
-                                <MaterialIcons name="chat-bubble-outline" size={20} color={mutedColor} />
-                                <Text className="text-[16px] text-text-secondary-light dark:text-text-secondary-dark">
-                                    Tell us more
-                                </Text>
-                            </Pressable>
-
-                            {data.keyInsight ? (
-                                <View className="mt-8 gap-3">
-                                    <Text className="text-[11px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
-                                        Key insight
-                                    </Text>
-                                    <View className="rounded-card border border-hairline-light bg-surface-light p-5 dark:border-hairline-dark dark:bg-surface-dark">
-                                        <Text className="text-[16px] leading-[25px] text-text-light dark:text-text-dark">
-                                            {data.keyInsight}
+                            <UnmaskBlock index={0}>
+                                <View className="mt-7 rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
+                                    <View className="flex-row items-center gap-3">
+                                        <RoseMark size={24} color={accentColor} strokeWidth={1.3} variant="sprig" />
+                                        <Text className="font-sans-semibold text-[18px] text-text-light dark:text-text-dark">
+                                            Reflection
                                         </Text>
                                     </View>
+
+                                    <View className="mt-4 h-px bg-background-light dark:bg-background-dark" />
+
+                                    <Text className="mt-4 font-sans text-[17px] leading-[27px] text-text-light dark:text-text-dark">
+                                        {data.reflection}
+                                    </Text>
                                 </View>
+                            </UnmaskBlock>
+
+                            <UnmaskBlock index={1}>
+                                <View className="mt-4 flex-row overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
+                                    <FeedbackThumbButton
+                                        label="Helpful"
+                                        accessibilityLabel="Thumbs up"
+                                        iconName="thumb-up-off-alt"
+                                        selected={activeThumb === 'up'}
+                                        dimmed={activeThumb === 'down'}
+                                        mutedColor={mutedColor}
+                                        onPress={() => openFeedback('up')}
+                                    />
+
+                                    <View className="w-px bg-background-light dark:bg-background-dark" />
+
+                                    <FeedbackThumbButton
+                                        label="Not quite"
+                                        accessibilityLabel="Thumbs down"
+                                        iconName="thumb-down-off-alt"
+                                        selected={activeThumb === 'down'}
+                                        dimmed={activeThumb === 'up'}
+                                        mutedColor={mutedColor}
+                                        onPress={() => openFeedback('down')}
+                                    />
+                                </View>
+                            </UnmaskBlock>
+
+                            <UnmaskBlock index={2}>
+                                <Pressable
+                                    onPress={() => openFeedback(feedbackValue ?? 'up')}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Tell us more"
+                                    className="mt-3 min-h-11 flex-row items-center justify-center gap-2 active:opacity-75"
+                                >
+                                    <MaterialIcons name="chat-bubble-outline" size={18} color={mutedColor} />
+                                    <Text className="font-sans-medium text-[14px] text-ink-2-light dark:text-ink-2-dark">
+                                        Tell us more
+                                    </Text>
+                                </Pressable>
+                            </UnmaskBlock>
+
+                            {data.keyInsight ? (
+                                <UnmaskBlock index={3}>
+                                    <View className="mt-6 gap-2">
+                                        <Text className="font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark">
+                                            Key insight
+                                        </Text>
+                                        <View className="rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
+                                            <Text className="font-sans text-[15px] leading-[24px] text-text-light dark:text-text-dark">
+                                                {data.keyInsight}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                </UnmaskBlock>
                             ) : null}
 
-                            <Pressable
-                                onPress={handleOpenSuggestions}
-                                accessibilityRole="button"
-                                accessibilityLabel="Open suggestions"
-                                className="mt-8 min-h-[64px] flex-row items-center justify-between border-t border-hairline-light px-1 dark:border-hairline-dark"
-                            >
-                                <View className="min-w-0 flex-1">
-                                    <Text className="text-[17px] text-text-light dark:text-text-dark">
-                                        Suggestions
-                                    </Text>
-                                    <Text className="mt-1 text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
-                                        Turn today’s reflection into a small habit.
-                                    </Text>
-                                </View>
-                                <View className="flex-row items-center gap-1.5">
-                                    <Text className="text-[15px] text-text-secondary-light dark:text-text-secondary-dark">
-                                        {data.suggestions.length}
-                                    </Text>
-                                    <MaterialIcons name="chevron-right" size={22} color={mutedColor} />
-                                </View>
-                            </Pressable>
+                            <UnmaskBlock index={data.keyInsight ? 4 : 3}>
+                                <Pressable
+                                    onPress={handleOpenSuggestions}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Open suggestions"
+                                    className="mt-6 min-h-[64px] flex-row items-center justify-between rounded-[14px] bg-surface-light px-5 py-4 active:opacity-80 dark:bg-surface-dark"
+                                >
+                                    <View className="min-w-0 flex-1">
+                                        <Text className="font-sans-semibold text-[16px] text-text-light dark:text-text-dark">
+                                            Suggestions
+                                        </Text>
+                                        <Text className="mt-1 font-sans text-[13px] text-ink-2-light dark:text-ink-2-dark">
+                                            Turn today’s reflection into a small habit.
+                                        </Text>
+                                    </View>
+                                    <View className="flex-row items-center gap-1.5">
+                                        <Text className="font-sans-medium text-[14px] text-ink-2-light dark:text-ink-2-dark">
+                                            {data.suggestions.length}
+                                        </Text>
+                                        <MaterialIcons name="chevron-right" size={22} color={mutedColor} />
+                                    </View>
+                                </Pressable>
+                            </UnmaskBlock>
                         </>
                     )}
                 </ScrollView>
 
-                <View className="border-t border-hairline-light px-5 pb-6 pt-5 dark:border-hairline-dark">
+                <View className="px-5 pb-6 pt-4">
                     <Pressable
                         onPress={handleContinue}
                         disabled={!canContinue}
                         accessibilityRole="button"
                         accessibilityLabel="Continue"
                         accessibilityState={{ disabled: !canContinue }}
-                        className={`min-h-[56px] flex-row items-center justify-center gap-3 rounded-control border ${
+                        className={`min-h-[52px] flex-row items-center justify-center gap-2.5 rounded-[12px] ${
                             canContinue
-                                ? 'border-bone-light dark:border-bone-dark'
-                                : 'border-hairline-light dark:border-hairline-dark'
+                                ? 'bg-bone-light active:opacity-80 dark:bg-bone-dark'
+                                : 'bg-surface-light opacity-50 dark:bg-surface-dark'
                         }`}
                     >
-                        <MaterialIcons name="menu-book" size={22} color={canContinue ? inkColor : mutedColor} />
+                        <MaterialIcons name="menu-book" size={20} color={canContinue ? onAccentColor : mutedColor} />
                         <Text
-                            className={`text-[19px] ${
+                            className={`font-sans-semibold text-[16px] ${
                                 canContinue
-                                    ? 'text-text-light dark:text-text-dark'
-                                    : 'text-text-secondary-light dark:text-text-secondary-dark'
+                                    ? 'text-on-bone-light dark:text-on-bone-dark'
+                                    : 'text-ink-2-light dark:text-ink-2-dark'
                             }`}
-                            style={SERIF}
                         >
                             Continue
                         </Text>

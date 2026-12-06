@@ -29,7 +29,7 @@ export function IntentionAreaButton({ area, onPress }: IntentionAreaButtonProps)
             onPress={() => onPress(area)}
             accessibilityRole="button"
             accessibilityLabel={`Choose ${config?.label ?? area}`}
-            className="min-h-[64px] flex-row items-center justify-between border-t border-hairline-light pl-4 pr-5 dark:border-hairline-dark"
+            className="min-h-[60px] flex-row items-center justify-between border-t border-background-light pl-4 pr-5 dark:border-background-dark"
         >
             {({ pressed }) => (
                 <>
@@ -40,8 +40,8 @@ export function IntentionAreaButton({ area, onPress }: IntentionAreaButtonProps)
                             }`}
                         />
                         <Text
-                            className="text-[19px] text-text-light dark:text-text-dark"
-                            style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                            className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                            style={{ fontFamily: 'PlusJakartaSansMedium' }}
                         >
                             {config?.label ?? area}
                         </Text>

@@ -27,50 +27,32 @@ interface IntentionChatMessageProps {
  */
 export function IntentionChatMessage({
     message,
-    feedback,
     onPlay,
     onCopy,
     onShare,
-    onThumb,
     showThinking = true,
 }: IntentionChatMessageProps) {
     const colorScheme = useColorScheme();
     const { colorTheme } = useThemeSettings();
     const isDark = colorScheme === 'dark';
     const colors = colorTheme.colors;
-    const actionIconColor = isDark ? colors.secondaryTextDark : colors.secondaryTextLight;
-    const activeActionIconColor = isDark ? colors.accentDark : colors.accentLight;
+    const aiTextColor = isDark ? '#8AB4C9' : '#2E6EB1';
+    const userTextColor = isDark ? '#E1E3DE' : colors.chatUserTextLight;
     const isAssistant = message.role === 'assistant';
     const displayContent = resolveIntentionChatContent(message.content);
-    const messageTextColor = isAssistant
-        ? actionIconColor
-        : isDark ? colors.chatUserTextDark : colors.chatUserTextLight;
+    const messageTextColor = isAssistant ? aiTextColor : userTextColor;
     const reduceMotion = useReducedMotion();
 
     const actions = isAssistant ? (
         <View className="mt-3 flex-row items-center gap-5">
-            <Pressable onPress={() => onPlay(displayContent)} accessibilityLabel="Play message">
-                <MaterialIcons name="play-arrow" size={22} color={actionIconColor} />
+            <Pressable onPress={() => onPlay(displayContent)} accessibilityLabel="Play message" hitSlop={8}>
+                <MaterialIcons name="play-arrow" size={22} color={aiTextColor} />
             </Pressable>
-            <Pressable onPress={() => onCopy(displayContent)} accessibilityLabel="Copy message">
-                <MaterialIcons name="content-copy" size={20} color={actionIconColor} />
+            <Pressable onPress={() => onCopy(displayContent)} accessibilityLabel="Copy message" hitSlop={8}>
+                <MaterialIcons name="content-copy" size={19} color={aiTextColor} />
             </Pressable>
-            <Pressable onPress={() => onThumb(message.id, 'up')} accessibilityLabel="Thumbs up">
-                <MaterialIcons
-                    name="thumb-up"
-                    size={20}
-                    color={feedback === 'up' ? activeActionIconColor : actionIconColor}
-                />
-            </Pressable>
-            <Pressable onPress={() => onThumb(message.id, 'down')} accessibilityLabel="Thumbs down">
-                <MaterialIcons
-                    name="thumb-down"
-                    size={20}
-                    color={feedback === 'down' ? activeActionIconColor : actionIconColor}
-                />
-            </Pressable>
-            <Pressable onPress={() => onShare(displayContent)} accessibilityLabel="Share message">
-                <MaterialIcons name="ios-share" size={20} color={actionIconColor} />
+            <Pressable onPress={() => onShare(displayContent)} accessibilityLabel="Share message" hitSlop={8}>
+                <MaterialIcons name="ios-share" size={19} color={aiTextColor} />
             </Pressable>
         </View>
     ) : null;
@@ -81,31 +63,36 @@ export function IntentionChatMessage({
             entering={reduceMotion ? undefined : FadeInDown.duration(250).springify()}
         >
             {isAssistant ? (
-                <View className="flex-row">
-                    <View className="mr-4 w-px self-stretch bg-bone-light dark:bg-bone-dark" />
-                    <View className="min-w-0 flex-1 gap-2">
-                        {showThinking && (!!message.toolActivity?.length || !!message.reasoning?.trim()) && (
-                            <AgentToolActivity
-                                toolActivity={message.toolActivity ?? []}
-                                reasoning={message.reasoning}
-                            />
-                        )}
-                        <Text
-                            testID="intention-chat-message-text"
-                            className="text-[17px] leading-relaxed text-text-light dark:text-text-dark"
-                            style={{ color: messageTextColor }}
-                        >
-                            {displayContent}
-                        </Text>
-                        {actions}
-                    </View>
+                <View className="w-full gap-2">
+                    {showThinking && (!!message.toolActivity?.length || !!message.reasoning?.trim()) && (
+                        <AgentToolActivity
+                            toolActivity={message.toolActivity ?? []}
+                            reasoning={message.reasoning}
+                        />
+                    )}
+                    <Text
+                        testID="intention-chat-message-text"
+                        className="text-[16.5px]"
+                        style={{
+                            color: messageTextColor,
+                            fontFamily: 'PlusJakartaSansRegular',
+                            lineHeight: 25,
+                        }}
+                    >
+                        {displayContent}
+                    </Text>
+                    {actions}
                 </View>
             ) : (
                 <View className="w-full">
                     <Text
                         testID="intention-chat-message-text"
-                        className="text-[17px] leading-relaxed text-user-text dark:text-user-text-dark"
-                        style={{ color: messageTextColor }}
+                        className="text-[16.5px]"
+                        style={{
+                            color: messageTextColor,
+                            fontFamily: 'PlusJakartaSansRegular',
+                            lineHeight: 25,
+                        }}
                     >
                         {displayContent}
                     </Text>

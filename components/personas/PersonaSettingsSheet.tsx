@@ -3,9 +3,11 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Persona } from '@/services/personas/personasStorage.types';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const FONT_MEDIUM = { fontFamily: 'PlusJakartaSansMedium' };
+const FONT_SEMIBOLD = { fontFamily: 'PlusJakartaSansSemiBold' };
 
 interface PersonaSettingsSheetProps {
     visible: boolean;
@@ -26,8 +28,8 @@ export function PersonaSettingsSheet({
 }: PersonaSettingsSheetProps) {
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
-    const iconSecondaryColor = isDark ? '#9CA3AF' : '#6B7280';
-    const iconDangerColor = isDark ? '#F87171' : '#EF4444';
+    const iconSecondaryColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
+    const iconDangerColor = isDark ? BLACKROSE_PALETTE.dark.danger : BLACKROSE_PALETTE.light.danger;
 
     if (!persona) {
         return null;
@@ -37,22 +39,25 @@ export function PersonaSettingsSheet({
         <Modal visible={visible} animationType="slide" transparent>
             <View className="flex-1 bg-black/60 justify-end">
                 <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Close persona settings" />
-                <View className="bg-surface-light dark:bg-surface-dark rounded-t-3xl px-6 pt-4 pb-8">
+                <View className="bg-surface-light dark:bg-surface-dark rounded-t-[20px] px-5 pt-4 pb-8">
                     <View className="items-center mb-4">
                         <View className="w-10 h-1 bg-divider-light dark:bg-divider-dark rounded-full" />
                     </View>
-                    <View className="items-center mb-5">
-                        <Text className="text-[26px] leading-[34px] text-text-light dark:text-text-dark" style={SERIF}>
+                    <View className="items-center mb-4">
+                        <Text
+                            className="font-sans-semibold text-[18px] leading-[24px] text-text-light dark:text-text-dark"
+                            style={FONT_SEMIBOLD}
+                        >
                             Persona settings
                         </Text>
-                        <Text className="text-xs text-text-secondary-light dark:text-text-secondary-dark mt-1">
+                        <Text className="font-sans text-[13px] text-text-muted-light dark:text-text-muted-dark mt-1">
                             {persona.name}
                         </Text>
                     </View>
-                    <View className="gap-2">
+                    <View>
                         <Pressable
                             onPress={() => onEdit(persona)}
-                            className="min-h-14 flex-row items-center gap-3 rounded-control border border-hairline-light px-4 py-3.5 dark:border-hairline-dark"
+                            className="min-h-[52px] flex-row items-center gap-3 border-t border-background-light px-1 dark:border-background-dark"
                             accessibilityLabel="Edit persona"
                         >
                             <MaterialIcons
@@ -60,11 +65,16 @@ export function PersonaSettingsSheet({
                                 size={20}
                                 color={iconSecondaryColor}
                             />
-                            <Text className="text-base text-text-light dark:text-text-dark">Edit persona</Text>
+                            <Text
+                                className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                                style={FONT_MEDIUM}
+                            >
+                                Edit persona
+                            </Text>
                         </Pressable>
                         <Pressable
                             onPress={() => onAdvanced(persona)}
-                            className="min-h-14 flex-row items-center gap-3 rounded-control border border-hairline-light px-4 py-3.5 dark:border-hairline-dark"
+                            className="min-h-[52px] flex-row items-center gap-3 border-t border-background-light px-1 dark:border-background-dark"
                             accessibilityLabel="Advanced settings"
                         >
                             <MaterialIcons
@@ -72,23 +82,36 @@ export function PersonaSettingsSheet({
                                 size={20}
                                 color={iconSecondaryColor}
                             />
-                            <Text className="text-base text-text-light dark:text-text-dark">Advanced settings</Text>
+                            <Text
+                                className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                                style={FONT_MEDIUM}
+                            >
+                                Advanced settings
+                            </Text>
                         </Pressable>
                         <Pressable
                             onPress={() => onDelete(persona)}
-                            className="min-h-14 flex-row items-center gap-3 rounded-control border border-hairline-light px-4 py-3.5 dark:border-hairline-dark"
+                            className="min-h-[52px] flex-row items-center gap-3 border-t border-background-light px-1 dark:border-background-dark"
                             accessibilityLabel="Delete persona"
                         >
                             <MaterialIcons name="delete-outline" size={20} color={iconDangerColor} />
-                            <Text className="text-base text-red-500 dark:text-red-400">Delete persona</Text>
+                            <Text
+                                className="font-sans-medium text-[16px] text-danger-light dark:text-danger-dark"
+                                style={FONT_MEDIUM}
+                            >
+                                Delete persona
+                            </Text>
                         </Pressable>
                     </View>
                     <Pressable
                         onPress={onClose}
-                        className="mt-6 py-3 items-center"
+                        className="mt-2 min-h-[52px] border-t border-background-light items-center justify-center dark:border-background-dark"
                         accessibilityLabel="Close persona settings"
                     >
-                        <Text className="text-sm font-medium text-text-secondary-light dark:text-text-secondary-dark">
+                        <Text
+                            className="font-sans-medium text-[15px] text-text-secondary-light dark:text-text-secondary-dark"
+                            style={FONT_MEDIUM}
+                        >
                             Close
                         </Text>
                     </Pressable>

@@ -69,7 +69,7 @@ export interface ColorThemePreset extends ColorTheme {
     readonly name: string;
 }
 
-/** Blackrose: bone accent on charcoal void / paper. The default. */
+/** Blackrose: Rosebud dark canvas (#0A0C0A) + light accent (#DCDCDC) / paper light mode. The default. */
 export const BLACKROSE_COLOR_THEME_COLORS: ColorThemeColors = {
     accentLight: BLACKROSE_PALETTE.light.accent,
     accentDark: BLACKROSE_PALETTE.dark.accent,

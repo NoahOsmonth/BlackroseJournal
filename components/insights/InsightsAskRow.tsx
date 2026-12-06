@@ -1,35 +1,49 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { BLACKROSE_PALETTE } from '@/constants/theme';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface InsightsAskRowProps {
     onPress: () => void;
 }
 
 export function InsightsAskRow({ onPress }: InsightsAskRowProps) {
-    const isDark = useColorScheme() === 'dark';
-    const chevron = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
-
     return (
         <Pressable
             onPress={onPress}
-            className="flex-row items-center gap-3 border-t border-hairline-light dark:border-hairline-dark pt-4"
             accessibilityRole="button"
             accessibilityLabel="Ask about your journal"
-            style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}
+            style={({ pressed }) => ({
+                backgroundColor: '#1E1E20',
+                borderRadius: 14,
+                padding: 16,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                opacity: pressed ? 0.85 : 1,
+            })}
         >
-            <View className="flex-1">
-                <Text className="text-[15px] text-text-light dark:text-text-dark">
+            <View style={{ flex: 1 }}>
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                        fontSize: 15,
+                        color: '#E1E3DE',
+                    }}
+                >
                     Ask about your journal
                 </Text>
-                <Text className="mt-0.5 text-xs text-text-secondary-light dark:text-text-secondary-dark">
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 13,
+                        color: '#878887',
+                        marginTop: 2,
+                    }}
+                >
                     Patterns across entries, moods, and people
                 </Text>
             </View>
-            <MaterialIcons name="chevron-right" size={20} color={chevron} />
+            <Ionicons name="chevron-forward" size={18} color="#878887" />
         </Pressable>
     );
 }

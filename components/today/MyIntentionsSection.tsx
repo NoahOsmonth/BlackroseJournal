@@ -1,81 +1,282 @@
-/**
- * MyIntentionsSection — intentions as text rows separated by hairlines.
- *
- * The old grid of emoji tiles is gone, and so is the "+ Add" chip in the
- * section label: the concept lists intentions as plain prose rows with one
- * quiet add row at the end.
- */
-
-import React from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, {
+    interpolateColor,
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 
+import {
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    triggerHaptic,
+} from '@/constants/motion';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/theme/use-color-scheme';
 import { Intention } from '@/services/intentions/intentionsStorage.types';
-import { SectionLabel } from '@/components/ui/SectionLabel';
+
+const FALLBACK_INTENTION_TITLE = 'Aligned With My Goals';
+const CLOSE_ICON_DARK = '#6C6D6C';
 
 interface MyIntentionsSectionProps {
     intentions: Intention[];
     onAdd: () => void;
     onSelect: (intention: Intention) => void;
+    onHide?: () => void;
+}
+
+interface CardItem {
+    id: string;
+    title: string;
+    intention?: Intention;
+}
+
+interface IntentionCardProps {
+    item: CardItem;
+    onPress: () => void;
+    baseSurface: string;
+    pressedSurface: string;
+    textColor: string;
+}
+
+function IntentionCard({
+    item,
+    onPress,
+    baseSurface,
+    pressedSurface,
+    textColor,
+}: IntentionCardProps) {
+    const reducedMotion = useReducedMotion();
+    const scale = useSharedValue(1);
+    const pressProgress = useSharedValue(0);
+
+    const handlePressIn = () => {
+        if (!reducedMotion) {
+            scale.value = withTiming(0.985, {
+                duration: 80,
+                easing: EASE_STANDARD,
+            });
+        }
+        pressProgress.value = withTiming(1, {
+            duration: 80,
+            easing: EASE_STANDARD,
+        });
+    };
+
+    const handlePressOut = () => {
+        triggerHaptic('light');
+        if (!reducedMotion) {
+            scale.value = withSpring(1, SPRING_DETENT);
+        } else {
+            scale.value = 1;
+        }
+        pressProgress.value = withTiming(0, {
+            duration: 120,
+            easing: EASE_STANDARD,
+        });
+    };
+
+    const cardAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }],
+        backgroundColor: interpolateColor(
+            pressProgress.value,
+            [0, 1],
+            [baseSurface, pressedSurface],
+        ),
+    }));
+
+    return (
+        <Animated.View
+            style={[
+                {
+                    flex: 1,
+                    minHeight: 112,
+                    borderRadius: 14,
+                    overflow: 'hidden',
+                },
+                cardAnimatedStyle,
+            ]}
+        >
+            <Pressable
+                onPress={onPress}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                accessibilityRole="button"
+                accessibilityLabel={
+                    item.intention
+                        ? `Open intention ${item.title}`
+                        : `Add intention: ${item.title}`
+                }
+                testID={`intention-card-${item.id}`}
+                style={{
+                    flex: 1,
+                    minHeight: 112,
+                    padding: 16,
+                    justifyContent: 'space-between',
+                }}
+            >
+                <Text style={{ fontSize: 22, lineHeight: 26 }}>🎯</Text>
+                <Text
+                    numberOfLines={2}
+                    style={{
+                        marginTop: 12,
+                        fontSize: 15,
+                        lineHeight: 20,
+                        fontFamily: 'PlusJakartaSansMedium',
+                        color: textColor,
+                    }}
+                >
+                    {item.title}
+                </Text>
+            </Pressable>
+        </Animated.View>
+    );
 }
 
 export function MyIntentionsSection({
     intentions,
     onAdd,
     onSelect,
+    onHide,
 }: MyIntentionsSectionProps) {
-    const cards = intentions.slice(0, 3);
+    const isDark = useColorScheme() === 'dark';
+    const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
+    const closeColor = isDark ? CLOSE_ICON_DARK : palette.text2;
+    const baseSurface = isDark ? MOTION_COLORS.surface : palette.surface;
+    const pressedSurface = isDark ? MOTION_COLORS.surfacePressed : palette.surface;
+
+    const reducedMotion = useReducedMotion();
+    const [hidden, setHidden] = useState(false);
+    const [isDismissing, setIsDismissing] = useState(false);
+    const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const exitOpacity = useSharedValue(1);
+    const exitTranslateY = useSharedValue(0);
+
+    useEffect(() => {
+        return () => {
+            if (hideTimerRef.current) {
+                clearTimeout(hideTimerRef.current);
+            }
+        };
+    }, []);
+
+    const rows = useMemo<CardItem[][]>(() => {
+        const items: CardItem[] =
+            intentions.length > 0
+                ? intentions.map((intention) => ({
+                      id: intention.id,
+                      title: intention.title,
+                      intention,
+                  }))
+                : [{ id: 'fallback-aligned-goals', title: FALLBACK_INTENTION_TITLE }];
+        const paired: CardItem[][] = [];
+        for (let i = 0; i < items.length; i += 2) {
+            paired.push(items.slice(i, i + 2));
+        }
+        return paired;
+    }, [intentions]);
+
+    const cardsExitStyle = useAnimatedStyle(() => ({
+        opacity: exitOpacity.value,
+        transform: [{ translateY: exitTranslateY.value }],
+    }));
+
+    if (hidden) {
+        return null;
+    }
+
+    const handleHide = () => {
+        if (isDismissing) return;
+        setIsDismissing(true);
+        const duration = reducedMotion ? 120 : 140;
+        exitOpacity.value = withTiming(0, {
+            duration,
+            easing: EASE_STANDARD,
+        });
+        if (!reducedMotion) {
+            exitTranslateY.value = withTiming(-6, {
+                duration: 140,
+                easing: EASE_STANDARD,
+            });
+        }
+        hideTimerRef.current = setTimeout(() => {
+            setHidden(true);
+            onHide?.();
+        }, duration);
+    };
 
     return (
-        <View className="gap-2">
-            <SectionLabel>Intentions</SectionLabel>
-
-            {cards.length > 0 ? (
-                <View>
-                    {cards.map((intention, index) => (
-                        <View key={intention.id}>
-                            <Pressable
-                                onPress={() => onSelect(intention)}
-                                className="py-4"
-                                accessibilityLabel={`Open intention ${intention.title}`}
-                                accessibilityRole="button"
-                            >
-                                <Text
-                                    className="text-[16px] text-text-light dark:text-text-dark"
-                                    numberOfLines={2}
-                                >
-                                    {intention.title}
-                                </Text>
-                            </Pressable>
-                            {index < cards.length - 1 ? (
-                                <View className="h-px bg-hairline-light dark:bg-hairline-dark" />
-                            ) : null}
-                        </View>
-                    ))}
-
-                    <View className="h-px bg-hairline-light dark:bg-hairline-dark" />
-                    <Pressable
-                        onPress={onAdd}
-                        accessibilityLabel="Add intention"
-                        accessibilityRole="button"
-                        className="py-4"
-                    >
-                        <Text className="text-[16px] text-text-secondary-light dark:text-text-secondary-dark">
-                            Add intention
-                        </Text>
-                    </Pressable>
-                </View>
-            ) : (
-                <Pressable
-                    onPress={onAdd}
-                    accessibilityLabel="Add intention"
-                    accessibilityRole="button"
-                    className="py-4"
+        <Animated.View
+            style={[{ paddingHorizontal: 12, gap: 12 }, cardsExitStyle]}
+            pointerEvents={isDismissing ? 'none' : 'auto'}
+            testID="my-intentions-section"
+        >
+            <View
+                style={{
+                    height: 24,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    position: 'relative',
+                }}
+            >
+                <Text
+                    style={{
+                        fontSize: 14,
+                        fontFamily: 'PlusJakartaSansMedium',
+                        color: palette.textMuted,
+                        textAlign: 'center',
+                    }}
                 >
-                    <Text className="text-[16px] text-text-secondary-light dark:text-text-secondary-dark">
-                        Set an intention
-                    </Text>
+                    My intentions
+                </Text>
+
+                <Pressable
+                    onPress={handleHide}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel="Hide my intentions"
+                    testID="my-intentions-hide-button"
+                    style={{
+                        position: 'absolute',
+                        right: 4,
+                        top: 0,
+                        bottom: 0,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        paddingHorizontal: 4,
+                    }}
+                >
+                    <Ionicons name="close" size={18} color={closeColor} />
                 </Pressable>
-            )}
-        </View>
+            </View>
+            <View style={{ gap: 8 }}>
+                {rows.map((row, rowIndex) => (
+                    <View
+                        key={`row-${rowIndex}`}
+                        style={{ flexDirection: 'row', gap: 8 }}
+                    >
+                        {row.map((item) => (
+                            <IntentionCard
+                                key={item.id}
+                                item={item}
+                                onPress={() =>
+                                    item.intention ? onSelect(item.intention) : onAdd()
+                                }
+                                baseSurface={baseSurface}
+                                pressedSurface={pressedSurface}
+                                textColor={palette.text}
+                            />
+                        ))}
+                        {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
+                    </View>
+                ))}
+            </View>
+        </Animated.View>
     );
 }

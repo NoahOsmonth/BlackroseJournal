@@ -1,6 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -18,6 +19,8 @@ interface ChatComposerBarProps {
     savingLabel?: string;
     isStreaming?: boolean;
     onStop?: () => void;
+    /** Optional microphone button handler on the left of the utility row. */
+    onMicPress?: () => void;
     /** Photo attached to the next turn. */
     pendingImage?: ChatImageAttachment | null;
     onPickImage?: () => void;
@@ -28,15 +31,16 @@ interface ChatComposerBarProps {
      * describes what a press does (read aloud / mute). Omit for no control.
      */
     voice?: { enabled: boolean; label: string; onPress: () => void; speaking?: boolean };
-    /** Extra content above the verbs (the intention footer's disclaimer). */
+    /** Optional disclaimer centered above the utility icon row. */
     children?: React.ReactNode;
 }
 
 /**
- * The pinned composer, matching the reference: a row of quiet icons, a hairline,
- * then the two verbs. No microphone; a photo button and a speaker. The writing
- * itself happens inline in the transcript above, so this bar stays short and
- * always rides above the keyboard.
+ * The pinned composer, matching Rosebud 2026:
+ * (1) optional disclaimer centered above,
+ * (2) 40px utility icon row (left Mic/Photo outline icons, right Speaker mute/unmute),
+ * (3) 1px full-width hairline divider,
+ * (4) FooterActions button row.
  */
 export function ChatComposerBar({
     onGoDeeper,
@@ -48,6 +52,7 @@ export function ChatComposerBar({
     savingLabel,
     isStreaming = false,
     onStop,
+    onMicPress,
     pendingImage,
     onPickImage,
     onRemoveImage,
@@ -56,13 +61,47 @@ export function ChatComposerBar({
     children,
 }: ChatComposerBarProps) {
     const isDark = useColorScheme() === 'dark';
-    const iconColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
-    const activeIconColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
+    const iconColor = isDark ? '#878887' : BLACKROSE_PALETTE.light.text2;
+    const activeIconColor = isDark ? '#E1E3DE' : BLACKROSE_PALETTE.light.accent;
+    const dividerColor = isDark ? '#25242C' : BLACKROSE_PALETTE.light.hairline;
+    const disclaimerColor = isDark ? '#6C6D6C' : BLACKROSE_PALETTE.light.text2;
 
     return (
-        <View className="gap-3 border-t border-hairline-light bg-background-light px-5 pb-3 pt-3 dark:border-hairline-dark dark:bg-background-dark">
-            <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-3">
+        <View className="bg-background-light dark:bg-[#0A0C0A]">
+            {children ? (
+                <View className="items-center px-4 pb-1 pt-2">
+                    {typeof children === 'string' ? (
+                        <Text
+                            className="text-center"
+                            style={{
+                                fontFamily: 'PlusJakartaSansRegular',
+                                fontSize: 11.5,
+                                color: disclaimerColor,
+                            }}
+                        >
+                            {children}
+                        </Text>
+                    ) : (
+                        children
+                    )}
+                </View>
+            ) : null}
+
+            <View className="h-[40px] flex-row items-center justify-between px-4">
+                <View className="flex-row items-center gap-4">
+                    {onMicPress ? (
+                        <Pressable
+                            onPress={onMicPress}
+                            disabled={disabled}
+                            accessibilityRole="button"
+                            accessibilityLabel="Voice input"
+                            hitSlop={8}
+                            className={disabled ? 'opacity-40' : ''}
+                        >
+                            <Ionicons name="mic-outline" size={21} color={iconColor} />
+                        </Pressable>
+                    ) : null}
+
                     {onPickImage ? (
                         <Pressable
                             onPress={onPickImage}
@@ -75,7 +114,7 @@ export function ChatComposerBar({
                             {isPickingImage ? (
                                 <ActivityIndicator size="small" color={iconColor} />
                             ) : (
-                                <MaterialIcons name="image" size={22} color={iconColor} />
+                                <Ionicons name="image-outline" size={21} color={iconColor} />
                             )}
                         </Pressable>
                     ) : null}
@@ -106,32 +145,30 @@ export function ChatComposerBar({
                         accessibilityLabel={voice.label}
                         hitSlop={8}
                     >
-                        {/* Always a speaker, never a slashed one: a slashed glyph
-                            at rest reads as "microphone, muted". Colour carries
-                            the state instead — accent while it is actually
-                            reading, quiet otherwise. */}
-                        <MaterialIcons
-                            name="volume-up"
-                            size={22}
-                            color={voice.speaking ?? voice.enabled ? activeIconColor : iconColor}
+                        <Ionicons
+                            name={voice.speaking ? 'volume-high-outline' : 'volume-mute-outline'}
+                            size={21}
+                            color={voice.speaking ? activeIconColor : iconColor}
                         />
                     </Pressable>
                 ) : null}
             </View>
 
-            {children}
+            <View style={{ height: 1, width: '100%', backgroundColor: dividerColor }} />
 
-            <FooterActions
-                onGoDeeper={onGoDeeper}
-                onFinishEntry={onFinishEntry}
-                disabled={disabled}
-                canGoDeeper={canGoDeeper}
-                canFinish={canFinish}
-                isSaving={isSaving}
-                savingLabel={savingLabel}
-                isStreaming={isStreaming}
-                onStop={onStop}
-            />
+            <View className="px-4 pb-3 pt-3">
+                <FooterActions
+                    onGoDeeper={onGoDeeper}
+                    onFinishEntry={onFinishEntry}
+                    disabled={disabled}
+                    canGoDeeper={canGoDeeper}
+                    canFinish={canFinish}
+                    isSaving={isSaving}
+                    savingLabel={savingLabel}
+                    isStreaming={isStreaming}
+                    onStop={onStop}
+                />
+            </View>
         </View>
     );
 }

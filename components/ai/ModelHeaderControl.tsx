@@ -39,14 +39,15 @@ export function ModelHeaderControl({ onPress, disabled = false }: ModelHeaderCon
                     ? `AI: ${label}. Tap to change.`
                     : `AI: ${label}`
             }
-            className={`mt-2 self-start max-w-full flex-row items-center gap-1.5 rounded-control border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark pl-2 pr-2.5 py-1.5 active:opacity-80 ${
+            className={`self-start max-w-full flex-row items-center gap-1.5 rounded-control border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark pl-2.5 pr-2 py-1.5 active:opacity-80 ${
                 disabled ? 'opacity-50' : ''
             }`}
         >
             <Text
                 numberOfLines={1}
                 ellipsizeMode="tail"
-                className="flex-shrink text-[11px] font-medium text-text-secondary-light dark:text-text-secondary-dark"
+                className="flex-shrink text-[11px] text-text-secondary-light dark:text-text-secondary-dark"
+                style={{ fontFamily: 'PlusJakartaSansMedium' }}
             >
                 {label}
             </Text>

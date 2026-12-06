@@ -13,7 +13,7 @@ type ModelPickerRowProps = {
     readonly onPress: () => void;
 };
 
-/** Hairline row: serif name, quiet metadata, a word marker when active. */
+/** Hairline row: model name, quiet metadata, a word marker when active. */
 export function ModelPickerRow({ model, selected, onPress }: ModelPickerRowProps) {
     const isDark = useColorScheme() === 'dark';
     const ink = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
@@ -36,12 +36,15 @@ export function ModelPickerRow({ model, selected, onPress }: ModelPickerRowProps
                 <View className="flex-row items-center gap-2">
                     <Text
                         numberOfLines={1}
-                        className="flex-1 text-[19px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                        className="flex-1 text-[17px] text-text-light dark:text-text-dark"
+                        style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                     >
                         {displayName}
                     </Text>
-                    <Text className="shrink-0 text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
+                    <Text
+                        className="shrink-0 text-[13px] text-text-secondary-light dark:text-text-secondary-dark"
+                        style={{ fontFamily: 'PlusJakartaSansMedium' }}
+                    >
                         {formatMemoryWindow(model.contextWindow)}
                     </Text>
                 </View>
@@ -55,7 +58,7 @@ export function ModelPickerRow({ model, selected, onPress }: ModelPickerRowProps
             </View>
 
             {selected ? (
-                <Text className="text-[15px]" style={{ color: ink }}>
+                <Text className="text-[14px]" style={{ color: ink, fontFamily: 'PlusJakartaSansSemiBold' }}>
                     Active
                 </Text>
             ) : (

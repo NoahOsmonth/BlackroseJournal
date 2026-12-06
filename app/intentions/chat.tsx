@@ -33,7 +33,9 @@ import type { AiFeedbackValue } from '@/services/feedback/feedbackStorage';
 import { usePersonaSettingsActions } from '@/hooks/personas/usePersonaSettingsActions';
 import { useIntentionChatPersist } from '@/hooks/intentions/useIntentionChatPersist';
 import { useIntentionChatFinish } from '@/hooks/intentions/useIntentionChatFinish';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 export default function IntentionChatScreen() {
+    const isDark = useColorScheme() === 'dark';
     const router = useRouter();
     const params = useLocalSearchParams();
     const scrollViewRef = useRef<ScrollView>(null);

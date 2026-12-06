@@ -6,33 +6,78 @@ interface KeyThemesProps {
 }
 
 export function KeyThemes({ themes }: KeyThemesProps) {
-    const list = (themes ?? []).filter((theme) => theme.trim().length > 0);
+    const list = (themes ?? []).map((t) => t.trim()).filter(Boolean);
+    const primaryTheme = list[0];
+    const subThemes = list.slice(1);
 
     return (
-        <View className="rounded-card border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark px-5 py-5">
+        <View
+            style={{
+                backgroundColor: '#1E1E20',
+                borderRadius: 14,
+                padding: 16,
+            }}
+        >
             <Text
-                className="text-[19px] text-text-light dark:text-text-dark"
-                style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                style={{
+                    fontFamily: 'PlusJakartaSansSemiBold',
+                    fontSize: 16,
+                    color: '#E1E3DE',
+                }}
             >
-                Key themes
+                Key Themes
             </Text>
 
             {list.length === 0 ? (
-                <Text className="mt-3 text-[15px] leading-[23px] text-text-secondary-light dark:text-text-secondary-dark">
-                    Themes need a few entries. Keep journaling and patterns will surface.
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 14,
+                        color: '#878887',
+                        textAlign: 'center',
+                        paddingVertical: 24,
+                    }}
+                >
+                    Not enough data
                 </Text>
             ) : (
-                <View className="mt-4 flex-row flex-wrap gap-2">
-                    {list.map((theme) => (
-                        <View
-                            key={theme}
-                            className="rounded-full border border-hairline-light px-4 py-2 dark:border-hairline-dark"
-                        >
-                            <Text className="text-[14px] text-text-light dark:text-text-dark">
-                                {theme}
-                            </Text>
+                <View style={{ marginTop: 12, gap: 10 }}>
+                    <Text
+                        style={{
+                            fontFamily: 'PlusJakartaSansSemiBold',
+                            fontSize: 20,
+                            lineHeight: 26,
+                            color: '#E1E3DE',
+                        }}
+                    >
+                        {primaryTheme}
+                    </Text>
+
+                    {subThemes.length > 0 ? (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                            {subThemes.map((theme) => (
+                                <View
+                                    key={theme}
+                                    style={{
+                                        backgroundColor: '#0A0C0A',
+                                        borderRadius: 6,
+                                        paddingHorizontal: 10,
+                                        paddingVertical: 5,
+                                    }}
+                                >
+                                    <Text
+                                        style={{
+                                            fontFamily: 'PlusJakartaSansMedium',
+                                            fontSize: 13,
+                                            color: '#B6B8B4',
+                                        }}
+                                    >
+                                        {theme}
+                                    </Text>
+                                </View>
+                            ))}
                         </View>
-                    ))}
+                    ) : null}
                 </View>
             )}
         </View>

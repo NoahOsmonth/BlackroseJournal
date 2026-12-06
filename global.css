@@ -15,30 +15,30 @@
  */
 @layer base {
   :root {
-    /* Accent (bone) */
+    /* Accent (CTA / FAB fill) */
     --color-primary: 92 86 76;
-    --color-primary-dark: 201 194 182;
+    --color-primary-dark: 220 220 220;
 
     /* Ink */
     --color-text-light: 28 25 23;
-    --color-text-dark: 237 232 224;
+    --color-text-dark: 225 227 222;
     --color-text-main-light: 28 25 23;
-    --color-text-main-dark: 237 232 224;
+    --color-text-main-dark: 225 227 222;
     --color-text-primary-light: 28 25 23;
-    --color-text-primary-dark: 237 232 224;
+    --color-text-primary-dark: 225 227 222;
     --color-text-secondary-light: 107 101 96;
-    --color-text-secondary-dark: 138 133 128;
+    --color-text-secondary-dark: 135 136 135;
     --color-subtext-light: 107 101 96;
-    --color-subtext-dark: 138 133 128;
+    --color-subtext-dark: 135 136 135;
 
-    /* Chat: user slip ink + companion (bone) voice — no assistant blue */
+    /* Chat: user slip ink + companion voice — no assistant blue */
     --color-user-text: 28 25 23;
-    --color-user-text-dark: 237 232 224;
+    --color-user-text-dark: 225 227 222;
     --color-accent-blue: 92 86 76;
-    --color-ai-text: 201 194 182;
+    --color-ai-text: 220 220 220;
 
     /* Void / paper */
     --color-background-light: 244 241 235;
-    --color-background-dark: 12 12 14;
+    --color-background-dark: 10 12 10;
   }
 }

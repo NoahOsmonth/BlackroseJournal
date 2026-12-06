@@ -8,16 +8,28 @@ interface HistoryMonthBreakProps {
 export function HistoryMonthBreak({ label }: HistoryMonthBreakProps) {
     return (
         <View
-            className="flex-row items-center gap-3 py-1"
+            style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                paddingVertical: 4,
+            }}
             accessibilityRole="header"
             accessibilityLabel={label}
         >
+            <View style={{ height: 1, flex: 1, backgroundColor: '#1E1E20' }} />
             <Text
-                className="text-[13px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark"
+                style={{
+                    fontFamily: 'PlusJakartaSansMedium',
+                    fontSize: 12,
+                    letterSpacing: 1,
+                    textTransform: 'uppercase',
+                    color: '#646C6A',
+                }}
             >
                 {label}
             </Text>
-            <View className="h-px flex-1 bg-hairline-light dark:bg-hairline-dark" />
+            <View style={{ height: 1, flex: 1, backgroundColor: '#1E1E20' }} />
         </View>
     );
 }

@@ -24,19 +24,21 @@ export function PersonaFormSkeleton() {
                 </View>
 
                 {/* Name / Tagline / Voice rows */}
-                <Skeleton className="h-14" accessibilityLabel="Loading persona name field" />
-                <View className="h-px bg-hairline-light dark:bg-hairline-dark" />
-                <Skeleton className="h-14" accessibilityLabel="Loading persona tagline field" />
-                <View className="h-px bg-hairline-light dark:bg-hairline-dark" />
-                <View className="min-h-14 flex-row items-center justify-between px-1 py-3">
-                    <Skeleton className="h-5 w-14" accessibilityLabel="Loading voice label" />
-                    <Skeleton className="h-5 w-16" accessibilityLabel="Loading voice value" />
+                <View className="overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
+                    <Skeleton className="h-14" accessibilityLabel="Loading persona name field" />
+                    <View className="h-px bg-background-light dark:bg-background-dark" />
+                    <Skeleton className="h-14" accessibilityLabel="Loading persona tagline field" />
+                    <View className="h-px bg-background-light dark:bg-background-dark" />
+                    <View className="min-h-14 flex-row items-center justify-between px-4 py-3">
+                        <Skeleton className="h-5 w-14" accessibilityLabel="Loading voice label" />
+                        <Skeleton className="h-5 w-16" accessibilityLabel="Loading voice value" />
+                    </View>
                 </View>
 
                 {/* Personalization */}
                 <View className="mt-6">
                     <Skeleton className="mb-2 h-5 w-32" accessibilityLabel="Loading personalization label" />
-                    <View className="h-48 rounded-card border border-hairline-light p-4 dark:border-hairline-dark">
+                    <View className="h-48 rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
                         <Skeleton className="h-4 w-full" accessibilityLabel="Loading persona description line 1" />
                         <Skeleton className="mt-3 h-4 w-3/4" accessibilityLabel="Loading persona description line 2" />
                         <Skeleton className="mt-3 h-4 w-1/2" accessibilityLabel="Loading persona description line 3" />
@@ -45,7 +47,7 @@ export function PersonaFormSkeleton() {
 
                 {/* Advanced */}
                 <View className="mb-10 mt-6">
-                    <View className="min-h-14 flex-row items-center justify-between border-t border-hairline-light px-1 py-3 dark:border-hairline-dark">
+                    <View className="min-h-14 flex-row items-center justify-between rounded-[14px] bg-surface-light px-4 py-3 dark:bg-surface-dark">
                         <Skeleton className="h-5 w-24" accessibilityLabel="Loading advanced row" />
                         <Skeleton className="h-5 w-5 rounded-full" accessibilityLabel="Loading advanced chevron" />
                     </View>

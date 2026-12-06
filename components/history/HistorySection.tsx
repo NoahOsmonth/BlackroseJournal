@@ -1,39 +1,62 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { HistoryItem, HistorySection as HistorySectionModel } from '@/hooks/history/historyUtils';
+import {
+    HistoryItem,
+    HistorySection as HistorySectionModel,
+    parseDateKey,
+} from '@/hooks/history/historyUtils';
 import { HistoryEntryCard } from './HistoryEntryCard';
+
+const FULL_WEEKDAYS = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+] as const;
 
 interface HistorySectionProps {
     section: HistorySectionModel;
     onPressItem: (item: HistoryItem) => void;
 }
 
-/**
- * A day group in Archive: serif day heading ("Today · January 23"), then the
- * day's entry cards as separate surfaces. There is no wrapping card container —
- * the concept shows each entry as its own panel on the void.
- */
 export function HistorySection({ section, onPressItem }: HistorySectionProps) {
-    const dayLabel = section.relativeLabel === 'today'
-        ? 'Today'
-        : section.relativeLabel === 'yesterday'
-            ? 'Yesterday'
-            : section.weekdayShort;
-
-    const heading = `${dayLabel} · ${section.monthLabel} ${section.dayNumber}`;
+    const weekdayFull = FULL_WEEKDAYS[parseDateKey(section.dateKey).getDay()] ?? section.weekdayShort;
+    const datePart = `${section.monthLabel} ${section.dayNumber}`;
 
     return (
-        <View className="gap-4">
+        <View style={{ gap: 10 }}>
             <Text
-                className="text-[16px] text-text-light dark:text-text-dark"
-                style={{ fontFamily: 'PlayfairDisplayRegular' }}
                 accessibilityRole="header"
+                style={{
+                    textAlign: 'center',
+                    marginBottom: 2,
+                }}
             >
-                {heading}
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                        fontSize: 15,
+                        color: '#E1E3DE',
+                    }}
+                >
+                    {weekdayFull}
+                </Text>
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 15,
+                        color: '#878887',
+                    }}
+                >
+                    {` ${datePart}`}
+                </Text>
             </Text>
 
-            <View>
+            <View style={{ gap: 10 }}>
                 {section.items.map((item, index) => (
                     <HistoryEntryCard
                         key={item.id}

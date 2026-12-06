@@ -8,15 +8,15 @@ import { LoadingStatus } from '@/components/ui/LoadingStatus';
 /** Mirrors the model + imagination rows of app/persona/advanced.tsx. */
 export function PersonaAdvancedSkeleton() {
     return (
-        <View className="flex-1" accessibilityLabel="Loading advanced settings">
+        <View className="flex-1 gap-4" accessibilityLabel="Loading advanced settings">
             <LoadingStatus label="Loading advanced settings" compact />
 
-            <View className="min-h-14 flex-row items-center justify-between border-t border-hairline-light px-1 py-3 dark:border-hairline-dark">
+            <View className="min-h-14 flex-row items-center justify-between rounded-[14px] bg-surface-light px-4 py-3.5 dark:bg-surface-dark">
                 <Skeleton className="h-5 w-24" accessibilityLabel="Loading AI voice label" />
                 <Skeleton className="h-5 w-24" accessibilityLabel="Loading AI voice value" />
             </View>
 
-            <View className="border-t border-hairline-light px-1 pt-4 dark:border-hairline-dark">
+            <View className="rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
                 <View className="mb-4 flex-row items-center justify-between">
                     <Skeleton className="h-5 w-28" accessibilityLabel="Loading imagination label" />
                     <Skeleton className="h-5 w-20" accessibilityLabel="Loading imagination value" />

@@ -21,13 +21,13 @@ export function AvatarPickerModal({
         <Modal visible={visible} animationType="slide" transparent>
             <View className="flex-1 justify-end bg-black/60">
                 <Pressable className="flex-1" onPress={onClose} />
-                <View className="rounded-t-sheet border-t border-hairline-light bg-surface-light px-6 pb-8 pt-4 dark:border-hairline-dark dark:bg-surface-dark">
+                <View className="rounded-t-[20px] bg-surface-light px-6 pb-8 pt-4 dark:bg-surface-dark">
                     <View className="items-center pb-4">
                         <View className="h-1 w-10 rounded-full bg-hairline-light dark:bg-hairline-dark" />
                     </View>
                     <Text
-                        className="mb-4 text-center text-[22px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                        className="mb-4 text-center font-sans-semibold text-[18px] text-text-light dark:text-text-dark"
+                        style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                     >
                         Choose avatar
                     </Text>
@@ -41,10 +41,10 @@ export function AvatarPickerModal({
                                     accessibilityRole="button"
                                     accessibilityLabel={`Select ${avatar.label} avatar`}
                                     accessibilityState={{ selected: isActive }}
-                                    className={`items-center rounded-card border p-3 ${
+                                    className={`items-center rounded-[14px] bg-surface-2-light p-3 dark:bg-background-dark ${
                                         isActive
-                                            ? 'border-bone-light dark:border-bone-dark'
-                                            : 'border-hairline-light dark:border-hairline-dark'
+                                            ? 'border-2 border-bone-light dark:border-bone-dark'
+                                            : 'border-2 border-transparent'
                                     }`}
                                 >
                                     <Image

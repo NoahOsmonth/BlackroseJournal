@@ -6,29 +6,57 @@ interface CastOfCharactersProps {
 }
 
 export function CastOfCharacters({ characters }: CastOfCharactersProps) {
-    const list = characters ?? [];
+    const list = (characters ?? []).map((c) => c.trim()).filter(Boolean);
 
     return (
-        <View className="rounded-card border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark px-5 py-5">
+        <View
+            style={{
+                backgroundColor: '#1E1E20',
+                borderRadius: 14,
+                padding: 16,
+            }}
+        >
             <Text
-                className="text-[19px] text-text-light dark:text-text-dark"
-                style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                style={{
+                    fontFamily: 'PlusJakartaSansSemiBold',
+                    fontSize: 16,
+                    color: '#E1E3DE',
+                }}
             >
-                Cast of characters
+                Cast of Characters
             </Text>
 
             {list.length === 0 ? (
-                <Text className="mt-3 text-[15px] leading-[23px] text-text-secondary-light dark:text-text-secondary-dark">
-                    People will appear here after they show up across your entries.
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 14,
+                        color: '#878887',
+                        textAlign: 'center',
+                        paddingVertical: 24,
+                    }}
+                >
+                    Not enough data
                 </Text>
             ) : (
-                <View className="mt-3 flex-row flex-wrap gap-2">
+                <View style={{ marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {list.map((name) => (
                         <View
                             key={name}
-                            className="rounded-full border border-hairline-light dark:border-hairline-dark px-3 py-1.5"
+                            style={{
+                                backgroundColor: '#0A0C0A',
+                                borderRadius: 6,
+                                paddingHorizontal: 10,
+                                paddingVertical: 5,
+                            }}
                         >
-                            <Text className="text-sm text-text-light dark:text-text-dark">
+                            <Text
+                                style={{
+                                    fontFamily: 'PlusJakartaSansMedium',
+                                    fontSize: 13,
+                                    color: '#B6B8B4',
+                                }}
+                            >
                                 {name}
                             </Text>
                         </View>

@@ -1,6 +1,6 @@
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
-import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import {
   NativeSyntheticEvent,
   Platform,
@@ -9,14 +9,7 @@ import {
   TextStyle,
   View,
 } from 'react-native';
-import Animated, {
-  FadeIn,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming
-} from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 export interface InlineTypingInputRef {
   focus: () => void;
@@ -49,19 +42,15 @@ interface InlineTypingInputProps {
  * the only affordance that says "you can write here".
  */
 export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingInputProps>(
-  ({ onSubmit, disabled = false, placeholder = "Write what's true…", onTextChange, onFocusChange }, ref) => {
+  ({ onSubmit, disabled = false, placeholder = 'Write', onTextChange, onFocusChange }, ref) => {
     const [text, setText] = useState('');
-    const [isFocused, setIsFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);
     const colorScheme = useColorScheme();
     const { colorTheme } = useThemeSettings();
     const isDark = colorScheme === 'dark';
     const colors = colorTheme.colors;
-    const inputTextColor = isDark ? colors.chatUserTextDark : colors.chatUserTextLight;
-    const placeholderColor = isDark ? colors.secondaryTextDark : colors.secondaryTextLight;
-    const cursorColor = isDark ? colors.accentDark : colors.accentLight;
-
-    const cursorOpacity = useSharedValue(1);
+    const inputTextColor = isDark ? '#E1E3DE' : colors.chatUserTextLight;
+    const placeholderColor = isDark ? '#6C6D6C' : colors.secondaryTextLight;
 
     const updateText = (nextText: string) => {
       setText(nextText);
@@ -76,25 +65,6 @@ export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingIn
         updateText(next);
         inputRef.current?.focus();
       },
-    }));
-
-    useEffect(() => {
-      if (isFocused && !text) {
-        cursorOpacity.value = withRepeat(
-          withSequence(
-            withTiming(0, { duration: 500 }),
-            withTiming(1, { duration: 500 })
-          ),
-          -1,
-          false
-        );
-      } else {
-        cursorOpacity.value = 1;
-      }
-    }, [isFocused, text, cursorOpacity]);
-
-    const cursorStyle = useAnimatedStyle(() => ({
-      opacity: cursorOpacity.value,
     }));
 
     const handleSubmit = () => {
@@ -129,15 +99,13 @@ export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingIn
         <View className="flex-row items-start">
           <TextInput
             ref={inputRef}
-            className="min-h-[24px] flex-1 py-0 text-[15px] leading-[24px] text-user-text dark:text-user-text-dark"
+            className="min-h-[25px] flex-1 py-0 text-[16.5px] leading-[25px] text-user-text dark:text-user-text-dark"
             value={text}
             onChangeText={updateText}
             onFocus={() => {
-              setIsFocused(true);
               onFocusChange?.(true);
             }}
             onBlur={() => {
-              setIsFocused(false);
               onFocusChange?.(false);
             }}
             onKeyPress={handleKeyPress}
@@ -148,21 +116,17 @@ export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingIn
             blurOnSubmit={false}
             editable={!disabled}
             autoFocus
-            accessibilityLabel="Write what's true"
+            accessibilityLabel="Write"
             style={{
               outlineStyle: 'none',
               borderWidth: 0,
               backgroundColor: 'transparent',
               color: inputTextColor,
-              fontFamily: 'PlayfairDisplayRegular',
+              fontFamily: 'PlusJakartaSansRegular',
+              fontSize: 16.5,
+              lineHeight: 25,
             } as TextStyle & { outlineStyle: 'none' }}
           />
-          {isFocused && !text ? (
-            <Animated.View
-              className="ml-0.5 mt-1 h-4 w-0.5"
-              style={[cursorStyle, { backgroundColor: cursorColor }]}
-            />
-          ) : null}
         </View>
       </Animated.View>
     );

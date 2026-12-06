@@ -32,29 +32,32 @@ export function EmptyState({
 
     return (
         <View
-            className="items-center rounded-card border border-hairline-light bg-surface-light px-5 py-7 dark:border-hairline-dark dark:bg-surface-dark"
+            className="items-center rounded-[14px] bg-surface-light px-5 py-7 dark:bg-surface-dark"
             accessibilityLabel={`${title}. ${message}`}
         >
-            <View className="mb-4 h-12 w-12 items-center justify-center rounded-full border border-hairline-light dark:border-hairline-dark">
+            <View className="mb-4 h-12 w-12 items-center justify-center rounded-full bg-background-light dark:bg-background-dark">
                 <MaterialIcons name={icon} size={20} color={ink} />
             </View>
             <Text
-                className="text-center text-[21px] leading-[29px] text-text-light dark:text-text-dark"
-                style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                className="text-center text-[18px] leading-[25px] text-text-light dark:text-text-dark"
+                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
             >
                 {title}
             </Text>
-            <Text className="mt-2 text-center text-[15px] leading-[23px] text-text-secondary-light dark:text-text-secondary-dark">
+            <Text className="mt-2 text-center text-[14px] leading-[21px] text-text-secondary-light dark:text-text-secondary-dark">
                 {message}
             </Text>
             {hasAction ? (
                 <Pressable
                     onPress={onActionPress}
-                    className="mt-5 min-h-12 items-center justify-center rounded-control border border-bone-light px-6 dark:border-bone-dark"
+                    className="mt-5 min-h-[42px] items-center justify-center rounded-[10px] bg-bone-light px-6 dark:bg-bone-dark"
                     accessibilityRole="button"
                     accessibilityLabel={actionLabel}
                 >
-                    <Text className="text-[16px] text-text-light dark:text-text-dark">
+                    <Text
+                        className="text-[14px] text-on-bone-light dark:text-on-bone-dark"
+                        style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                    >
                         {actionLabel}
                     </Text>
                 </Pressable>

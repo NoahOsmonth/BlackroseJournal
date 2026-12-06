@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import type { UseGenerationSettingsReturn } from '@/hooks/settings/useGenerationSettings';
 import {
     GENERATION_PRESETS,
+    type GenerationPreset,
     type GenerationSettings,
 } from '@/services/ai/generationSettings';
 import {
@@ -12,24 +13,36 @@ import {
     formatModelName,
 } from '@/services/ai/modelContext';
 import { RangeSlider } from '@/components/ui/RangeSlider';
-import { SettingsSection } from './SettingsSection';
+import {
+    ROSEBUD_SETTINGS_COLORS,
+    SettingsGroupCard,
+    SettingsGroupHeader,
+    SettingsSeam,
+} from './SettingsGroupCard';
+
+const INACTIVE_PILL_TEXT = '#B6B8B4';
 
 interface SliderRowProps {
-    label: string;
-    description: string;
-    value: number;
-    min: number;
-    max: number;
-    step: number;
-    formatDisplay: (value: number) => string;
-    onChange: (value: number) => void;
+    readonly label: string;
+    readonly description: string;
+    readonly value: number;
+    readonly min: number;
+    readonly max: number;
+    readonly step: number;
+    readonly formatDisplay: (value: number) => string;
+    readonly onChange: (value: number) => void;
 }
 
 type GenerationSettingsSectionProps = UseGenerationSettingsReturn & {
     readonly embedded?: boolean;
 };
 
-const SECONDARY_TEXT = 'text-text-secondary-light dark:text-text-secondary-dark';
+function isPresetActive(settings: GenerationSettings, preset: GenerationPreset): boolean {
+    return (
+        Math.abs(settings.temperature - preset.temperature) < 0.001 &&
+        Math.abs(settings.topP - preset.topP) < 0.001
+    );
+}
 
 function SliderRow({
     label,
@@ -48,20 +61,45 @@ function SliderRow({
     }, [value]);
 
     return (
-        <View className="mb-5">
-            <View className="mb-1 flex-row items-baseline justify-between gap-3">
-                <Text className="text-[16px] text-text-light dark:text-text-dark">
+        <View style={{ padding: 16 }}>
+            <View
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                }}
+            >
+                <Text
+                    style={{
+                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        fontFamily: 'PlusJakartaSansMedium',
+                        fontSize: 15,
+                    }}
+                >
                     {label}
                 </Text>
-                {/* Tabular readout — instrument dial, not a floating hero number */}
                 <Text
-                    className="text-[16px] tabular-nums tracking-wide text-text-light dark:text-text-dark"
-                    style={{ fontVariant: ['tabular-nums'] }}
+                    style={{
+                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                        fontSize: 15,
+                        fontVariant: ['tabular-nums'],
+                    }}
                 >
                     {formatDisplay(liveValue)}
                 </Text>
             </View>
-            <Text className={`mb-3 text-xs ${SECONDARY_TEXT}`}>
+            <Text
+                style={{
+                    color: ROSEBUD_SETTINGS_COLORS.textMuted,
+                    fontFamily: 'PlusJakartaSansRegular',
+                    fontSize: 13,
+                    lineHeight: 18,
+                    marginTop: 4,
+                    marginBottom: 12,
+                }}
+            >
                 {description}
             </Text>
             <RangeSlider
@@ -77,40 +115,84 @@ function SliderRow({
     );
 }
 
-function ContextReadout({ props }: { props: GenerationSettingsSectionProps }) {
+function ContextReadout({ props }: { readonly props: GenerationSettingsSectionProps }) {
     const { modelContext, contextError, isLoading, refreshContext } = props;
     const label = modelContext
         ? `${formatModelName(modelContext.model)} · ${formatMemoryWindow(modelContext.contextWindow)}`
         : contextError ?? (isLoading ? 'Checking how much the AI can remember...' : 'Memory size unknown');
 
     return (
-        <View className="mb-5 rounded-control border border-hairline-light p-3.5 dark:border-hairline-dark">
-            <View className="flex-row items-center justify-between gap-3">
-                <View className="flex-1">
-                    <Text className="text-[16px] text-text-light dark:text-text-dark">
+        <SettingsGroupCard>
+            <View
+                style={{
+                    padding: 16,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                }}
+            >
+                <View style={{ flex: 1 }}>
+                    <Text
+                        style={{
+                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            fontFamily: 'PlusJakartaSansMedium',
+                            fontSize: 15,
+                        }}
+                    >
                         How much the AI remembers
                     </Text>
-                    <Text className={`mt-1 text-xs ${SECONDARY_TEXT}`}>
+                    <Text
+                        style={{
+                            color: INACTIVE_PILL_TEXT,
+                            fontFamily: 'PlusJakartaSansRegular',
+                            fontSize: 13,
+                            marginTop: 4,
+                        }}
+                    >
                         {label}
                     </Text>
                 </View>
                 <Pressable
                     onPress={refreshContext}
-                    className="rounded-full bg-background-light px-3 py-2 dark:bg-background-dark"
                     accessibilityRole="button"
                     accessibilityLabel="Check memory size again"
+                    style={({ pressed }) => ({
+                        borderRadius: 10,
+                        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+                        paddingHorizontal: 14,
+                        paddingVertical: 9,
+                        opacity: pressed ? 0.72 : 1,
+                    })}
                 >
-                    <Text className="text-[15px] text-text-light dark:text-text-dark">
+                    <Text
+                        style={{
+                            color: INACTIVE_PILL_TEXT,
+                            fontFamily: 'PlusJakartaSansMedium',
+                            fontSize: 13,
+                        }}
+                    >
                         Refresh
                     </Text>
                 </Pressable>
             </View>
             {modelContext ? (
-                <Text className="mt-2 self-start text-[12px] text-text-secondary-light dark:text-text-secondary-dark">
-                    {formatContextSource(modelContext.source)}
-                </Text>
+                <>
+                    <SettingsSeam />
+                    <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
+                        <Text
+                            style={{
+                                color: ROSEBUD_SETTINGS_COLORS.textMuted,
+                                fontFamily: 'PlusJakartaSansRegular',
+                                fontSize: 12,
+                            }}
+                        >
+                            {formatContextSource(modelContext.source)}
+                        </Text>
+                    </View>
+                </>
             ) : null}
-        </View>
+        </SettingsGroupCard>
     );
 }
 
@@ -121,63 +203,118 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
     };
 
     return (
-        <SettingsSection title="Writing style" embedded={embedded}>
+        <View
+            style={{
+                backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+                paddingBottom: embedded ? 8 : 20,
+            }}
+        >
+            <SettingsGroupHeader title="Memory" />
             <ContextReadout props={props} />
-            <Text className={`mb-3 text-xs ${SECONDARY_TEXT}`}>
-                {"These defaults apply to journal chats. A persona's imagination can override them."}
-            </Text>
-            <SliderRow
-                label="Creativity"
-                description="Lower is steadier; higher is more varied."
-                value={settings.temperature}
-                min={0}
-                max={2}
-                step={0.1}
-                formatDisplay={(v) => v.toFixed(1)}
-                onChange={(temperature) => apply({ temperature })}
-            />
-            <SliderRow
-                label="Variety"
-                description="How wide a range of words the AI chooses from."
-                value={settings.topP}
-                min={0}
-                max={1}
-                step={0.05}
-                formatDisplay={(v) => v.toFixed(2)}
-                onChange={(topP) => apply({ topP })}
-            />
-            <View className="mb-5 flex-row flex-wrap gap-2">
-                {GENERATION_PRESETS.map((preset) => (
-                    <Pressable
-                        key={preset.id}
-                        onPress={() => apply({
-                            temperature: preset.temperature,
-                            topP: preset.topP,
-                        })}
-                        className="rounded-full border border-hairline-light px-3.5 py-2 dark:border-hairline-dark"
-                        accessibilityRole="button"
-                        accessibilityLabel={`Use ${preset.label} writing style`}
+
+            <SettingsGroupHeader title="Writing style" />
+            <SettingsGroupCard>
+                <View style={{ padding: 16 }}>
+                    <Text
+                        style={{
+                            color: ROSEBUD_SETTINGS_COLORS.textMuted,
+                            fontFamily: 'PlusJakartaSansRegular',
+                            fontSize: 13,
+                            lineHeight: 18,
+                            marginBottom: 12,
+                        }}
                     >
-                        <Text className="text-[15px] text-text-light dark:text-text-dark">
-                            {preset.label}
-                        </Text>
-                    </Pressable>
-                ))}
-            </View>
-            <Pressable
-                onPress={() => void reset()}
-                disabled={isLoading}
-                className={`rounded-xl bg-background-light px-4 py-3 dark:bg-background-dark ${
-                    isLoading ? 'opacity-60' : ''
-                }`}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: isLoading }}
-                accessibilityLabel="Reset writing style settings"
-            >
-                <Text className="text-center text-[15px] text-text-light dark:text-text-dark">
-                    Reset to defaults
-                </Text>
-            </Pressable>
-        </SettingsSection>
+                        {"These defaults apply to journal chats. A persona's imagination can override them."}
+                    </Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                        {GENERATION_PRESETS.map((preset) => {
+                            const active = isPresetActive(settings, preset);
+                            return (
+                                <Pressable
+                                    key={preset.id}
+                                    onPress={() => apply({
+                                        temperature: preset.temperature,
+                                        topP: preset.topP,
+                                    })}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected: active }}
+                                    accessibilityLabel={`Use ${preset.label} writing style`}
+                                    style={({ pressed }) => ({
+                                        borderRadius: 10,
+                                        backgroundColor: active
+                                            ? ROSEBUD_SETTINGS_COLORS.ctaFill
+                                            : ROSEBUD_SETTINGS_COLORS.canvas,
+                                        paddingHorizontal: 14,
+                                        paddingVertical: 10,
+                                        opacity: pressed ? 0.8 : 1,
+                                    })}
+                                >
+                                    <Text
+                                        style={{
+                                            color: active
+                                                ? ROSEBUD_SETTINGS_COLORS.ctaText
+                                                : INACTIVE_PILL_TEXT,
+                                            fontFamily: active
+                                                ? 'PlusJakartaSansSemiBold'
+                                                : 'PlusJakartaSansMedium',
+                                            fontSize: 14,
+                                        }}
+                                    >
+                                        {preset.label}
+                                    </Text>
+                                </Pressable>
+                            );
+                        })}
+                    </View>
+                </View>
+                <SettingsSeam />
+                <SliderRow
+                    label="Creativity"
+                    description="Lower is steadier; higher is more varied."
+                    value={settings.temperature}
+                    min={0}
+                    max={2}
+                    step={0.1}
+                    formatDisplay={(v) => v.toFixed(1)}
+                    onChange={(temperature) => apply({ temperature })}
+                />
+                <SettingsSeam />
+                <SliderRow
+                    label="Variety"
+                    description="How wide a range of words the AI chooses from."
+                    value={settings.topP}
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    formatDisplay={(v) => v.toFixed(2)}
+                    onChange={(topP) => apply({ topP })}
+                />
+                <SettingsSeam />
+                <Pressable
+                    onPress={() => void reset()}
+                    disabled={isLoading}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: isLoading }}
+                    accessibilityLabel="Reset writing style settings"
+                    style={({ pressed }) => ({
+                        minHeight: 52,
+                        paddingHorizontal: 16,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        opacity: isLoading ? 0.5 : pressed ? 0.72 : 1,
+                    })}
+                >
+                    <Text
+                        style={{
+                            color: INACTIVE_PILL_TEXT,
+                            fontFamily: 'PlusJakartaSansMedium',
+                            fontSize: 14,
+                        }}
+                    >
+                        Reset to defaults
+                    </Text>
+                </Pressable>
+            </SettingsGroupCard>
+        </View>
     );
 }

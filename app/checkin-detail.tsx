@@ -18,9 +18,6 @@ import { useNavBack } from '@/hooks/navigation/useNavBack';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { IntentionCheckIn } from '@/services/intentions/intentionsStorage.types';
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
-const HAIRLINE = 'border-hairline-light dark:border-hairline-dark';
-
 function resolveLabel(checkIn: IntentionCheckIn): string {
     if (checkIn.type === 'evening') return 'Evening Reflection';
     if (checkIn.type === 'morning') return 'Morning Intention';
@@ -46,18 +43,15 @@ export default function CheckInDetailScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="mx-auto w-full max-w-md flex-1">
-                <View className="flex-row items-center justify-between px-5 py-4">
+                <View className="flex-row items-center justify-between bg-surface-light px-5 py-3.5 dark:bg-surface-dark">
                     <Pressable
                         onPress={goBack}
                         className="-ml-2 min-h-11 min-w-11 items-center justify-center"
                         accessibilityLabel="Back"
                     >
-                        <MaterialIcons name="arrow-back" size={26} color={ink} />
+                        <MaterialIcons name="arrow-back" size={24} color={ink} />
                     </Pressable>
-                    <Text
-                        className="text-[26px] leading-[34px] text-text-light dark:text-text-dark"
-                        style={SERIF}
-                    >
+                    <Text className="font-sans-semibold text-[18px] leading-[24px] text-text-light dark:text-text-dark">
                         Check-in
                     </Text>
                     <View className="min-h-11 min-w-11" />
@@ -67,20 +61,20 @@ export default function CheckInDetailScreen() {
 
                 {!isLoading && !checkIn && (
                     <View className="flex-1 items-center justify-center px-6">
-                        <Text className="text-[15px] text-text-secondary-light dark:text-text-secondary-dark">
+                        <Text className="font-sans text-[15px] text-ink-2-light dark:text-ink-2-dark">
                             Check-in not found.
                         </Text>
                     </View>
                 )}
 
                 {!isLoading && checkIn && (
-                    <ScrollView className="flex-1 px-5" showsVerticalScrollIndicator={false}>
-                        <View className={`rounded-card border ${HAIRLINE} bg-surface-light p-5 dark:bg-surface-dark`}>
+                    <ScrollView className="flex-1 px-5 pt-4" showsVerticalScrollIndicator={false}>
+                        <View className="rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
                             <View className="flex-row items-center justify-between">
-                                <Text className="text-[13px] uppercase tracking-[1.4px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text className="font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark">
                                     {resolveLabel(checkIn)}
                                 </Text>
-                                <Text className="text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text className="font-sans text-[13px] text-ink-2-light dark:text-ink-2-dark">
                                     {new Date(checkIn.createdAt).toLocaleTimeString('en-US', {
                                         hour: 'numeric',
                                         minute: '2-digit',
@@ -88,29 +82,26 @@ export default function CheckInDetailScreen() {
                                 </Text>
                             </View>
 
-                            <Text
-                                className="mt-4 text-[24px] leading-[32px] text-text-light dark:text-text-dark"
-                                style={SERIF}
-                            >
+                            <Text className="mt-3 font-sans-semibold text-[22px] leading-[28px] text-text-light dark:text-text-dark">
                                 {checkIn.title}
                             </Text>
 
                             {checkIn.summary ? (
-                                <Text className="mt-3 text-[15px] leading-[24px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text className="mt-2.5 font-sans text-[15px] leading-[23px] text-ink-2-light dark:text-ink-2-dark">
                                     {checkIn.summary}
                                 </Text>
                             ) : null}
 
-                            <View className={`mt-5 border-t ${HAIRLINE} pt-4`}>
-                                <Text className="text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
+                            <View className="mt-5 border-t border-background-light pt-4 dark:border-background-dark">
+                                <Text className="font-sans text-[14px] text-ink-2-light dark:text-ink-2-dark">
                                     {checkIn.mood ?? 'Reflective'}
                                 </Text>
                             </View>
                         </View>
 
                         {transcript.length > 0 && (
-                            <View className="mt-8">
-                                <Text className="mb-4 text-[13px] uppercase tracking-[1.4px] text-text-secondary-light dark:text-text-secondary-dark">
+                            <View className="mt-7">
+                                <Text className="mb-3 font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark">
                                     Transcript
                                 </Text>
                                 <View className="gap-4">
@@ -124,7 +115,7 @@ export default function CheckInDetailScreen() {
                                         />
                                     ))}
                                 </View>
-                                <Text className="mt-4 text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text className="mt-4 font-sans text-[13px] text-ink-2-light dark:text-ink-2-dark">
                                     Showing the latest exchange from this check-in.
                                 </Text>
                             </View>

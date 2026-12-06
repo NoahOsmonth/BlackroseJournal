@@ -1,16 +1,33 @@
 /**
- * Streak haiku — a quiet celebration sheet. One serif numeral, then the
- * haiku as three standing lines in the companion's voice. No flame, no
- * filled brand CTA (see `black-rose-rewards.png` language).
+ * Streak haiku — Rosebud celebration screen with #1E1E20 top bar,
+ * 40px bold streak count + #FFA500 flame, borderless #1E1E20 haiku card,
+ * and solid #DCDCDC primary CTA.
  */
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    cancelAnimation,
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withDelay,
+    withRepeat,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { StreakHaikuSkeleton } from '@/components/streak/StreakHaikuSkeleton';
+import {
+    EASE_CYCLE,
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    SPRING_SETTLE,
+    triggerHaptic,
+} from '@/constants/motion';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useStreakHaiku } from '@/hooks/journal/useStreakHaiku';
@@ -19,7 +36,109 @@ type StreakHaikuParams = {
     entryId?: string;
 };
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const HAIKU_LINE_HEIGHT = 30;
+const HAIKU_LINE_DELAYS = [0, 340, 680] as const;
+
+function HaikuBaselineRule({
+    index,
+    isLoading,
+    reducedMotion,
+}: {
+    index: number;
+    isLoading: boolean;
+    reducedMotion: boolean;
+}) {
+    const opacity = useSharedValue(isLoading ? (reducedMotion ? 0.35 : 0.18) : 0);
+
+    useEffect(() => {
+        cancelAnimation(opacity);
+        if (isLoading) {
+            if (reducedMotion) {
+                opacity.value = 0.35;
+            } else {
+                opacity.value = 0.18;
+                opacity.value = withDelay(
+                    index * 220,
+                    withRepeat(withTiming(0.5, { duration: 800, easing: EASE_CYCLE }), -1, true)
+                );
+            }
+        } else {
+            opacity.value = withTiming(0, {
+                duration: reducedMotion ? 140 : 160,
+                easing: EASE_STANDARD,
+            });
+        }
+        return () => {
+            cancelAnimation(opacity);
+        };
+    }, [index, isLoading, opacity, reducedMotion]);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: Math.min(1, Math.max(0, opacity.value)),
+    }));
+
+    return (
+        <Animated.View
+            pointerEvents="none"
+            style={[
+                styles.baselineRule,
+                { top: index * HAIKU_LINE_HEIGHT + 24 },
+                animatedStyle,
+            ]}
+        />
+    );
+}
+
+function HaikuRevealLine({
+    text,
+    index,
+    reducedMotion,
+}: {
+    text: string;
+    index: number;
+    reducedMotion: boolean;
+}) {
+    const translateY = useSharedValue(reducedMotion ? 0 : 14);
+    const opacity = useSharedValue(0);
+
+    useEffect(() => {
+        if (reducedMotion) {
+            translateY.value = 0;
+            opacity.value = 0;
+            opacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
+        } else {
+            const delay = HAIKU_LINE_DELAYS[index] ?? index * 340;
+            translateY.value = 14;
+            opacity.value = 0;
+            translateY.value = withDelay(
+                delay,
+                withTiming(0, { duration: 260, easing: EASE_STANDARD })
+            );
+            opacity.value = withDelay(
+                delay,
+                withTiming(1, { duration: 260, easing: EASE_STANDARD })
+            );
+        }
+    }, [index, opacity, reducedMotion, text, translateY]);
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: Math.min(1, Math.max(0, opacity.value)),
+        transform: [{ translateY: translateY.value }],
+    }));
+
+    return (
+        <View style={styles.haikuLineMask}>
+            <Animated.View style={animatedStyle}>
+                <Text
+                    className="text-[18px] leading-[30px] text-text-light dark:text-text-dark"
+                    style={{ fontFamily: 'PlusJakartaSansMedium' }}
+                >
+                    {text}
+                </Text>
+            </Animated.View>
+        </View>
+    );
+}
 
 export default function StreakHaikuScreen() {
     const router = useRouter();
@@ -32,12 +151,53 @@ export default function StreakHaikuScreen() {
     }, [params.entryId]);
 
     const { streakCount, lines, isLoading, error } = useStreakHaiku(entryId);
+    const reducedMotion = Boolean(useReducedMotion());
+
+    const flameScale = useSharedValue(reducedMotion ? 1 : 0.92);
+    const flameOpacity = useSharedValue(reducedMotion ? 0 : 1);
+    const streakTranslateY = useSharedValue(reducedMotion ? 0 : 14);
+    const streakOpacity = useSharedValue(0);
+
+    useEffect(() => {
+        triggerHaptic('success');
+    }, []);
+
+    useEffect(() => {
+        if (reducedMotion) {
+            flameScale.value = 1;
+            flameOpacity.value = 0;
+            flameOpacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
+            streakTranslateY.value = 0;
+            streakOpacity.value = 0;
+            streakOpacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
+        } else {
+            flameScale.value = 0.92;
+            flameOpacity.value = 1;
+            flameScale.value = withSpring(1, SPRING_DETENT);
+            streakTranslateY.value = 14;
+            streakOpacity.value = 0;
+            streakTranslateY.value = withSpring(0, SPRING_SETTLE);
+            streakOpacity.value = withSpring(1, SPRING_SETTLE);
+        }
+    }, [flameOpacity, flameScale, reducedMotion, streakOpacity, streakTranslateY]);
+
+    const flameAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: Math.min(1, Math.max(0, flameOpacity.value)),
+        transform: [{ scale: flameScale.value }],
+    }));
+
+    const streakNumAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: Math.min(1, Math.max(0, streakOpacity.value)),
+        transform: [{ translateY: streakTranslateY.value }],
+    }));
 
     const handleExit = () => {
         router.replace('/(tabs)/today');
     };
 
     const ink = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
+    const metaColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
+    const flameColor = MOTION_COLORS.streak;
 
     // This screen is shown right after finishing an entry, so we expect a non-zero streak.
     // Clamp defensively to avoid timezone edge-cases.
@@ -47,78 +207,109 @@ export default function StreakHaikuScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="mx-auto w-full max-w-md flex-1">
-                <View className="flex-row items-center justify-between px-5 py-4">
-                    <View className="min-h-11 min-w-11" />
+                <View className="min-h-[56px] flex-row items-center justify-between bg-surface-light px-4 py-3 dark:bg-surface-dark">
                     <Text
-                        className="text-[26px] leading-[34px] text-text-light dark:text-text-dark"
-                        style={SERIF}
+                        className="text-[20px] text-text-light dark:text-text-dark"
+                        style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                     >
                         Streak
                     </Text>
                     <Pressable
                         onPress={handleExit}
-                        className="-mr-2 min-h-11 min-w-11 items-center justify-center"
+                        className="h-10 w-10 items-center justify-center"
+                        accessibilityRole="button"
                         accessibilityLabel="Close"
+                        hitSlop={8}
                     >
-                        <MaterialIcons name="close" size={26} color={ink} />
+                        <MaterialIcons name="close" size={24} color={ink} />
                     </Pressable>
                 </View>
 
-                <View className="flex-1 px-6">
-                    <View className="mt-6 items-center">
+                <View className="flex-1 px-4">
+                    <View className="mt-8 items-center">
+                        <View className="flex-row items-center gap-2">
+                            <Animated.View style={flameAnimatedStyle}>
+                                <MaterialIcons name="local-fire-department" size={38} color={flameColor} />
+                            </Animated.View>
+                            <View style={styles.streakNumMask}>
+                                <Animated.View style={streakNumAnimatedStyle}>
+                                    <Text
+                                        className="text-[40px] leading-[48px] text-text-light dark:text-text-dark"
+                                        style={{ fontFamily: 'PlusJakartaSansBold' }}
+                                    >
+                                        {displayStreak}
+                                    </Text>
+                                </Animated.View>
+                            </View>
+                        </View>
                         <Text
-                            className="text-[76px] leading-[88px] text-text-light dark:text-text-dark"
-                            style={SERIF}
+                            className="mt-1 text-[14px] text-text-secondary-light dark:text-text-secondary-dark"
+                            style={{ fontFamily: 'PlusJakartaSansMedium' }}
                         >
-                            {displayStreak}
-                        </Text>
-                        <Text className="-mt-1 text-[15px] uppercase tracking-[2px] text-text-secondary-light dark:text-text-secondary-dark">
                             {dayLabel} streak
                         </Text>
                     </View>
 
-                    <View className="mt-10 rounded-card border border-hairline-light bg-surface-light p-6 dark:border-hairline-dark dark:bg-surface-dark">
-                        {isLoading && <StreakHaikuSkeleton />}
-
-                        {!isLoading && error && (
+                    <View className="mt-8 rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
+                        {!isLoading && error ? (
                             <>
                                 <Text
-                                    className="text-[21px] leading-[29px] text-text-light dark:text-text-dark"
-                                    style={SERIF}
+                                    className="text-[16px] leading-[22px] text-text-light dark:text-text-dark"
+                                    style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                                 >
                                     Couldn’t load haiku
                                 </Text>
-                                <Text className="mt-2 text-[15px] leading-[23px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text
+                                    className="mt-2 text-[14px] leading-[21px] text-text-secondary-light dark:text-text-secondary-dark"
+                                    style={{ fontFamily: 'PlusJakartaSansRegular' }}
+                                >
                                     {error}
                                 </Text>
                             </>
-                        )}
-
-                        {!isLoading && !error && lines && (
+                        ) : (
                             <>
-                                <Text className="text-[12px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text
+                                    className="text-[12px] uppercase tracking-[1.2px] text-text-secondary-light dark:text-text-secondary-dark"
+                                    style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                                >
                                     Your haiku
                                 </Text>
-                                <Text
-                                    className="mt-4 text-[20px] leading-[34px] text-text-light dark:text-text-dark"
-                                    style={SERIF}
-                                >
-                                    {lines[0]}
-                                    {'\n'}
-                                    {lines[1]}
-                                    {'\n'}
-                                    {lines[2]}
-                                </Text>
 
-                                <View className="mt-5 flex-row items-center justify-end">
-                                    <Pressable
-                                        onPress={() => { }}
-                                        className="min-h-11 min-w-11 items-center justify-center"
-                                        accessibilityLabel="Share haiku"
-                                    >
-                                        <MaterialIcons name="share" size={20} color={ink} />
-                                    </Pressable>
+                                <View style={styles.haikuLinesContainer}>
+                                    {[0, 1, 2].map((index) => (
+                                        <HaikuBaselineRule
+                                            key={`rule-${index}`}
+                                            index={index}
+                                            isLoading={isLoading}
+                                            reducedMotion={reducedMotion}
+                                        />
+                                    ))}
+
+                                    {!isLoading &&
+                                        !error &&
+                                        lines &&
+                                        lines.slice(0, 3).map((line, index) => (
+                                            <HaikuRevealLine
+                                                key={`haiku-line-${index}`}
+                                                text={line}
+                                                index={index}
+                                                reducedMotion={reducedMotion}
+                                            />
+                                        ))}
                                 </View>
+
+                                {!isLoading && !error && lines && (
+                                    <View className="mt-4 flex-row items-center justify-end">
+                                        <Pressable
+                                            onPress={() => { }}
+                                            className="h-10 w-10 items-center justify-center"
+                                            accessibilityRole="button"
+                                            accessibilityLabel="Share haiku"
+                                        >
+                                            <MaterialIcons name="share" size={20} color={metaColor} />
+                                        </Pressable>
+                                    </View>
+                                )}
                             </>
                         )}
                     </View>
@@ -128,12 +319,13 @@ export default function StreakHaikuScreen() {
                     <View className="pb-8">
                         <Pressable
                             onPress={handleExit}
+                            accessibilityRole="button"
                             accessibilityLabel="Continue"
-                            className="min-h-[52px] items-center justify-center rounded-control border border-bone-light dark:border-bone-dark"
+                            className="min-h-[52px] items-center justify-center rounded-[14px] bg-bone-light active:opacity-85 dark:bg-bone-dark"
                         >
                             <Text
-                                className="text-[18px] text-text-light dark:text-text-dark"
-                                style={SERIF}
+                                className="text-[16px] text-on-bone-light dark:text-on-bone-dark"
+                                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                             >
                                 Continue
                             </Text>
@@ -144,3 +336,27 @@ export default function StreakHaikuScreen() {
         </SafeAreaView>
     );
 }
+
+const styles = StyleSheet.create({
+    streakNumMask: {
+        height: 48,
+        overflow: 'hidden',
+        justifyContent: 'center',
+    },
+    haikuLinesContainer: {
+        marginTop: 12,
+        minHeight: HAIKU_LINE_HEIGHT * 3,
+        position: 'relative',
+    },
+    baselineRule: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        height: 1,
+        backgroundColor: MOTION_COLORS.ink,
+    },
+    haikuLineMask: {
+        overflow: 'hidden',
+        minHeight: HAIKU_LINE_HEIGHT,
+    },
+});

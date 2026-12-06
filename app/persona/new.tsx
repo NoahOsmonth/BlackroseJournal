@@ -76,14 +76,17 @@ export default function NewPersonaScreen() {
                     onPress={() => router.push('/persona/generate')}
                     accessibilityRole="button"
                     accessibilityLabel="Generate persona with AI"
-                    className="min-h-12 flex-row items-center justify-center gap-2 rounded-control border border-hairline-light dark:border-hairline-dark"
+                    className="min-h-12 flex-row items-center justify-center gap-2 rounded-[14px] bg-surface-light dark:bg-surface-dark"
                 >
                     <MaterialIcons
                         name="auto-awesome"
                         size={18}
                         color={isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent}
                     />
-                    <Text className="text-[16px] text-text-light dark:text-text-dark">
+                    <Text
+                        className="font-sans-medium text-[15px] text-text-light dark:text-text-dark"
+                        style={{ fontFamily: 'PlusJakartaSansMedium' }}
+                    >
                         Generate with AI
                     </Text>
                 </Pressable>

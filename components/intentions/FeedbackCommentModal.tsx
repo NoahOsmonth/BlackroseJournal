@@ -15,7 +15,8 @@ interface FeedbackCommentModalProps {
     onSubmit: () => void;
 }
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const FONT_MEDIUM = { fontFamily: 'PlusJakartaSansMedium' };
+const FONT_SEMIBOLD = { fontFamily: 'PlusJakartaSansSemiBold' };
 
 function titleFor(value: AiFeedbackValue): string {
     return value === 'up' ? 'What worked?' : 'What missed?';
@@ -46,13 +47,13 @@ export function FeedbackCommentModal({
             {/* Bottom sheet: must ride above the soft keyboard, or the comment
                 field and its submit row sit behind the IME. */}
             <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end bg-black/50">
-                <View className="rounded-t-sheet border-t border-hairline-light bg-surface-light px-6 pb-8 pt-3 dark:border-hairline-dark dark:bg-surface-dark">
+                <View className="rounded-t-[20px] bg-surface-light px-6 pb-8 pt-3 dark:bg-surface-dark">
                     <View className="mb-5 h-1 w-10 self-center rounded-full bg-hairline-light dark:bg-hairline-dark" />
 
                     <View className="flex-row items-start justify-between gap-3">
                         <Text
-                            className="flex-1 text-[24px] leading-[32px] text-text-light dark:text-text-dark"
-                            style={SERIF}
+                            className="flex-1 font-sans-semibold text-[20px] leading-[28px] text-text-light dark:text-text-dark"
+                            style={FONT_SEMIBOLD}
                         >
                             {titleFor(value)}
                         </Text>
@@ -66,7 +67,7 @@ export function FeedbackCommentModal({
                         </Pressable>
                     </View>
 
-                    <Text className="mt-1.5 text-[15px] leading-[22px] text-text-secondary-light dark:text-text-secondary-dark">
+                    <Text className="mt-1.5 font-sans text-[15px] leading-[22px] text-text-secondary-light dark:text-text-secondary-dark">
                         {helperFor(value)}
                     </Text>
 
@@ -76,17 +77,20 @@ export function FeedbackCommentModal({
                         placeholder="Add a note about tone, pacing, or wording..."
                         placeholderTextColor={placeholderColor}
                         multiline
-                        className="mt-5 min-h-28 rounded-control border border-hairline-light bg-surface-light p-4 text-[16px] text-text-light dark:border-hairline-dark dark:bg-surface-dark dark:text-text-dark"
+                        className="mt-5 min-h-28 rounded-[14px] bg-surface-2-light p-4 font-sans text-[16px] text-text-light dark:bg-background-dark dark:text-text-dark"
                     />
 
-                    <View className="mt-6 flex-row justify-end gap-4">
+                    <View className="mt-6 flex-row justify-end gap-3">
                         <Pressable
                             onPress={onClose}
                             accessibilityRole="button"
                             accessibilityLabel="Cancel feedback"
-                            className="min-h-12 items-center justify-center rounded-control border border-hairline-light px-6 dark:border-hairline-dark"
+                            className="min-h-12 items-center justify-center rounded-control bg-surface-2-light px-6 dark:bg-background-dark"
                         >
-                            <Text className="text-[16px] text-text-secondary-light dark:text-text-secondary-dark">
+                            <Text
+                                className="font-sans-medium text-[15px] text-text-secondary-light dark:text-text-secondary-dark"
+                                style={FONT_MEDIUM}
+                            >
                                 Cancel
                             </Text>
                         </Pressable>
@@ -94,11 +98,11 @@ export function FeedbackCommentModal({
                             onPress={onSubmit}
                             accessibilityRole="button"
                             accessibilityLabel="Save feedback"
-                            className="min-h-12 items-center justify-center rounded-control border border-bone-light px-7 dark:border-bone-dark"
+                            className="min-h-12 items-center justify-center rounded-control bg-bone-light px-7 dark:bg-bone-dark"
                         >
                             <Text
-                                className="text-[17px] text-text-light dark:text-text-dark"
-                                style={SERIF}
+                                className="font-sans-semibold text-[15px] text-on-bone-light dark:text-on-bone-dark"
+                                style={FONT_SEMIBOLD}
                             >
                                 Save
                             </Text>

@@ -55,12 +55,12 @@ export default function IntentionSelectScreen() {
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={{ paddingBottom: 24 }}
                 >
-                    <View className="overflow-hidden rounded-sheet border border-hairline-light bg-surface-light dark:border-hairline-dark dark:bg-surface-dark">
+                    <View className="overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
                         <View className="items-center px-6 pb-6 pt-8">
                             <RoseMark size={48} color={accentColor} strokeWidth={1.1} variant="sprig" />
                             <Text
-                                className="mt-5 text-center text-[22px] leading-[31px] text-text-light dark:text-text-dark"
-                                style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                                className="mt-5 text-center font-sans-semibold text-[21px] leading-[29px] text-text-light dark:text-text-dark"
+                                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                             >
                                 What&apos;s one area of life that&apos;s calling for your attention right now?
                             </Text>

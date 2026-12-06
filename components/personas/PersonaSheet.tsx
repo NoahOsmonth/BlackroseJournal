@@ -53,7 +53,7 @@ export function PersonaSheet({
                 <Pressable className="flex-1" onPress={onClose} />
                 <View
                     testID="persona-sheet-panel"
-                    className="rounded-t-sheet border-t border-hairline-light bg-surface-light pb-5 dark:border-hairline-dark dark:bg-surface-dark"
+                    className="rounded-t-[20px] bg-background-light pb-5 dark:bg-background-dark"
                 >
                     <View className="items-center pb-1 pt-3">
                         <View
@@ -66,8 +66,8 @@ export function PersonaSheet({
                         <View className="items-center gap-2">
                             <RoseMark size={30} color={accentColor} strokeWidth={1.2} />
                             <Text
-                                className="text-[22px] text-text-light dark:text-text-dark"
-                                style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                                className="font-sans-semibold text-[18px] text-text-light dark:text-text-dark"
+                                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                             >
                                 Choose voice
                             </Text>

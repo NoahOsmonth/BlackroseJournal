@@ -13,18 +13,18 @@ import { RoseMark } from '@/components/ui/RoseMark';
 export function NewPersonaAvatar() {
     const isDark = useColorScheme() === 'dark';
     const markColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
-    const badgeSurface = isDark ? BLACKROSE_PALETTE.dark.surface : BLACKROSE_PALETTE.light.surface;
-    const badgeInk = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
+    const badgeBg = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
+    const badgeInk = isDark ? BLACKROSE_PALETTE.dark.onAccent : BLACKROSE_PALETTE.light.onAccent;
 
     return (
         <View
             testID="new-persona-avatar"
-            className="w-24 h-24 rounded-full items-center justify-center bg-surface-2-light dark:bg-surface-2-dark border border-hairline-light dark:border-hairline-dark"
+            className="w-24 h-24 rounded-full items-center justify-center bg-surface-2-light dark:bg-surface-dark"
         >
             <RoseMark size={52} color={markColor} strokeWidth={1.2} />
             <View
-                className="absolute -bottom-0.5 -right-0.5 h-7 w-7 rounded-full items-center justify-center border border-hairline-light dark:border-hairline-dark"
-                style={{ backgroundColor: badgeSurface }}
+                className="absolute -bottom-0.5 -right-0.5 h-7 w-7 rounded-full items-center justify-center"
+                style={{ backgroundColor: badgeBg }}
             >
                 <MaterialIcons name="add" size={18} color={badgeInk} />
             </View>

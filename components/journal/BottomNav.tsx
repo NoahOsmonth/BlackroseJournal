@@ -1,101 +1,113 @@
 /**
- * Blackrose dock — flat hairline bar with four text tabs and a compact write
- * control. Not an island capsule, not a giant center FAB (plan §2/§4).
+ * Rosebud 5-slot bottom navigation bar:
+ * `[Today | Explore | Center '+' FAB | Insights | History]`
+ *
+ * Opaque `#1E1E20` bar surface (`height: 60` + safe-area bottom, no top
+ * hairline) with a protruding `56×56` `#DCDCDC` center `+` FAB (`#000000` ink)
+ * that navigates to `/chat` on tap and opens `RadialMenu` on long-press.
  *
  * Layout note: equal-width slots use inline `flex: 1` (not NativeWind className).
  * AnimatedPressable often drops className flex, which piles every tab on the left.
- *
- * Tab ids stay `today | explore | entries | insights | settings` so routes and
- * deep links are untouched; only the labels change (Today · Threads · Insights ·
- * Archive). Settings lives in the header gear, not the dock.
  */
 
 import { useColorScheme } from '@/hooks/theme/use-color-scheme';
-import { useThemeSettings } from '@/hooks/theme/useThemeSettings';
+import {
+    EASE_LINEAR,
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    triggerHaptic,
+} from '@/constants/motion';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import * as Haptics from 'expo-haptics';
-import React, { useCallback, useRef, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import Animated, {
+    useAnimatedProps,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
     withSpring,
+    withTiming,
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import Svg, { Circle } from 'react-native-svg';
 import { RadialMenu } from './radial-menu';
 
 export type TabName = 'today' | 'explore' | 'entries' | 'insights' | 'settings';
 
-interface BottomNavProps {
+export interface BottomNavProps {
     activeTab: TabName;
     onTabPress: (tab: TabName) => void;
     onFabPress?: () => void;
+    /** Optional badge count displayed on the Insights tab (e.g. unread insights). */
+    insightsBadgeCount?: number;
 }
 
-type TabIcon = keyof typeof MaterialIcons.glyphMap;
+type TabIcon = keyof typeof Ionicons.glyphMap;
 
 interface TabConfig {
     name: TabName;
     icon: TabIcon;
-    /** Stable id for tests / analytics (not rendered as Material glyph). */
+    activeIcon: TabIcon;
+    /** Stable id for tests / analytics. */
     iconId: string;
     label: string;
 }
 
-/** Canonical tab list (settings lives in headers; dock shows four + write). */
+/** Canonical tab list (settings lives in header; bar shows 4 tabs + center FAB). */
 export const tabConfig: TabConfig[] = [
-    { name: 'today', icon: 'calendar-today', iconId: 'sun', label: 'Today' },
-    { name: 'explore', icon: 'notes', iconId: 'graph', label: 'Threads' },
-    { name: 'insights', icon: 'graphic-eq', iconId: 'lightbulb', label: 'Insights' },
-    { name: 'entries', icon: 'inventory-2', iconId: 'book-open', label: 'Archive' },
-    { name: 'settings', icon: 'settings', iconId: 'gear', label: 'Settings' },
+    { name: 'today', icon: 'sunny-outline', activeIcon: 'sunny', iconId: 'sun', label: 'Today' },
+    { name: 'explore', icon: 'compass-outline', activeIcon: 'compass', iconId: 'compass', label: 'Explore' },
+    { name: 'insights', icon: 'bulb-outline', activeIcon: 'bulb', iconId: 'lightbulb', label: 'Insights' },
+    { name: 'entries', icon: 'book-outline', activeIcon: 'book', iconId: 'book-open', label: 'History' },
+    { name: 'settings', icon: 'settings-outline', activeIcon: 'settings', iconId: 'gear', label: 'Settings' },
 ];
 
-const DOCK_TABS: TabConfig[] = [
-    tabConfig[0],
-    tabConfig[1],
-    tabConfig[2],
-    tabConfig[3],
-];
+const LEFT_TABS: TabConfig[] = [tabConfig[0], tabConfig[1]];
+const RIGHT_TABS: TabConfig[] = [tabConfig[2], tabConfig[3]];
 
-const SPRING = { damping: 18, stiffness: 320, mass: 0.7 };
+const INACTIVE_DARK = '#6C6D6C';
+const BAR_HEIGHT = 60;
+const FAB_SIZE = 56;
+const FAB_PROTRUSION = 14;
+const RING_SVG_SIZE = 64;
+const RING_STROKE_WIDTH = 2;
+const RING_RADIUS = (RING_SVG_SIZE - RING_STROKE_WIDTH) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const LONG_PRESS_MS = 400;
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-function hapticLight() {
-    if (Platform.OS === 'web') return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-}
-
-function hapticMedium() {
-    if (Platform.OS === 'web') return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-}
-
-function hapticHeavy() {
-    if (Platform.OS === 'web') return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-}
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /**
- * A dock tab is a label, not an icon: the concept reads as a text row with the
- * active item in full ink. The glyph is decorative and stays subordinate.
+ * Rosebud nav tab: 22px Ionicons glyph with a 4px gap above an 11px Medium
+ * label. Supports an optional `#DCDCDC` circular badge (e.g. Insights unread count).
  */
 function DockTab({
     tab,
     isActive,
-    accent,
+    activeColor,
+    inactiveColor,
+    badgeCount,
+    badgeBg,
+    badgeTextColor,
     onPress,
 }: {
     tab: TabConfig;
     isActive: boolean;
-    accent: string;
+    activeColor: string;
+    inactiveColor: string;
+    badgeCount?: number;
+    badgeBg: string;
+    badgeTextColor: string;
     onPress: () => void;
 }) {
     const scale = useSharedValue(1);
+    const reducedMotion = useReducedMotion();
+    const tint = isActive ? activeColor : inactiveColor;
+    const showBadge = (badgeCount ?? 0) > 0;
 
     const animStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
@@ -103,60 +115,95 @@ function DockTab({
 
     return (
         // Outer slot owns flex width. Animated child only scales — never owns flex.
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <AnimatedPressable
-                onPress={() => {
-                    hapticLight();
-                    onPress();
-                }}
-                onPressIn={() => {
-                    scale.value = withSpring(0.94, SPRING);
-                }}
-                onPressOut={() => {
-                    scale.value = withSpring(1, SPRING);
-                }}
-                accessibilityLabel={tab.label}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                style={[animStyle, { alignItems: 'center', justifyContent: 'center' }]}
-                hitSlop={6}
-            >
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: BAR_HEIGHT }}>
+            <Animated.View style={[animStyle, { alignItems: 'center', justifyContent: 'center' }]}>
+                <Pressable
+                    onPress={() => {
+                        triggerHaptic('light');
+                        onPress();
+                    }}
+                    onPressIn={() => {
+                        if (!reducedMotion) {
+                            scale.value = withSpring(0.94, SPRING_DETENT);
+                        }
+                    }}
+                    onPressOut={() => {
+                        if (!reducedMotion) {
+                            scale.value = withSpring(1, SPRING_DETENT);
+                        }
+                    }}
+                    accessibilityLabel={tab.label}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
+                    hitSlop={6}
+                >
                 <View
                     style={{
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: 3,
-                        paddingVertical: 6,
+                        gap: 4,
                     }}
                 >
-                    <MaterialIcons
-                        name={tab.icon}
-                        size={18}
-                        color={accent}
-                        style={{ opacity: isActive ? 1 : 0.45 }}
-                    />
+                    <View style={{ position: 'relative' }}>
+                        <Ionicons
+                            name={isActive ? tab.activeIcon : tab.icon}
+                            size={22}
+                            color={tint}
+                        />
+                        {showBadge && (
+                            <View
+                                testID={`bottom-nav-badge-${tab.name}`}
+                                style={{
+                                    position: 'absolute',
+                                    top: -4,
+                                    right: -8,
+                                    minWidth: 16,
+                                    height: 16,
+                                    borderRadius: 8,
+                                    paddingHorizontal: 4,
+                                    backgroundColor: badgeBg,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        color: badgeTextColor,
+                                        fontSize: 10,
+                                        fontFamily: 'PlusJakartaSansBold',
+                                        lineHeight: 12,
+                                    }}
+                                >
+                                    {(badgeCount ?? 0) > 99 ? '99+' : badgeCount}
+                                </Text>
+                            </View>
+                        )}
+                    </View>
                     <Text
-                        className={
-                            isActive
-                                ? 'text-[11px] tracking-wide text-text-light dark:text-text-dark'
-                                : 'text-[11px] tracking-wide text-text-secondary-light dark:text-text-secondary-dark'
-                        }
+                        style={{
+                            color: tint,
+                            fontSize: 11,
+                            fontFamily: 'PlusJakartaSansMedium',
+                            lineHeight: 13,
+                        }}
                         numberOfLines={1}
                     >
                         {tab.label}
                     </Text>
                 </View>
-            </AnimatedPressable>
+                </Pressable>
+            </Animated.View>
         </View>
     );
 }
 
 /**
- * Compact write control: a solid bone square with a dark pencil, matching the
- * dock in black-rose-archive.png. Deliberately not a giant floating circle —
- * write is one affordance among the tabs, not a brand button.
+ * Rosebud center `+` FAB: 56×56 `#DCDCDC` circle protruding 14px above the
+ * opaque `#1E1E20` bar edge with a bold `#000000` `+` icon (26px).
+ * Tap navigates to `/chat` (or `onPress`); long-press opens `RadialMenu`.
  */
-function WriteButton({
+function CenterFab({
     anchorOffset,
     onPress,
 }: {
@@ -164,42 +211,100 @@ function WriteButton({
     onPress?: () => void;
 }) {
     const scale = useSharedValue(1);
+    const ringOffset = useSharedValue(RING_CIRCUMFERENCE);
+    const iconRotation = useSharedValue(0);
+    const reducedMotion = useReducedMotion();
     const [radialVisible, setRadialVisible] = useState(false);
     const router = useRouter();
     const isDark = useColorScheme() === 'dark';
-    // A long press activates the radial menu, but the Pressable underneath still
-    // receives the release and fires onPress — which navigated straight to chat
-    // and made the menu flash for one frame. Swallow that trailing press.
     const longPressFired = useRef(false);
 
-    const animStyle = useAnimatedStyle(() => ({
+    useEffect(() => {
+        if (reducedMotion) {
+            iconRotation.value = 0;
+            return;
+        }
+        iconRotation.value = withSpring(radialVisible ? 45 : 0, SPRING_DETENT);
+    }, [radialVisible, reducedMotion, iconRotation]);
+
+    const fabScaleStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
     }));
 
-    const longPressGesture = Gesture.LongPress()
-        .minDuration(400)
-        .onStart(() => {
-            longPressFired.current = true;
-            hapticHeavy();
-            setRadialVisible(true);
-            // The modal swallows the pointer release, so the Pressable never
-            // reports onPressOut — release the press-scale ourselves or the
-            // pencil stays shrunken under the open menu.
-            scale.value = withSpring(1, SPRING);
-        });
+    const iconAnimStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${iconRotation.value}deg` }],
+    }));
 
-    const handleWritePress = useCallback(() => {
+    const ringWrapperStyle = useAnimatedStyle(() => ({
+        opacity: ringOffset.value >= RING_CIRCUMFERENCE - 0.5 ? 0 : 1,
+    }));
+
+    const animatedRingProps = useAnimatedProps(() => ({
+        strokeDashoffset: ringOffset.value,
+    }));
+
+    const longPressGesture = useMemo(
+        () =>
+            Gesture.LongPress()
+                .minDuration(LONG_PRESS_MS)
+                .runOnJS(true)
+                .onBegin(() => {
+                    if (!reducedMotion) {
+                        scale.value = withTiming(0.9, {
+                            duration: 80,
+                            easing: EASE_STANDARD,
+                        });
+                    }
+                    ringOffset.value = withTiming(0, {
+                        duration: LONG_PRESS_MS,
+                        easing: EASE_LINEAR,
+                    });
+                })
+                .onStart(() => {
+                    longPressFired.current = true;
+                    triggerHaptic('medium');
+                    setRadialVisible(true);
+                    if (!reducedMotion) {
+                        scale.value = withSpring(1, SPRING_DETENT);
+                    }
+                })
+                .onFinalize((_event, success) => {
+                    if (!success) {
+                        ringOffset.value = withTiming(RING_CIRCUMFERENCE, {
+                            duration: 120,
+                            easing: EASE_STANDARD,
+                        });
+                        if (!reducedMotion) {
+                            scale.value = withSpring(1, SPRING_DETENT);
+                        }
+                    }
+                }),
+        [reducedMotion, ringOffset, scale]
+    );
+
+    const handleFabPress = useCallback(() => {
         if (longPressFired.current) {
             longPressFired.current = false;
             return;
         }
-        hapticMedium();
-        onPress?.();
-    }, [onPress]);
+        triggerHaptic('medium');
+        if (onPress) {
+            onPress();
+        } else {
+            router.push('/chat');
+        }
+    }, [onPress, router]);
 
     const handleNavigate = (route: string, params?: Record<string, string>) => {
-        hapticMedium();
+        triggerHaptic('medium');
         longPressFired.current = false;
+        ringOffset.value = withTiming(RING_CIRCUMFERENCE, {
+            duration: 120,
+            easing: EASE_STANDARD,
+        });
+        if (!reducedMotion) {
+            scale.value = withSpring(1, SPRING_DETENT);
+        }
         setRadialVisible(false);
         if (params) {
             router.push({ pathname: route, params });
@@ -210,59 +315,129 @@ function WriteButton({
 
     const handleCloseRadial = () => {
         longPressFired.current = false;
-        scale.value = withSpring(1, SPRING);
+        ringOffset.value = withTiming(RING_CIRCUMFERENCE, {
+            duration: 120,
+            easing: EASE_STANDARD,
+        });
+        if (!reducedMotion) {
+            scale.value = withSpring(1, SPRING_DETENT);
+        }
         setRadialVisible(false);
     };
 
-    // Concept dock: solid bone square with the pencil knocked out in the
-    // surface colour (dark pencil on light fill in both schemes).
     const fillColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
-    const pencilColor = isDark ? BLACKROSE_PALETTE.dark.surface : BLACKROSE_PALETTE.light.surface;
+    const iconColor = isDark ? BLACKROSE_PALETTE.dark.onAccent : BLACKROSE_PALETTE.light.onAccent;
+    const ringInset = -(RING_SVG_SIZE - FAB_SIZE) / 2;
 
     return (
-        <GestureDetector gesture={longPressGesture}>
-            <View style={{ alignItems: 'center', justifyContent: 'center', paddingLeft: 4 }}>
-                <AnimatedPressable
-                    onPress={handleWritePress}
-                    onPressIn={() => {
-                        scale.value = withSpring(0.94, SPRING);
+        <View
+            style={{
+                flex: 1,
+                height: BAR_HEIGHT,
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                overflow: 'visible',
+            }}
+        >
+            <GestureDetector gesture={longPressGesture}>
+                <View
+                    style={{
+                        position: 'absolute',
+                        top: -FAB_PROTRUSION,
+                        width: FAB_SIZE,
+                        height: FAB_SIZE,
+                        alignItems: 'center',
+                        justifyContent: 'center',
                     }}
-                    onPressOut={() => {
-                        scale.value = withSpring(1, SPRING);
-                    }}
-                    accessibilityLabel="Write new entry"
-                    accessibilityRole="button"
-                    style={[animStyle]}
                 >
-                    <View
-                        className="w-11 h-11 rounded-control items-center justify-center"
-                        style={{ backgroundColor: fillColor }}
+                    <Animated.View
+                        pointerEvents="none"
+                        style={[
+                            {
+                                position: 'absolute',
+                                top: ringInset,
+                                left: ringInset,
+                                width: RING_SVG_SIZE,
+                                height: RING_SVG_SIZE,
+                            },
+                            ringWrapperStyle,
+                        ]}
                     >
-                        <MaterialIcons name="edit" size={20} color={pencilColor} />
-                    </View>
-                </AnimatedPressable>
-                <RadialMenu
-                    isVisible={radialVisible}
-                    anchorOffset={anchorOffset}
-                    onClose={handleCloseRadial}
-                    onNavigate={handleNavigate}
-                />
-            </View>
-        </GestureDetector>
+                        <View style={{ transform: [{ rotate: '-90deg' }] }}>
+                            <Svg
+                                width={RING_SVG_SIZE}
+                                height={RING_SVG_SIZE}
+                                viewBox={`0 0 ${RING_SVG_SIZE} ${RING_SVG_SIZE}`}
+                            >
+                                <AnimatedCircle
+                                    cx={RING_SVG_SIZE / 2}
+                                    cy={RING_SVG_SIZE / 2}
+                                    r={RING_RADIUS}
+                                    stroke={MOTION_COLORS.ink}
+                                    strokeWidth={RING_STROKE_WIDTH}
+                                    fill="none"
+                                    strokeDasharray={RING_CIRCUMFERENCE}
+                                    strokeLinecap="round"
+                                    animatedProps={animatedRingProps}
+                                />
+                            </Svg>
+                        </View>
+                    </Animated.View>
+                    <Animated.View style={fabScaleStyle}>
+                        <Pressable
+                            onPress={handleFabPress}
+                            accessibilityLabel="Write new entry"
+                            accessibilityRole="button"
+                            testID="bottom-nav-fab"
+                        >
+                            <View
+                                style={{
+                                    width: FAB_SIZE,
+                                    height: FAB_SIZE,
+                                    borderRadius: FAB_SIZE / 2,
+                                    backgroundColor: fillColor,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    shadowColor: '#000000',
+                                    shadowOffset: { width: 0, height: 4 },
+                                    shadowOpacity: 0.35,
+                                    shadowRadius: 8,
+                                    elevation: 6,
+                                }}
+                            >
+                                <Animated.View style={iconAnimStyle}>
+                                    <Ionicons name="add" size={26} color={iconColor} />
+                                </Animated.View>
+                            </View>
+                        </Pressable>
+                    </Animated.View>
+                    <RadialMenu
+                        isVisible={radialVisible}
+                        anchorOffset={anchorOffset}
+                        onClose={handleCloseRadial}
+                        onNavigate={handleNavigate}
+                    />
+                </View>
+            </GestureDetector>
+        </View>
     );
 }
 
-export function BottomNav({ activeTab, onTabPress, onFabPress }: BottomNavProps) {
+export function BottomNav({
+    activeTab,
+    onTabPress,
+    onFabPress,
+    insightsBadgeCount,
+}: BottomNavProps) {
     const insets = useSafeAreaInsets();
     const isDark = useColorScheme() === 'dark';
-    const { colorTheme } = useThemeSettings();
-    // Long-press opens the write actions above the dock; measuring the bar (it
-    // grows with the bottom inset) keeps the stack from ever covering the tabs.
     const [dockHeight, setDockHeight] = useState(0);
 
-    const accent = isDark
-        ? colorTheme.colors.accentDark
-        : colorTheme.colors.accentLight;
+    const barBg = isDark ? BLACKROSE_PALETTE.dark.surface : BLACKROSE_PALETTE.light.surface;
+    const activeColor = isDark ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
+    const inactiveColor = isDark ? INACTIVE_DARK : BLACKROSE_PALETTE.light.text2;
+    const badgeBg = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
+    const badgeTextColor = isDark ? BLACKROSE_PALETTE.dark.onAccent : BLACKROSE_PALETTE.light.onAccent;
 
     const handleDockLayout = useCallback((height: number) => {
         const next = Math.round(height);
@@ -279,36 +454,60 @@ export function BottomNav({ activeTab, onTabPress, onFabPress }: BottomNavProps)
     return (
         <View
             pointerEvents="box-none"
-            className="bg-surface-light/95 dark:bg-background-dark/95 border-t border-hairline-light dark:border-hairline-dark"
             style={{
                 position: 'absolute',
                 bottom: 0,
                 left: 0,
                 right: 0,
                 zIndex: 30,
-                paddingHorizontal: 16,
+                backgroundColor: barBg,
                 paddingBottom: Math.max(insets.bottom, 8),
-                paddingTop: 6,
-                flexDirection: 'row',
-                alignItems: 'center',
+                overflow: 'visible',
             }}
             onLayout={(event) => handleDockLayout(event.nativeEvent.layout.height)}
             testID="bottom-nav-dock"
         >
-            {DOCK_TABS.map((tab) => (
-                <DockTab
-                    key={tab.name}
-                    tab={tab}
-                    isActive={activeTab === tab.name}
-                    accent={accent}
-                    onPress={() => handleTab(tab.name)}
-                />
-            ))}
+            <View
+                style={{
+                    height: BAR_HEIGHT,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingHorizontal: 8,
+                    overflow: 'visible',
+                }}
+            >
+                {LEFT_TABS.map((tab) => (
+                    <DockTab
+                        key={tab.name}
+                        tab={tab}
+                        isActive={activeTab === tab.name}
+                        activeColor={activeColor}
+                        inactiveColor={inactiveColor}
+                        badgeBg={badgeBg}
+                        badgeTextColor={badgeTextColor}
+                        onPress={() => handleTab(tab.name)}
+                    />
+                ))}
 
-            <WriteButton
-                anchorOffset={dockHeight > 0 ? dockHeight + 12 : undefined}
-                onPress={onFabPress}
-            />
+                <CenterFab
+                    anchorOffset={dockHeight > 0 ? dockHeight + 16 : undefined}
+                    onPress={onFabPress}
+                />
+
+                {RIGHT_TABS.map((tab) => (
+                    <DockTab
+                        key={tab.name}
+                        tab={tab}
+                        isActive={activeTab === tab.name}
+                        activeColor={activeColor}
+                        inactiveColor={inactiveColor}
+                        badgeCount={tab.name === 'insights' ? insightsBadgeCount : undefined}
+                        badgeBg={badgeBg}
+                        badgeTextColor={badgeTextColor}
+                        onPress={() => handleTab(tab.name)}
+                    />
+                ))}
+            </View>
         </View>
     );
 }

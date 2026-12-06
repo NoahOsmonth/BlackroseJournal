@@ -1,9 +1,8 @@
 /**
- * Theme and Typography Configuration — Blackrose.
+ * Theme and Typography Configuration — Blackrose (Rosebud dark spec).
  *
  * ## Typography
- * - Plus Jakarta Sans across the app (body, chat chrome, controls).
- * - Playfair Display for the single serif moment per screen (title/date/section).
+ * - Plus Jakarta Sans everywhere (body, display headings, chat chrome, controls).
  *
  * ## Color token strategy
  * - Locked hexes live in `constants/blackrose.ts` (the palette table) and are
@@ -101,6 +100,18 @@ export const ToolStatusColors = {
     idleDark: BLACKROSE_PALETTE.dark.text2,
 } as const;
 
+/** Rosebud semantic and chrome accents derived from the locked palette. */
+export const SemanticColors = {
+    flame: BLACKROSE_PALETTE.dark.flame,
+    magenta: BLACKROSE_PALETTE.dark.magenta,
+    onAccentLight: BLACKROSE_PALETTE.light.onAccent,
+    onAccentDark: BLACKROSE_PALETTE.dark.onAccent,
+    textMutedLight: BLACKROSE_PALETTE.light.textMuted,
+    textMutedDark: BLACKROSE_PALETTE.dark.textMuted,
+    hairlineSubtleLight: BLACKROSE_PALETTE.light.hairlineSubtle,
+    hairlineSubtleDark: BLACKROSE_PALETTE.dark.hairlineSubtle,
+} as const;
+
 /**
  * Six memory layers, three families, two shades each. The rainbow set is
  * banned; differentiation comes from family + shade.
@@ -187,24 +198,28 @@ export const TodayIconColors = {
 
 export const Fonts = Platform.select({
     ios: {
-        /** iOS `UIFontDescriptorSystemDesignDefault` */
+        /** Clean geometric sans everywhere (Rosebud spec). */
         sans: 'PlusJakartaSansRegular',
-        /** iOS `UIFontDescriptorSystemDesignSerif` */
-        serif: 'PlayfairDisplayRegular',
-        /** iOS `UIFontDescriptorSystemDesignRounded` */
+        /** Mapped to Plus Jakarta Sans SemiBold (no Playfair serif headings). */
+        serif: 'PlusJakartaSansSemiBold',
+        display: 'PlusJakartaSansSemiBold',
+        displayBold: 'PlusJakartaSansBold',
         rounded: 'ui-rounded',
-        /** iOS `UIFontDescriptorSystemDesignMonospaced` */
         mono: 'ui-monospace',
     },
     default: {
         sans: 'PlusJakartaSansRegular',
-        serif: 'PlayfairDisplayRegular',
+        serif: 'PlusJakartaSansSemiBold',
+        display: 'PlusJakartaSansSemiBold',
+        displayBold: 'PlusJakartaSansBold',
         rounded: 'normal',
         mono: 'monospace',
     },
     web: {
         sans: "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-        serif: "'Playfair Display', Georgia, 'Times New Roman', serif",
+        serif: "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        display: "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        displayBold: "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
         rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
         mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
     },

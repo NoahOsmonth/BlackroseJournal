@@ -12,7 +12,7 @@ export function IntentionSelectSkeleton() {
             {[1, 2, 3, 4, 5].map((index) => (
                 <View
                     key={index}
-                    className="min-h-[64px] flex-row items-center justify-between border-t border-hairline-light pl-4 pr-5 dark:border-hairline-dark"
+                    className="min-h-[60px] flex-row items-center justify-between border-t border-background-light pl-4 pr-5 dark:border-background-dark"
                     accessibilityLabel={`Loading intention area ${index}`}
                 >
                     <View className="flex-1 flex-row items-center gap-3">

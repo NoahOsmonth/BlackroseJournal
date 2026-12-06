@@ -3,8 +3,7 @@ import { Text, View } from 'react-native';
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const BAR_MAX = 72;
-/** A day with words keeps a visible minimum; an empty day draws nothing. */
+const BAR_MAX = 88;
 const BAR_MIN = 8;
 
 interface InsightsWritingPresenceProps {
@@ -31,112 +30,185 @@ export function InsightsWritingPresence({
     dailyWords,
     maxWords,
 }: InsightsWritingPresenceProps) {
-    const ceiling = Math.max(maxWords, 1);
+    const scaleMax = maxWords > 0 ? Math.ceil(maxWords / 10) * 10 : 100;
+    const scaleMid = Math.round(scaleMax / 2);
+    const ceiling = Math.max(scaleMax, 1);
     const line = proseLine(words, entries, dailyWords);
 
     return (
-        <View
-            className="rounded-card border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark overflow-hidden"
-            accessibilityLabel={line}
-        >
-            <View className="px-5 pt-5">
-                <Text
-                    className="text-[16px] text-text-light dark:text-text-dark"
-                    style={{ fontFamily: 'PlayfairDisplayRegular' }}
+        <View style={{ gap: 8 }} accessibilityLabel={line}>
+            <Text
+                style={{
+                    fontFamily: 'PlusJakartaSansMedium',
+                    fontSize: 14,
+                    color: '#646C6A',
+                    textAlign: 'center',
+                    marginBottom: 2,
+                }}
+            >
+                Writing stats
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View
+                    style={{
+                        flex: 1,
+                        backgroundColor: '#1E1E20',
+                        borderRadius: 14,
+                        padding: 16,
+                    }}
                 >
-                    Writing stats
-                </Text>
-            </View>
-
-            {/* Two big numbers, divided by a hairline, closed by a full-bleed rule. */}
-            <View className="mt-4 flex-row">
-                <View className="flex-1 items-center pb-4">
                     <Text
-                        className="text-[38px] leading-none text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                        style={{
+                            fontFamily: 'PlusJakartaSansRegular',
+                            fontSize: 13,
+                            color: '#878887',
+                        }}
                     >
-                        {words.toLocaleString()}
-                    </Text>
-                    <Text className="mt-1 text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
                         Words
                     </Text>
-                </View>
-                <View className="w-px bg-hairline-light dark:bg-hairline-dark" />
-                <View className="flex-1 items-center pb-4">
                     <Text
-                        className="text-[38px] leading-none text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                        style={{
+                            fontFamily: 'PlusJakartaSansBold',
+                            fontSize: 24,
+                            color: '#E1E3DE',
+                            marginTop: 4,
+                        }}
                     >
-                        {entries}
-                    </Text>
-                    <Text className="mt-1 text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
-                        {entries === 1 ? 'Entry' : 'Entries'}
-                    </Text>
-                </View>
-            </View>
-
-            <View className="h-px w-full bg-hairline-light dark:bg-hairline-dark" />
-
-            {/* Bars grow out of the chart's baseline rule. */}
-            <View className="px-5 pt-4 pb-3">
-                <View className="flex-row items-end justify-between">
-                    <Text
-                        className="text-[14px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                    >
-                        Daily words
-                    </Text>
-                    <Text className="text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
-                        Your week so far
+                        {words.toLocaleString()}
                     </Text>
                 </View>
 
                 <View
-                    className="mt-4 flex-row items-end justify-between gap-1"
-                    style={{ height: BAR_MAX + 18 }}
+                    style={{
+                        flex: 1,
+                        backgroundColor: '#1E1E20',
+                        borderRadius: 14,
+                        padding: 16,
+                    }}
                 >
-                    {dailyWords.map((count, index) => {
-                        const ratio = count / ceiling;
-                        const height = count > 0
-                            ? Math.max(Math.round(ratio * BAR_MAX), BAR_MIN)
-                            : 0;
-                        const hasWords = count > 0;
-
-                        return (
-                            <View
-                                key={DAY_NAMES[index]}
-                                className="flex-1 items-center justify-end"
-                                style={{ height: BAR_MAX + 18 }}
-                            >
-                                {hasWords ? (
-                                    <View
-                                        testID={`daily-words-bar-${index}`}
-                                        accessibilityLabel={`${DAY_NAMES[index]} ${count} words`}
-                                        className="w-3 bg-bone-light dark:bg-bone-dark"
-                                        style={{ height }}
-                                    />
-                                ) : (
-                                    <View
-                                        testID={`daily-words-bar-${index}`}
-                                        accessibilityLabel={`${DAY_NAMES[index]} 0 words`}
-                                        style={{ height: 0 }}
-                                    />
-                                )}
-                            </View>
-                        );
-                    })}
+                    <Text
+                        style={{
+                            fontFamily: 'PlusJakartaSansRegular',
+                            fontSize: 13,
+                            color: '#878887',
+                        }}
+                    >
+                        Entries
+                    </Text>
+                    <Text
+                        style={{
+                            fontFamily: 'PlusJakartaSansBold',
+                            fontSize: 24,
+                            color: '#E1E3DE',
+                            marginTop: 4,
+                        }}
+                    >
+                        {entries}
+                    </Text>
                 </View>
+            </View>
+            <View
+                style={{
+                    backgroundColor: '#1E1E20',
+                    borderRadius: 14,
+                    padding: 16,
+                }}
+            >
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansSemiBold',
+                        fontSize: 16,
+                        color: '#E1E3DE',
+                    }}
+                >
+                    Daily words
+                </Text>
 
-                <View className="mt-2 h-px bg-hairline-light dark:bg-hairline-dark" />
-                <View className="mt-2 flex-row items-center justify-between">
-                    {DAY_LABELS.map((label, index) => (
-                        <Text
-                            key={`${label}-${index}`}
-                            className="flex-1 text-center text-[12px] text-text-secondary-light dark:text-text-secondary-dark"
+                <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'flex-end' }}>
+                    <View style={{ flex: 1 }}>
+                        <View
+                            style={{
+                                height: BAR_MAX,
+                                flexDirection: 'row',
+                                alignItems: 'flex-end',
+                                justifyContent: 'space-between',
+                            }}
                         >
-                            {label}
+                            {dailyWords.map((count, index) => {
+                                const ratio = count / ceiling;
+                                const height = count > 0
+                                    ? Math.max(Math.round(ratio * BAR_MAX), BAR_MIN)
+                                    : 0;
+                                return (
+                                    <View
+                                        key={DAY_NAMES[index]}
+                                        style={{
+                                            flex: 1,
+                                            alignItems: 'center',
+                                            justifyContent: 'flex-end',
+                                            height: BAR_MAX,
+                                        }}
+                                    >
+                                        <View
+                                            testID={`daily-words-bar-${index}`}
+                                            accessibilityLabel={`${DAY_NAMES[index]} ${count} words`}
+                                            style={
+                                                count > 0
+                                                    ? {
+                                                        width: 14,
+                                                        height,
+                                                        backgroundColor: '#DCDCDC',
+                                                        borderTopLeftRadius: 6,
+                                                        borderTopRightRadius: 6,
+                                                    }
+                                                    : { height: 0 }
+                                            }
+                                        />
+                                    </View>
+                                );
+                            })}
+                        </View>
+
+                        <View style={{ height: 1, backgroundColor: '#323234', width: '100%' }} />
+
+                        <View style={{ marginTop: 8, flexDirection: 'row', justifyContent: 'space-between' }}>
+                            {DAY_LABELS.map((label, index) => (
+                                <Text
+                                    key={`${label}-${index}`}
+                                    style={{
+                                        flex: 1,
+                                        textAlign: 'center',
+                                        fontFamily: 'PlusJakartaSansRegular',
+                                        fontSize: 12,
+                                        color: '#878887',
+                                    }}
+                                >
+                                    {label}
+                                </Text>
+                            ))}
+                        </View>
+                    </View>
+
+                    <View
+                        style={{
+                            height: BAR_MAX,
+                            marginLeft: 10,
+                            marginBottom: 24,
+                            justifyContent: 'space-between',
+                            alignItems: 'flex-end',
+                            minWidth: 28,
+                        }}
+                    >
+                        <Text style={{ fontFamily: 'PlusJakartaSansRegular', fontSize: 11, color: '#878887' }}>
+                            {scaleMax}
                         </Text>
-                    ))}
+                        <Text style={{ fontFamily: 'PlusJakartaSansRegular', fontSize: 11, color: '#878887' }}>
+                            {scaleMid}
+                        </Text>
+                        <Text style={{ fontFamily: 'PlusJakartaSansRegular', fontSize: 11, color: '#878887' }}>
+                            0
+                        </Text>
+                    </View>
                 </View>
             </View>
         </View>

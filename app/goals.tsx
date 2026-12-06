@@ -41,31 +41,37 @@ export default function GoalsScreen() {
         return (
             <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
                 <View className="w-full max-w-md flex-1 self-center">
-                    <View className="flex-row items-center justify-between px-6 py-4">
-                        <Pressable onPress={goBack} className="h-10 w-10 items-center justify-center" accessibilityRole="button" accessibilityLabel="Back">
+                    <View className="min-h-[56px] flex-row items-center gap-2 bg-surface-light px-4 py-3 dark:bg-surface-dark">
+                        <Pressable
+                            onPress={goBack}
+                            className="h-10 w-10 items-center justify-center"
+                            accessibilityRole="button"
+                            accessibilityLabel="Back"
+                            hitSlop={8}
+                        >
                             <MaterialIcons name="arrow-back" size={24} color={iconColor} />
                         </Pressable>
                         <Text
-                            className="text-[22px] text-text-light dark:text-text-dark"
-                            style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                            className="flex-1 text-[20px] text-text-light dark:text-text-dark"
+                            style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                            numberOfLines={1}
                         >
                             Goals & Habits
                         </Text>
-                        <View className="w-10" />
                     </View>
-                    <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
-                        <View className="gap-6 pb-10">
+                    <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
+                        <View className="gap-5 pb-10">
                             <LoadingStatus label="Loading goals" compact />
                             <View className="gap-3">
                                 <Skeleton className="h-3 w-16" accessibilityLabel="Loading goals header" />
                                 {[1, 2, 3].map((index) => (
-                                    <Skeleton key={index} className="h-12 w-full rounded-card bg-surface-light dark:bg-surface-dark" accessibilityLabel={`Loading goal ${index}`} />
+                                    <Skeleton key={index} className="h-12 w-full rounded-[14px] bg-surface-light dark:bg-surface-dark" accessibilityLabel={`Loading goal ${index}`} />
                                 ))}
                             </View>
-                            <View className="mt-6 gap-3">
+                            <View className="mt-4 gap-3">
                                 <Skeleton className="h-3 w-16" accessibilityLabel="Loading habits header" />
                                 {[1, 2].map((index) => (
-                                    <Skeleton key={index} className="h-12 w-full rounded-card bg-surface-light dark:bg-surface-dark" accessibilityLabel={`Loading habit ${index}`} />
+                                    <Skeleton key={index} className="h-12 w-full rounded-[14px] bg-surface-light dark:bg-surface-dark" accessibilityLabel={`Loading habit ${index}`} />
                                 ))}
                             </View>
                         </View>
@@ -85,22 +91,25 @@ export default function GoalsScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="w-full max-w-md flex-1 self-center">
-                <View className="flex-row items-center justify-between px-6 py-4">
-                    <Pressable
-                        onPress={goBack}
-                        className="h-10 w-10 items-center justify-center"
-                        accessibilityRole="button"
-                        accessibilityLabel="Back"
-                        hitSlop={8}
-                    >
-                        <MaterialIcons name="arrow-back" size={24} color={iconColor} />
-                    </Pressable>
-                    <Text
-                        className="text-[22px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                    >
-                        Goals & Habits
-                    </Text>
+                <View className="min-h-[56px] flex-row items-center justify-between bg-surface-light px-4 py-3 dark:bg-surface-dark">
+                    <View className="flex-1 flex-row items-center gap-2">
+                        <Pressable
+                            onPress={goBack}
+                            className="h-10 w-10 items-center justify-center"
+                            accessibilityRole="button"
+                            accessibilityLabel="Back"
+                            hitSlop={8}
+                        >
+                            <MaterialIcons name="arrow-back" size={24} color={iconColor} />
+                        </Pressable>
+                        <Text
+                            className="flex-1 text-[20px] text-text-light dark:text-text-dark"
+                            style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                            numberOfLines={1}
+                        >
+                            Goals & Habits
+                        </Text>
+                    </View>
                     <Pressable
                         onPress={() => setShowAdd(true)}
                         className="h-10 w-10 items-center justify-center"
@@ -112,66 +121,66 @@ export default function GoalsScreen() {
                     </Pressable>
                 </View>
 
-                <View className="h-px w-full bg-hairline-light dark:bg-hairline-dark" />
-
                 <ScrollView
-                    className="flex-1 px-6 pt-6"
+                    className="flex-1 px-4 pt-4"
                     contentContainerStyle={{ paddingBottom: navAwareBottomPadding(insets.bottom) }}
                     showsVerticalScrollIndicator={false}
                 >
-                    <View className="gap-8">
-                        <GoalGroup
-                            label="Today"
-                            items={todayGoals.map((goal) => ({
-                                id: goal.id,
-                                title: goal.title,
-                                completed: goal.completed,
-                                type: 'goal' as const,
-                            }))}
-                            emptyMessage="Nothing set for today yet."
-                            onToggle={(id) => void toggle(id)}
-                            onLongPressItem={(item) => setEditingGoal({ id: item.id, title: item.title, type: item.type })}
-                        />
+                    <View className="gap-4">
+                        <View className="rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
+                            <GoalGroup
+                                label="Today"
+                                items={todayGoals.map((goal) => ({
+                                    id: goal.id,
+                                    title: goal.title,
+                                    completed: goal.completed,
+                                    type: 'goal' as const,
+                                }))}
+                                emptyMessage="Nothing set for today yet."
+                                onToggle={(id) => void toggle(id)}
+                                onLongPressItem={(item) => setEditingGoal({ id: item.id, title: item.title, type: item.type })}
+                            />
+                        </View>
 
-                        <GoalGroup
-                            label="Habits"
-                            items={habits.map((habit) => {
-                                const completionKeys = habit.habitCompletions ?? [];
-                                const streak = habitCurrentStreak(completionKeys, dateKey);
-                                return {
-                                    id: habit.id,
-                                    title: habit.title,
-                                    completed: completionKeys.includes(dateKey),
-                                    meta: streak > 1 ? `${streak} day streak` : undefined,
-                                    type: 'habit' as const,
-                                };
-                            })}
-                            emptyMessage="No habits yet."
-                            onToggle={(id) => void toggle(id, dateKey)}
-                            onLongPressItem={(item) => setEditingGoal({ id: item.id, title: item.title, type: item.type })}
-                        />
+                        <View className="rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
+                            <GoalGroup
+                                label="Habits"
+                                items={habits.map((habit) => {
+                                    const completionKeys = habit.habitCompletions ?? [];
+                                    const streak = habitCurrentStreak(completionKeys, dateKey);
+                                    return {
+                                        id: habit.id,
+                                        title: habit.title,
+                                        completed: completionKeys.includes(dateKey),
+                                        meta: streak > 1 ? `${streak} day streak` : undefined,
+                                        type: 'habit' as const,
+                                    };
+                                })}
+                                emptyMessage="No habits yet."
+                                onToggle={(id) => void toggle(id, dateKey)}
+                                onLongPressItem={(item) => setEditingGoal({ id: item.id, title: item.title, type: item.type })}
+                            />
+                        </View>
 
                         <Text
-                            className="text-center text-[15px] text-text-secondary-light dark:text-text-secondary-dark"
-                            style={{ fontFamily: 'PlayfairDisplayRegular', fontStyle: 'italic' }}
+                            className="py-2 text-center text-[14px] text-text-secondary-light dark:text-text-secondary-dark"
+                            style={{ fontFamily: 'PlusJakartaSansRegular' }}
                         >
                             Consistency builds quietly.
                         </Text>
                     </View>
                 </ScrollView>
 
-                {/* Bottom hairline + the concept's underlined add line. */}
-                <View className="h-px w-full bg-hairline-light dark:bg-hairline-dark" />
-                <View className="items-center py-4">
+                <View className="px-4 py-4">
                     <Pressable
                         onPress={() => setShowAdd(true)}
                         accessibilityRole="button"
                         accessibilityLabel="Add goal or habit"
-                        hitSlop={8}
+                        className="min-h-[50px] items-center justify-center rounded-[14px] bg-bone-light active:opacity-85 dark:bg-bone-dark"
                     >
                         <Text
-                            className="text-[16px] text-text-light underline dark:text-text-dark"
-                            style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                            className="text-[15px] text-on-bone-light dark:text-on-bone-dark"
+                            style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                         >
                             Add goal or habit
                         </Text>

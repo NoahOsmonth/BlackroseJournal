@@ -22,7 +22,8 @@ import {
     resolvePersonaModel as resolveModel,
 } from '@/constants/aiModels';
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const FONT_MEDIUM = { fontFamily: 'PlusJakartaSansMedium' };
+const FONT_SEMIBOLD = { fontFamily: 'PlusJakartaSansSemiBold' };
 
 function getImaginationLabel(value: number): string {
     if (value <= 33) return 'Consistent';
@@ -88,26 +89,25 @@ export default function PersonaAdvancedScreen() {
 
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
-            <View className="min-h-[56px] flex-row items-center px-4 py-2">
+            <View className="min-h-[56px] flex-row items-center bg-surface-light px-4 py-2 dark:bg-surface-dark">
                 <Pressable
                     onPress={handleBack}
                     className="h-11 w-11 items-center justify-center"
                     accessibilityRole="button"
                     accessibilityLabel="Back"
                 >
-                    <MaterialIcons name="arrow-back" size={26} color={inkColor} />
+                    <MaterialIcons name="arrow-back" size={24} color={inkColor} />
                 </Pressable>
                 <Text
-                    className="ml-1 flex-1 text-center text-[26px] text-text-light dark:text-text-dark"
-                    style={SERIF}
+                    className="ml-1 flex-1 text-center font-sans-semibold text-[18px] text-text-light dark:text-text-dark"
+                    style={FONT_SEMIBOLD}
                 >
                     Advanced
                 </Text>
                 <View className="w-11" />
             </View>
-            <View className="h-px bg-hairline-light dark:bg-hairline-dark" />
 
-            <View className="flex-1 max-w-md mx-auto px-5 py-6">
+            <View className="flex-1 max-w-md mx-auto w-full px-5 py-5 gap-4">
                 {isLoading ? (
                     <PersonaAdvancedSkeleton />
                 ) : (
@@ -116,23 +116,31 @@ export default function PersonaAdvancedScreen() {
                     onPress={() => setShowModelPicker(true)}
                     accessibilityRole="button"
                     accessibilityLabel="AI voice"
-                    className="min-h-14 flex-row items-center justify-between border-t border-hairline-light px-1 py-3 dark:border-hairline-dark"
+                    className="min-h-14 flex-row items-center justify-between rounded-[14px] bg-surface-light px-4 py-3.5 dark:bg-surface-dark"
                 >
-                    <Text className="text-[19px] text-text-light dark:text-text-dark">AI voice</Text>
+                    <Text
+                        className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                        style={FONT_MEDIUM}
+                    >
+                        AI voice
+                    </Text>
                     <View className="flex-row items-center gap-1.5">
-                        <Text className="text-[17px] text-text-secondary-light dark:text-text-secondary-dark">
+                        <Text className="font-sans text-[15px] text-text-secondary-light dark:text-text-secondary-dark">
                             {MODEL_LABELS[model]}
                         </Text>
                         <MaterialIcons name="chevron-right" size={22} color={mutedColor} />
                     </View>
                 </Pressable>
 
-                <View className="border-t border-hairline-light px-1 pt-4 dark:border-hairline-dark">
+                <View className="rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
                     <View className="mb-4 flex-row items-center justify-between">
-                        <Text className="text-[19px] text-text-light dark:text-text-dark">
+                        <Text
+                            className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                            style={FONT_MEDIUM}
+                        >
                             Imagination
                         </Text>
-                        <Text className="text-[17px] text-text-secondary-light dark:text-text-secondary-dark">
+                        <Text className="font-sans text-[15px] text-text-secondary-light dark:text-text-secondary-dark">
                             {getImaginationLabel(imagination)}
                         </Text>
                     </View>
@@ -140,7 +148,7 @@ export default function PersonaAdvancedScreen() {
                         value={imagination}
                         onChange={setImagination}
                     />
-                    <Text className="mt-4 text-[14px] leading-[21px] text-text-secondary-light dark:text-text-secondary-dark">
+                    <Text className="mt-4 font-sans text-[13px] leading-[20px] text-text-secondary-light dark:text-text-secondary-dark">
                         Lower imagination yields consistent responses. Higher sparks variety.
                     </Text>
                 </View>

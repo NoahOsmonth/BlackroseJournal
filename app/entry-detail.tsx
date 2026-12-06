@@ -10,6 +10,7 @@ import { EntryAnalysisPanel } from '@/components/entries/EntryAnalysisPanel';
 import { EntryDetailSkeleton } from '@/components/entries/EntryDetailSkeleton';
 import { EntryEditModal } from '@/components/entries/EntryEditModal';
 import { originLabel } from '@/components/memory/memoryDisplay';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useJournalEntries } from '@/hooks/journal/useJournalEntries';
 import { useJournalEntryActions } from '@/hooks/journal/useJournalEntryActions';
 import { useNavBack } from '@/hooks/navigation/useNavBack';
@@ -25,7 +26,7 @@ export default function EntryDetailScreen() {
     const entryId = Array.isArray(params.id) ? params.id[0] : params.id;
     const { getById, update } = useJournalEntries();
     const colorScheme = useColorScheme();
-    const iconColor = colorScheme === 'dark' ? '#F9FAFB' : '#111827';
+    const iconColor = colorScheme === 'dark' ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
 
     const [isLoading, setIsLoading] = useState(true);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -117,7 +118,7 @@ export default function EntryDetailScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="flex-1 max-w-md mx-auto w-full">
-                <View className="flex-row items-center justify-between px-4 py-4">
+                <View className="flex-row items-center justify-between bg-surface-light px-4 py-3.5 dark:bg-surface-dark">
                     <Pressable
                         onPress={goBack}
                         className="p-2 -ml-2"
@@ -127,8 +128,7 @@ export default function EntryDetailScreen() {
                         <MaterialIcons name="arrow-back" size={24} color={iconColor} />
                     </Pressable>
                     <Text
-                        className="flex-1 px-3 text-center text-[26px] leading-[34px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlayfairDisplayRegular' }}
+                        className="flex-1 px-3 text-center font-sans-semibold text-[18px] leading-[24px] text-text-light dark:text-text-dark"
                         numberOfLines={1}
                     >
                         {title}
@@ -145,7 +145,7 @@ export default function EntryDetailScreen() {
                 </View>
 
                 {authoredLabel && (
-                    <Text className="-mt-2 px-4 pb-1 text-[12px] text-ink-2-light dark:text-ink-2-dark">{authoredLabel}</Text>
+                    <Text className="px-5 pt-3 pb-1 font-sans text-[12px] text-ink-2-light dark:text-ink-2-dark">{authoredLabel}</Text>
                 )}
 
                 {isLoading && <EntryDetailSkeleton />}

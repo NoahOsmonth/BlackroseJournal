@@ -1,5 +1,6 @@
 import React from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 
 import { HistoryItem } from '@/hooks/history/historyUtils';
@@ -10,8 +11,6 @@ interface HistoryEntryCardProps {
     onPress: () => void;
     isLast?: boolean;
 }
-
-const SECONDARY_TEXT_CLASS = 'text-text-secondary-light dark:text-text-secondary-dark';
 
 function formatTime(timestamp: number): string {
     return new Date(timestamp).toLocaleTimeString('en-US', {
@@ -26,20 +25,41 @@ function resolveLabel(item: HistoryItem): string {
         if (item.checkInType === 'morning') return 'Morning note';
         return 'Intention setting';
     }
-    // A note written on Explore is a real entry, but it did not come from chat —
-    // labelling it "Journal" would claim a conversation that never happened.
     return originLabel(item.origin);
 }
 
-/**
- * Archive entry card — surface card, serif title, two-line excerpt, then a
- * full-bleed hairline over the mood row. The concept puts no accent-tinted
- * chrome on the card: type does the work, and the mood is the only trailing
- * detail.
- */
-export function HistoryEntryCard({ item, onPress, isLast = false }: HistoryEntryCardProps) {
-    const label = resolveLabel(item);
+function resolveMoodEmoji(mood?: string): string {
+    const lower = (mood ?? '').toLowerCase();
+    if (/tired|exhaust|drain|sleep|fatig|weary/.test(lower)) return '😴';
+    if (/reflect|thought|curio|pensi|focus|wonder/.test(lower)) return '🤔';
+    if (/happy|joy|excit|energ|hope|proud|inspir/.test(lower)) return '😊';
+    if (/content|calm|peace|grate|relax|ground|reliev/.test(lower)) return '😌';
+    if (/sad|down|lone|melanch|disappoint|hurt/.test(lower)) return '😔';
+    if (/frustrat|anxi|stress|angr|overwhelm|tense|worr/.test(lower)) return '😤';
+    return '✨';
+}
+
+function resolveTitleEmoji(item: HistoryItem): string {
+    const moodLower = (item.mood ?? '').toLowerCase();
+    if (/tired|exhaust|drain|sleep|fatig|weary/.test(moodLower)) return '😴';
+    if (/reflect|thought|curio|pensi|wonder|search|explor/.test(moodLower)) return '🔍';
+    if (item.type === 'checkin') {
+        if (item.checkInType === 'intention') return '🎯';
+        if (item.checkInType === 'morning') return '🎯';
+        if (item.checkInType === 'evening') return '✨';
+    }
+    if (String(item.origin) === 'explore') return '🔍';
+    return '✨';
+}
+
+export function HistoryEntryCard({ item, onPress }: HistoryEntryCardProps) {
+    const rawLabel = resolveLabel(item).trim();
+    const cleanTitle = item.title.trim();
+    const showCategory =
+        rawLabel.length > 0 && rawLabel.toLowerCase() !== cleanTitle.toLowerCase();
+    const titleEmoji = resolveTitleEmoji(item);
     const moodLabel = item.mood?.trim() || null;
+    const moodEmoji = moodLabel ? resolveMoodEmoji(moodLabel) : null;
 
     const handlePress = () => {
         if (Platform.OS !== 'web') {
@@ -51,45 +71,80 @@ export function HistoryEntryCard({ item, onPress, isLast = false }: HistoryEntry
     return (
         <Pressable
             onPress={handlePress}
-            accessibilityLabel={`Open ${item.title}`}
+            accessibilityLabel={`Open ${cleanTitle}`}
             accessibilityRole="button"
-            style={({ pressed }) => [
-                { transform: [{ scale: pressed ? 0.985 : 1 }] },
-            ]}
-            className={`overflow-hidden rounded-card border border-hairline-light bg-surface-light py-5 dark:border-hairline-dark dark:bg-surface-dark ${
-                isLast ? '' : 'mb-6'
-            }`}
+            style={({ pressed }) => ({
+                backgroundColor: '#1E1E20',
+                borderRadius: 14,
+                padding: 16,
+                gap: 10,
+                transform: [{ scale: pressed ? 0.985 : 1 }],
+            })}
         >
-            <View className="gap-3 px-6">
-                <View className="flex-row items-center justify-between">
-                    <Text className={`text-[14px] ${SECONDARY_TEXT_CLASS}`}>{label}</Text>
-                    <Text className={`text-[14px] ${SECONDARY_TEXT_CLASS}`}>
-                        {formatTime(item.createdAt)}
-                    </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                    <Ionicons name="create-outline" size={14} color="#878887" />
+                    {showCategory ? (
+                        <Text
+                            numberOfLines={1}
+                            style={{
+                                fontFamily: 'PlusJakartaSansRegular',
+                                fontSize: 13,
+                                color: '#878887',
+                                flexShrink: 1,
+                            }}
+                        >
+                            {rawLabel}
+                        </Text>
+                    ) : null}
                 </View>
-
                 <Text
-                    className="text-[22px] leading-snug text-text-light dark:text-text-dark"
-                    style={{ fontFamily: 'PlayfairDisplayRegular' }}
-                    numberOfLines={2}
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 13,
+                        color: '#878887',
+                    }}
                 >
-                    {item.title}
+                    {formatTime(item.createdAt)}
                 </Text>
-
-                {item.summary ? (
-                    <Text
-                        className={`text-[15px] leading-[1.45] ${SECONDARY_TEXT_CLASS}`}
-                        numberOfLines={2}
-                    >
-                        {item.summary}
-                    </Text>
-                ) : null}
             </View>
 
-            {moodLabel ? (
-                <View className="mt-4 border-t border-hairline-light px-6 pt-4 dark:border-hairline-dark">
-                    <Text className={`text-[14px] ${SECONDARY_TEXT_CLASS}`}>{moodLabel}</Text>
-                </View>
+            <Text
+                numberOfLines={2}
+                style={{
+                    fontFamily: 'PlusJakartaSansSemiBold',
+                    fontSize: 16,
+                    lineHeight: 22,
+                    color: '#E1E3DE',
+                }}
+            >
+                {`${titleEmoji} ${cleanTitle}`}
+            </Text>
+
+            {item.summary ? (
+                <Text
+                    numberOfLines={3}
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 15,
+                        lineHeight: 22,
+                        color: '#E1E3DE',
+                    }}
+                >
+                    {item.summary}
+                </Text>
+            ) : null}
+
+            {moodLabel && moodEmoji ? (
+                <Text
+                    style={{
+                        fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 13,
+                        color: '#878887',
+                    }}
+                >
+                    {`${moodEmoji} ${moodLabel}`}
+                </Text>
             ) : null}
         </Pressable>
     );

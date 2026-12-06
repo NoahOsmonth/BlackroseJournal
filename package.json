@@ -4,9 +4,9 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
-    "dev": "expo start --web",
-    "web": "expo start --web",
+    "start": "node scripts/expo-realpath.cjs start",
+    "dev": "node scripts/expo-realpath.cjs start --web",
+    "web": "node scripts/expo-realpath.cjs start --web",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "lint": "eslint .",

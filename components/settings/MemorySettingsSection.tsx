@@ -14,7 +14,7 @@ interface MemorySettingsSectionProps {
     readonly embedded?: boolean;
 }
 
-const HAIRLINE = 'border-hairline-light dark:border-hairline-dark';
+const SEAM = 'border-background-light dark:border-background-dark';
 
 function findProfilePreview(atoms: readonly LocalMemoryAtom[]): string {
     const profile = atoms.find((atom) => atom.layer === 'profile');
@@ -25,7 +25,7 @@ function countLayer(atoms: readonly LocalMemoryAtom[], layer: LocalMemoryAtom['l
     return atoms.filter((atom) => atom.layer === layer).length;
 }
 
-/** One metric cell, numeral in the serif — mirrors the Threads foot strip. */
+/** One metric cell, clean geometric sans numeral inside the grouped strip. */
 function MemoryMetric({ label, value, isFirst }: {
     readonly label: string;
     readonly value: number;
@@ -33,15 +33,12 @@ function MemoryMetric({ label, value, isFirst }: {
 }) {
     return (
         <View
-            className={`flex-1 items-center ${isFirst ? '' : `border-l ${HAIRLINE}`}`}
+            className={`flex-1 items-center ${isFirst ? '' : `border-l ${SEAM}`}`}
         >
-            <Text
-                className="text-[26px] leading-8 text-text-light dark:text-text-dark"
-                style={{ fontFamily: 'PlayfairDisplayRegular' }}
-            >
+            <Text className="font-sans-bold text-[24px] leading-8 text-text-light dark:text-text-dark">
                 {value}
             </Text>
-            <Text className="text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
+            <Text className="mt-0.5 font-sans text-[13px] text-text-muted-light dark:text-text-muted-dark">
                 {label}
             </Text>
         </View>
@@ -55,39 +52,41 @@ export function MemorySettingsSection({
     embedded = false,
 }: MemorySettingsSectionProps) {
     const isDark = useColorScheme() === 'dark';
-    const chevronColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
+    const onAccentColor = isDark ? BLACKROSE_PALETTE.dark.onAccent : BLACKROSE_PALETTE.light.onAccent;
 
     return (
         <SettingsSection title="Memory" embedded={embedded}>
-            <View className={`flex-row items-center rounded-card border py-4 ${HAIRLINE}`}>
+            <View className="flex-row items-center rounded-[14px] bg-surface-light py-4 dark:bg-surface-dark">
                 <MemoryMetric label="Total" value={atoms.length} isFirst />
                 <MemoryMetric label="About you" value={countLayer(atoms, 'profile')} isFirst={false} />
                 <MemoryMetric label="Notes" value={countLayer(atoms, 'note')} isFirst={false} />
             </View>
 
-            <View className="mt-5">
-                <Text className="text-[12px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
+            <View className="mt-4">
+                <Text className="mb-2 font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark">
                     About you
                 </Text>
-                <Text className="mt-2 text-[16px] leading-7 text-text-light dark:text-text-dark">
-                    {findProfilePreview(atoms)}
-                </Text>
+                <View className="rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
+                    <Text className="font-sans text-[15px] leading-6 text-text-light dark:text-text-dark">
+                        {findProfilePreview(atoms)}
+                    </Text>
+                </View>
             </View>
 
             <Pressable
                 onPress={onOpenMemoryHub}
                 disabled={isBusy}
-                className={`mt-5 min-h-12 flex-row items-center justify-between rounded-control border px-4 ${HAIRLINE} ${
+                className={`mt-4 min-h-12 flex-row items-center justify-between rounded-[12px] bg-bone-light px-4 active:opacity-80 dark:bg-bone-dark ${
                     isBusy ? 'opacity-50' : ''
                 }`}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: isBusy }}
                 accessibilityLabel="See all memories"
             >
-                <Text className="text-[15px] text-text-light dark:text-text-dark">
+                <Text className="font-sans-semibold text-[15px] text-on-bone-light dark:text-on-bone-dark">
                     See all memories
                 </Text>
-                <MaterialIcons name="chevron-right" size={20} color={chevronColor} />
+                <MaterialIcons name="chevron-right" size={20} color={onAccentColor} />
             </Pressable>
         </SettingsSection>
     );

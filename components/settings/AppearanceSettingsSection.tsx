@@ -43,9 +43,9 @@ function OptionButton<TValue extends string>({
         <Pressable
             onPress={() => onPress(value)}
             className={[
-                'h-12 flex-1 items-center justify-center rounded-control',
+                'h-10 flex-1 items-center justify-center rounded-[8px]',
                 isLast ? '' : 'mr-1',
-                isActive ? 'bg-surface-2-light dark:bg-surface-2-dark' : '',
+                isActive ? 'bg-bone-light dark:bg-bone-dark' : '',
             ].join(' ')}
             accessibilityRole="radio"
             accessibilityState={{ selected: isActive }}
@@ -54,8 +54,8 @@ function OptionButton<TValue extends string>({
             <Text
                 className={
                     isActive
-                        ? 'text-[16px] text-text-light dark:text-text-dark'
-                        : 'text-[16px] text-text-secondary-light dark:text-text-secondary-dark'
+                        ? 'font-sans-semibold text-[14px] text-on-bone-light dark:text-on-bone-dark'
+                        : 'font-sans-medium text-[14px] text-ink-2-light dark:text-ink-2-dark'
                 }
                 numberOfLines={1}
             >
@@ -74,12 +74,14 @@ export function AppearanceSettingsSection({
 }: AppearanceSettingsSectionProps) {
     const switches: {
         key: string;
+        label: string;
         options: { label: string; value: string; accessibilityLabel: string }[];
         active: string;
         onPress: (value: string) => void;
     }[] = [
         {
             key: 'theme',
+            label: 'Theme',
             options: [
                 { label: 'Light', value: 'light', accessibilityLabel: 'Select Light theme' },
                 { label: 'Dark', value: 'dark', accessibilityLabel: 'Select Dark theme' },
@@ -90,6 +92,7 @@ export function AppearanceSettingsSection({
         },
         {
             key: 'emoji',
+            label: 'Emoji style',
             options: [
                 { label: 'Standard', value: 'native', accessibilityLabel: 'Select Standard emoji style' },
                 { label: 'Flat', value: 'flat', accessibilityLabel: 'Select Flat emoji style' },
@@ -102,23 +105,32 @@ export function AppearanceSettingsSection({
 
     return (
         <SettingsSection title="Appearance" embedded={embedded}>
-            <View className="gap-4">
-                {switches.map((row) => (
+            <View className="overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
+                {switches.map((row, rowIndex) => (
                     <View
                         key={row.key}
-                        className="flex-row items-stretch overflow-hidden rounded-control border border-hairline-light p-1 dark:border-hairline-dark"
+                        className={`p-4 ${
+                            rowIndex < switches.length - 1
+                                ? 'border-b border-background-light dark:border-background-dark'
+                                : ''
+                        }`}
                     >
-                        {row.options.map((option, index) => (
-                            <OptionButton
-                                key={option.value}
-                                label={option.label}
-                                value={option.value}
-                                activeValue={row.active}
-                                onPress={row.onPress}
-                                accessibilityLabel={option.accessibilityLabel}
-                                isLast={index === row.options.length - 1}
-                            />
-                        ))}
+                        <Text className="mb-2.5 font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark">
+                            {row.label}
+                        </Text>
+                        <View className="flex-row items-stretch overflow-hidden rounded-[10px] bg-background-light p-1 dark:bg-background-dark">
+                            {row.options.map((option, index) => (
+                                <OptionButton
+                                    key={option.value}
+                                    label={option.label}
+                                    value={option.value}
+                                    activeValue={row.active}
+                                    onPress={row.onPress}
+                                    accessibilityLabel={option.accessibilityLabel}
+                                    isLast={index === row.options.length - 1}
+                                />
+                            ))}
+                        </View>
                     </View>
                 ))}
             </View>

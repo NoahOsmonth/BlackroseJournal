@@ -17,7 +17,9 @@ import { StaggerEntranceItem } from '@/components/ui/StaggerEntrance';
 import { WreathMark } from '@/components/intentions/WreathMark';
 import { webConfirm } from '@/components/ui/webConfirm';
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
+const FONT_MEDIUM = { fontFamily: 'PlusJakartaSansMedium' };
+const FONT_SEMIBOLD = { fontFamily: 'PlusJakartaSansSemiBold' };
+const FONT_BOLD = { fontFamily: 'PlusJakartaSansBold' };
 
 export default function IntentionDetailScreen() {
     const router = useRouter();
@@ -110,18 +112,18 @@ export default function IntentionDetailScreen() {
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
             <View className="flex-1 max-w-md mx-auto w-full">
-                <View className="min-h-[56px] flex-row items-center justify-between px-4 py-2">
+                <View className="min-h-[56px] flex-row items-center justify-between bg-surface-light px-4 py-2 dark:bg-surface-dark">
                     <Pressable
                         onPress={handleBack}
                         className="h-11 w-11 items-center justify-center"
                         accessibilityRole="button"
                         accessibilityLabel="Back"
                     >
-                        <MaterialIcons name="arrow-back" size={26} color={inkColor} />
+                        <MaterialIcons name="arrow-back" size={24} color={inkColor} />
                     </Pressable>
                     <Text
-                        className="flex-1 text-center text-[28px] text-text-light dark:text-text-dark"
-                        style={SERIF}
+                        className="flex-1 text-center font-sans-semibold text-[18px] text-text-light dark:text-text-dark"
+                        style={FONT_SEMIBOLD}
                     >
                         Intention
                     </Text>
@@ -138,38 +140,41 @@ export default function IntentionDetailScreen() {
                 <ScrollView
                     className="flex-1 px-5"
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingBottom: 24 }}
+                    contentContainerStyle={{ paddingTop: 16, paddingBottom: 24 }}
                 >
-                    <View className="rounded-card border border-hairline-light bg-surface-light p-6 dark:border-hairline-dark dark:bg-surface-dark">
-                        <WreathMark size={64} color={accentColor} />
+                    <View className="rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
+                        <WreathMark size={56} color={accentColor} />
 
-                        <View className="mt-5 self-start rounded-full bg-surface-2-light px-3.5 py-1.5 dark:bg-surface-2-dark">
-                            <Text className="text-[14px] text-text-light dark:text-text-dark">
+                        <View className="mt-4 self-start rounded-[6px] bg-surface-2-light px-3 py-1 dark:bg-background-dark">
+                            <Text
+                                className="font-sans-medium text-[13px] text-text-secondary-light dark:text-[#B6B8B4]"
+                                style={FONT_MEDIUM}
+                            >
                                 {areaConfig?.label ?? 'Intention'}
                             </Text>
                         </View>
 
                         <Text
-                            className="mt-4 text-[30px] leading-[38px] text-text-light dark:text-text-dark"
-                            style={SERIF}
+                            className="mt-3.5 font-sans-bold text-[22px] leading-[30px] text-text-light dark:text-text-dark"
+                            style={FONT_BOLD}
                         >
                             {intention.title}
                         </Text>
 
-                        <Text className="mt-4 text-[16px] leading-[26px] text-text-light dark:text-text-dark">
+                        <Text className="mt-3 font-sans text-[15px] leading-[23px] text-text-secondary-light dark:text-text-secondary-dark">
                             {intention.description}
                         </Text>
 
-                        <Text className="mt-5 text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
+                        <Text className="mt-4 font-sans text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
                             {intention.description.length} / 280
                         </Text>
                     </View>
 
                     {latestCheckIn && (
-                        <View className="mt-8">
+                        <View className="mt-7">
                             <Text
-                                className="mb-3 text-[19px] text-text-secondary-light dark:text-text-secondary-dark"
-                                style={SERIF}
+                                className="mb-3 font-sans-semibold text-[15px] text-text-light dark:text-text-dark"
+                                style={FONT_SEMIBOLD}
                             >
                                 {checkInDateLabel}
                             </Text>
@@ -182,18 +187,18 @@ export default function IntentionDetailScreen() {
                                 delayFactorMs={40}
                                 className="w-full"
                             >
-                                <View className="rounded-card border border-hairline-light bg-surface-light p-5 dark:border-hairline-dark dark:bg-surface-dark">
-                                    <View className="flex-row items-center gap-4">
-                                        <View className="h-16 w-16 items-center justify-center rounded-full border border-hairline-light dark:border-hairline-dark">
-                                            <MaterialIcons name="menu-book" size={26} color={accentColor} />
+                                <View className="rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
+                                    <View className="flex-row items-center gap-3.5">
+                                        <View className="h-12 w-12 items-center justify-center rounded-full bg-surface-2-light dark:bg-background-dark">
+                                            <MaterialIcons name="menu-book" size={22} color={accentColor} />
                                         </View>
                                         <View className="min-w-0 flex-1">
-                                            <Text className="text-[11px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
+                                            <Text className="font-sans-medium text-[11px] uppercase tracking-[1.2px] text-text-secondary-light dark:text-text-secondary-dark">
                                                 Intention setting
                                             </Text>
                                             <Text
-                                                className="mt-1.5 text-[20px] leading-[27px] text-text-light dark:text-text-dark"
-                                                style={SERIF}
+                                                className="mt-1 font-sans-semibold text-[17px] leading-[24px] text-text-light dark:text-text-dark"
+                                                style={FONT_SEMIBOLD}
                                             >
                                                 {latestCheckIn.title}
                                             </Text>
@@ -201,7 +206,7 @@ export default function IntentionDetailScreen() {
                                         <MaterialIcons name="chevron-right" size={22} color={mutedColor} />
                                     </View>
 
-                                    <Text className="mt-4 text-[15px] leading-[24px] text-text-secondary-light dark:text-text-secondary-dark">
+                                    <Text className="mt-3.5 font-sans text-[14px] leading-[22px] text-text-secondary-light dark:text-text-secondary-dark">
                                         {latestCheckIn.summary}
                                     </Text>
                                 </View>
@@ -210,16 +215,16 @@ export default function IntentionDetailScreen() {
                     )}
                 </ScrollView>
 
-                <View className="border-t border-hairline-light px-5 pb-8 pt-5 dark:border-hairline-dark">
+                <View className="px-5 pb-8 pt-4">
                     <Pressable
                         onPress={handleResume}
                         accessibilityRole="button"
                         accessibilityLabel="Resume check-in"
-                        className="h-14 w-full flex-row items-center justify-center rounded-control border border-bone-light active:opacity-80 dark:border-bone-dark"
+                        className="min-h-[52px] w-full flex-row items-center justify-center rounded-control bg-bone-light active:opacity-85 dark:bg-bone-dark"
                     >
                         <Text
-                            className="text-[19px] text-text-light dark:text-text-dark"
-                            style={SERIF}
+                            className="font-sans-semibold text-[16px] text-on-bone-light dark:text-on-bone-dark"
+                            style={FONT_SEMIBOLD}
                         >
                             Resume check-in
                         </Text>
@@ -227,9 +232,17 @@ export default function IntentionDetailScreen() {
                 </View>
 
                 {moreVisible && (
-                    <View className="absolute inset-0 justify-end bg-black/40">
-                        <View className="mx-3 mb-3 overflow-hidden rounded-sheet border border-hairline-light bg-surface-light p-6 dark:border-hairline-dark dark:bg-surface-dark">
-                            <Text className="mb-3 text-[11px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
+                    <View className="absolute inset-0 justify-end bg-black/50">
+                        <Pressable
+                            className="flex-1"
+                            onPress={() => setMoreVisible(false)}
+                            accessibilityLabel="Close intention options"
+                        />
+                        <View className="overflow-hidden rounded-t-[20px] bg-surface-light px-5 pb-8 pt-5 dark:bg-surface-dark">
+                            <Text
+                                className="mb-3 font-sans-medium text-[13px] text-text-muted-light dark:text-text-muted-dark"
+                                style={FONT_MEDIUM}
+                            >
                                 Intention options
                             </Text>
                             <Pressable
@@ -242,9 +255,12 @@ export default function IntentionDetailScreen() {
                                         });
                                     }
                                 }}
-                                className="min-h-12 justify-center border-t border-hairline-light dark:border-hairline-dark"
+                                className="min-h-[52px] justify-center border-t border-background-light dark:border-background-dark"
                             >
-                                <Text className="text-[16px] text-text-light dark:text-text-dark">
+                                <Text
+                                    className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                                    style={FONT_MEDIUM}
+                                >
                                     Refine with Blackrose
                                 </Text>
                             </Pressable>
@@ -258,29 +274,45 @@ export default function IntentionDetailScreen() {
                                         });
                                     }
                                 }}
-                                className="min-h-12 justify-center border-t border-hairline-light dark:border-hairline-dark"
+                                className="min-h-[52px] justify-center border-t border-background-light dark:border-background-dark"
                             >
-                                <Text className="text-[16px] text-text-light dark:text-text-dark">
+                                <Text
+                                    className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                                    style={FONT_MEDIUM}
+                                >
                                     Advanced direct edit
                                 </Text>
                             </Pressable>
                             <Pressable
                                 onPress={handleArchive}
-                                className="min-h-12 justify-center border-t border-hairline-light dark:border-hairline-dark"
+                                className="min-h-[52px] justify-center border-t border-background-light dark:border-background-dark"
                             >
-                                <Text className="text-[16px] text-text-light dark:text-text-dark">Archive</Text>
+                                <Text
+                                    className="font-sans-medium text-[16px] text-text-light dark:text-text-dark"
+                                    style={FONT_MEDIUM}
+                                >
+                                    Archive
+                                </Text>
                             </Pressable>
                             <Pressable
                                 onPress={handleDelete}
-                                className="min-h-12 justify-center border-t border-hairline-light dark:border-hairline-dark"
+                                className="min-h-[52px] justify-center border-t border-background-light dark:border-background-dark"
                             >
-                                <Text className="text-[16px] text-danger-light dark:text-danger-dark">Delete</Text>
+                                <Text
+                                    className="font-sans-medium text-[16px] text-danger-light dark:text-danger-dark"
+                                    style={FONT_MEDIUM}
+                                >
+                                    Delete
+                                </Text>
                             </Pressable>
                             <Pressable
                                 onPress={() => setMoreVisible(false)}
-                                className="min-h-12 justify-center border-t border-hairline-light dark:border-hairline-dark"
+                                className="min-h-[52px] justify-center border-t border-background-light dark:border-background-dark"
                             >
-                                <Text className="text-[16px] text-text-secondary-light dark:text-text-secondary-dark">
+                                <Text
+                                    className="font-sans-medium text-[16px] text-text-secondary-light dark:text-text-secondary-dark"
+                                    style={FONT_MEDIUM}
+                                >
                                     Cancel
                                 </Text>
                             </Pressable>

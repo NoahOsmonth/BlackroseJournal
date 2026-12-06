@@ -1,0 +1,294 @@
+import React, { useEffect } from 'react';
+import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
+import Animated, {
+    interpolateColor,
+    useAnimatedProps,
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+
+import {
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    triggerHaptic,
+} from '@/constants/motion';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/theme/use-color-scheme';
+
+const MORNING_IMG = require('../../assets/today/morning-intention.png');
+const EVENING_IMG = require('../../assets/today/evening-reflection.png');
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const CHECK_PATH = 'M 3.5 8.5 L 6.5 11.5 L 12.5 4.5';
+const CHECK_PATH_LENGTH = 15;
+
+interface TodayRitualCardsProps {
+    onMorningPress: () => void;
+    onEveningPress: () => void;
+    morningCompleted?: boolean;
+    eveningCompleted?: boolean;
+}
+
+interface RitualCardProps {
+    testID: string;
+    accessibilityLabel: string;
+    image: ImageSourcePropType;
+    title: string;
+    subtitle: string;
+    completed: boolean;
+    onPress: () => void;
+    baseSurface: string;
+    pressedSurface: string;
+    textColor: string;
+    subtitleColor: string;
+}
+
+function RitualCard({
+    testID,
+    accessibilityLabel,
+    image,
+    title,
+    subtitle,
+    completed,
+    onPress,
+    baseSurface,
+    pressedSurface,
+    textColor,
+    subtitleColor,
+}: RitualCardProps) {
+    const reducedMotion = useReducedMotion();
+    const scale = useSharedValue(1);
+    const pressProgress = useSharedValue(0);
+    const completionProgress = useSharedValue(completed ? 1 : 0);
+
+    useEffect(() => {
+        completionProgress.value = withTiming(completed ? 1 : 0, {
+            duration: reducedMotion ? 120 : 220,
+            easing: EASE_STANDARD,
+        });
+    }, [completed, completionProgress, reducedMotion]);
+
+    const handlePressIn = () => {
+        if (!reducedMotion) {
+            scale.value = withTiming(0.985, {
+                duration: 80,
+                easing: EASE_STANDARD,
+            });
+        }
+        pressProgress.value = withTiming(1, {
+            duration: 80,
+            easing: EASE_STANDARD,
+        });
+    };
+
+    const handlePressOut = () => {
+        triggerHaptic('light');
+        if (!reducedMotion) {
+            scale.value = withSpring(1, SPRING_DETENT);
+        } else {
+            scale.value = 1;
+        }
+        pressProgress.value = withTiming(0, {
+            duration: 120,
+            easing: EASE_STANDARD,
+        });
+    };
+
+    const cardAnimatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }],
+        backgroundColor: interpolateColor(
+            pressProgress.value,
+            [0, 1],
+            [baseSurface, pressedSurface],
+        ),
+    }));
+
+    const railAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: completionProgress.value * 0.65,
+        transform: [{ scaleY: reducedMotion ? 1 : completionProgress.value }],
+        transformOrigin: 'top',
+    }));
+
+    const badgeAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: completionProgress.value,
+    }));
+
+    const checkAnimatedProps = useAnimatedProps(() => ({
+        strokeDashoffset: reducedMotion
+            ? 0
+            : CHECK_PATH_LENGTH * (1 - completionProgress.value),
+    }));
+
+    const contentAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: 1 - completionProgress.value * 0.38,
+    }));
+
+    return (
+        <Animated.View
+            style={[
+                {
+                    flex: 1,
+                    height: 220,
+                    borderRadius: 14,
+                    overflow: 'hidden',
+                },
+                cardAnimatedStyle,
+            ]}
+        >
+            <Pressable
+                onPress={onPress}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                accessibilityRole="button"
+                accessibilityLabel={accessibilityLabel}
+                accessibilityState={{ selected: completed }}
+                testID={testID}
+                style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 14,
+                }}
+            >
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        {
+                            position: 'absolute',
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: 1.5,
+                            backgroundColor: MOTION_COLORS.ai,
+                        },
+                        railAnimatedStyle,
+                    ]}
+                />
+
+                <Animated.View
+                    pointerEvents="none"
+                    style={[
+                        {
+                            position: 'absolute',
+                            top: 12,
+                            right: 12,
+                            width: 16,
+                            height: 16,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        },
+                        badgeAnimatedStyle,
+                    ]}
+                >
+                    <Svg width={16} height={16} viewBox="0 0 16 16">
+                        <AnimatedPath
+                            d={CHECK_PATH}
+                            fill="none"
+                            stroke={MOTION_COLORS.ink}
+                            strokeWidth={1.75}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeDasharray={CHECK_PATH_LENGTH}
+                            animatedProps={checkAnimatedProps}
+                        />
+                    </Svg>
+                </Animated.View>
+
+                <Animated.View
+                    style={[
+                        {
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        },
+                        contentAnimatedStyle,
+                    ]}
+                >
+                    <Image
+                        source={image}
+                        style={{ width: 88, height: 88, marginBottom: 14 }}
+                        resizeMode="contain"
+                        accessibilityIgnoresInvertColors
+                    />
+                    <Text
+                        style={{
+                            fontSize: 16,
+                            lineHeight: 21,
+                            fontFamily: 'PlusJakartaSansSemiBold',
+                            color: textColor,
+                            textAlign: 'center',
+                        }}
+                    >
+                        {title}
+                    </Text>
+                    <Text
+                        style={{
+                            marginTop: 6,
+                            fontSize: 13,
+                            fontFamily: 'PlusJakartaSansRegular',
+                            color: subtitleColor,
+                            textAlign: 'center',
+                        }}
+                    >
+                        {subtitle}
+                    </Text>
+                </Animated.View>
+            </Pressable>
+        </Animated.View>
+    );
+}
+
+export function TodayRitualCards({
+    onMorningPress,
+    onEveningPress,
+    morningCompleted = false,
+    eveningCompleted = false,
+}: TodayRitualCardsProps) {
+    const isDark = useColorScheme() === 'dark';
+    const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
+    const baseSurface = isDark ? MOTION_COLORS.surface : palette.surface;
+    const pressedSurface = isDark ? MOTION_COLORS.surfacePressed : palette.surface;
+
+    return (
+        <View
+            testID="today-ritual-cards"
+            style={{
+                flexDirection: 'row',
+                marginHorizontal: 12,
+                gap: 4,
+            }}
+        >
+            <RitualCard
+                testID="today-ritual-morning"
+                accessibilityLabel="Morning Intention, Start your day"
+                image={MORNING_IMG}
+                title={'Morning\nIntention'}
+                subtitle="Start your day"
+                completed={morningCompleted}
+                onPress={onMorningPress}
+                baseSurface={baseSurface}
+                pressedSurface={pressedSurface}
+                textColor={palette.text}
+                subtitleColor={palette.text2}
+            />
+
+            <RitualCard
+                testID="today-ritual-evening"
+                accessibilityLabel="Evening Reflection, Reflect and unwind"
+                image={EVENING_IMG}
+                title={'Evening\nReflection'}
+                subtitle="Reflect and unwind"
+                completed={eveningCompleted}
+                onPress={onEveningPress}
+                baseSurface={baseSurface}
+                pressedSurface={pressedSurface}
+                textColor={palette.text}
+                subtitleColor={palette.text2}
+            />
+        </View>
+    );
+}

@@ -16,14 +16,20 @@
  * is positioned against the screen bottom rather than the pencil's tiny slot.
  */
 
+import {
+    EASE_STANDARD,
+    MOTION_COLORS,
+    SPRING_DETENT,
+    SPRING_SETTLE,
+} from '@/constants/motion';
 import { useColorScheme } from '@/hooks/theme/use-color-scheme';
 import { useThemeSettings } from '@/hooks/theme/useThemeSettings';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-    ReduceMotion,
     useAnimatedStyle,
+    useReducedMotion,
     useSharedValue,
     withDelay,
     withSpring,
@@ -58,6 +64,9 @@ interface RadialMenuItemProps {
     isVisible: boolean;
     onNavigate: RadialMenuProps['onNavigate'];
     option: RadialOption;
+    originX: number;
+    originY: number;
+    reducedMotion: boolean;
 }
 
 /** Ordered by likelihood; the first row sits closest to the reading eye-line. */
@@ -89,24 +98,19 @@ const RADIAL_OPTIONS: RadialOption[] = [
     },
 ];
 
-const ITEM_SPRING = {
-    damping: 20,
-    stiffness: 260,
-    mass: 0.7,
-    reduceMotion: ReduceMotion.System,
-};
-const EXIT_TIMING = { duration: 150, reduceMotion: ReduceMotion.System };
-const ENTER_TIMING = { duration: 180, reduceMotion: ReduceMotion.System };
-const STAGGER_MS = 45;
+const SCRIM_COLOR = '#0A0C0A';
+const SCRIM_MAX_OPACITY = 0.76;
+const SCRIM_ENTER_MS = 180;
+const DISMISS_MS = 150;
+const REDUCED_FADE_MS = 120;
+const STAGGER_MS = 24;
 /** How long the exit animation runs before the modal unmounts. */
-const EXIT_MS = 180;
+const EXIT_MS = 160;
 /** Equal-width rows so the stack reads as one menu, not four ragged pills. */
 const ROW_WIDTH = 196;
 const ROW_HEIGHT = 48;
 /** Used until `BottomNav` has measured the dock on the first layout pass. */
 const FALLBACK_ANCHOR_OFFSET = 76;
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 function RadialMenuItem({
     delay,
@@ -114,63 +118,111 @@ function RadialMenuItem({
     isVisible,
     onNavigate,
     option,
+    originX,
+    originY,
+    reducedMotion,
 }: RadialMenuItemProps) {
-    // One value drives the entrance: it slides up out of the anchor, fades in
-    // and settles. A second tracks the press so a tap feels like the dock tabs.
     const progress = useSharedValue(0);
-    const pressScale = useSharedValue(1);
+    const focusScale = useSharedValue(1);
+    const highlightOpacity = useSharedValue(0);
 
     useEffect(() => {
         if (isVisible) {
-            progress.value = withDelay(delay, withSpring(1, ITEM_SPRING));
+            if (reducedMotion) {
+                progress.value = withTiming(1, {
+                    duration: REDUCED_FADE_MS,
+                    easing: EASE_STANDARD,
+                });
+            } else {
+                progress.value = withDelay(delay, withSpring(1, SPRING_SETTLE));
+            }
             return;
         }
 
-        progress.value = withTiming(0, EXIT_TIMING);
-    }, [delay, isVisible, progress]);
+        focusScale.value = 1;
+        highlightOpacity.value = 0;
+        progress.value = withTiming(0, {
+            duration: reducedMotion ? REDUCED_FADE_MS : DISMISS_MS,
+            easing: EASE_STANDARD,
+        });
+    }, [delay, focusScale, highlightOpacity, isVisible, progress, reducedMotion]);
 
-    const animatedStyle = useAnimatedStyle(() => ({
-        opacity: progress.value,
-        transform: [
-            { translateY: (1 - progress.value) * 18 },
-            { scale: (0.92 + progress.value * 0.08) * pressScale.value },
-        ] as const,
+    const setHighlighted = useCallback(
+        (active: boolean) => {
+            highlightOpacity.value = withTiming(active ? 1 : 0, {
+                duration: 120,
+                easing: EASE_STANDARD,
+            });
+            if (!reducedMotion) {
+                focusScale.value = withSpring(active ? 1.06 : 1, SPRING_DETENT);
+            }
+        },
+        [focusScale, highlightOpacity, reducedMotion]
+    );
+
+    const animatedStyle = useAnimatedStyle(() => {
+        if (reducedMotion) {
+            return {
+                opacity: progress.value,
+                transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }] as const,
+            };
+        }
+        return {
+            opacity: progress.value,
+            transform: [
+                { translateX: (1 - progress.value) * originX },
+                { translateY: (1 - progress.value) * originY },
+                { scale: (0.85 + progress.value * 0.15) * focusScale.value },
+            ] as const,
+        };
+    });
+
+    const highlightRingStyle = useAnimatedStyle(() => ({
+        opacity: highlightOpacity.value,
     }));
 
     return (
-        <AnimatedPressable
-            onPress={() => onNavigate(option.route, option.params)}
-            onPressIn={() => {
-                pressScale.value = withSpring(0.97, ITEM_SPRING);
-            }}
-            onPressOut={() => {
-                pressScale.value = withSpring(1, ITEM_SPRING);
-            }}
-            style={[animatedStyle, styles.rowPressable]}
-            accessibilityRole="button"
-            accessibilityLabel={option.label}
-            accessibilityHint={option.hint}
-            hitSlop={4}
-        >
-            {/* Visual row lives on a plain View: AnimatedPressable drops
-                className (same trap the dock tabs hit), which shipped the
-                stack as borderless, transparent, wrapping text. */}
-            <View
-                className="flex-1 flex-row items-center gap-3 rounded-control border border-hairline-light bg-surface-light px-4 dark:border-hairline-dark dark:bg-surface-dark"
-                style={styles.rowSurface}
+        <Animated.View style={[styles.rowPressable, animatedStyle]}>
+            <Pressable
+                onPress={() => onNavigate(option.route, option.params)}
+                onPressIn={() => setHighlighted(true)}
+                onPressOut={() => setHighlighted(false)}
+                onHoverIn={() => setHighlighted(true)}
+                onHoverOut={() => setHighlighted(false)}
+                onFocus={() => setHighlighted(true)}
+                onBlur={() => setHighlighted(false)}
+                style={styles.rowFill}
+                accessibilityRole="button"
+                accessibilityLabel={option.label}
+                accessibilityHint={option.hint}
+                hitSlop={4}
             >
-                <MaterialIcons name={option.icon} size={19} color={iconColor} />
-                <Text
-                    className="text-[15px] leading-[20px] text-text-light dark:text-text-dark"
-                    numberOfLines={1}
-                    // Menu labels never wrap or truncate: the row is sized for
-                    // the longest label.
-                    allowFontScaling={false}
+                <View
+                    className="flex-1 flex-row items-center gap-3 rounded-control border border-hairline-light bg-surface-light px-4 dark:border-hairline-dark dark:bg-surface-dark"
+                    style={styles.rowSurface}
                 >
-                    {option.label}
-                </Text>
-            </View>
-        </AnimatedPressable>
+                    <MaterialIcons name={option.icon} size={19} color={iconColor} />
+                    <Text
+                        className="text-[15px] leading-[20px] text-text-light dark:text-text-dark"
+                        numberOfLines={1}
+                        // Menu labels never wrap or truncate: the row is sized for
+                        // the longest label.
+                        allowFontScaling={false}
+                    >
+                        {option.label}
+                    </Text>
+                    <Animated.View
+                        pointerEvents="none"
+                        style={[StyleSheet.absoluteFill, highlightRingStyle]}
+                    >
+                        <View
+                            className="flex-1 rounded-control"
+                            style={styles.highlightRing}
+                        />
+                    </Animated.View>
+                </View>
+            </Pressable>
+        </Animated.View>
     );
 }
 
@@ -179,6 +231,7 @@ export function RadialMenu({ isVisible, onClose, onNavigate, anchorOffset }: Rad
     // rows collapse instead of vanishing.
     const [mounted, setMounted] = useState(isVisible);
     const backdropOpacity = useSharedValue(0);
+    const reducedMotion = useReducedMotion();
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
     // Touch detail: lifting the finger that opened the menu is retargeted by the
@@ -197,20 +250,26 @@ export function RadialMenu({ isVisible, onClose, onNavigate, anchorOffset }: Rad
         if (isVisible) {
             scrimPressStarted.current = false;
             setMounted(true);
-            backdropOpacity.value = withTiming(1, ENTER_TIMING);
+            backdropOpacity.value = withTiming(SCRIM_MAX_OPACITY, {
+                duration: reducedMotion ? REDUCED_FADE_MS : SCRIM_ENTER_MS,
+                easing: EASE_STANDARD,
+            });
             return;
         }
 
-        backdropOpacity.value = withTiming(0, EXIT_TIMING);
+        backdropOpacity.value = withTiming(0, {
+            duration: reducedMotion ? REDUCED_FADE_MS : DISMISS_MS,
+            easing: EASE_STANDARD,
+        });
         if (!mounted) return;
 
         const timeout = setTimeout(() => {
             setMounted(false);
             // Re-arms the parent's tap handling once the collapse has played.
             onCloseRef.current();
-        }, EXIT_MS);
+        }, reducedMotion ? REDUCED_FADE_MS + 10 : EXIT_MS);
         return () => clearTimeout(timeout);
-    }, [backdropOpacity, isVisible, mounted]);
+    }, [backdropOpacity, isVisible, mounted, reducedMotion]);
 
     const backdropStyle = useAnimatedStyle(() => ({
         opacity: backdropOpacity.value,
@@ -237,10 +296,7 @@ export function RadialMenu({ isVisible, onClose, onNavigate, anchorOffset }: Rad
                 <Animated.View
                     style={[
                         StyleSheet.absoluteFill,
-                        // Dark mode needs a heavier scrim: 45% black barely reads
-                        // over a near-black app, so the timeline stayed legible
-                        // and competed with the menu.
-                        { backgroundColor: isDark ? 'rgba(0, 0, 0, 0.66)' : 'rgba(0, 0, 0, 0.4)' },
+                        { backgroundColor: SCRIM_COLOR },
                         backdropStyle,
                     ]}
                 />
@@ -262,16 +318,22 @@ export function RadialMenu({ isVisible, onClose, onNavigate, anchorOffset }: Rad
                     pointerEvents="box-none"
                     testID="write-actions-anchor"
                 >
-                    {RADIAL_OPTIONS.map((option, index) => (
-                        <RadialMenuItem
-                            key={option.label}
-                            delay={index * STAGGER_MS}
-                            iconColor={iconColor}
-                            isVisible={isVisible}
-                            onNavigate={onNavigate}
-                            option={option}
-                        />
-                    ))}
+                    {RADIAL_OPTIONS.map((option, index) => {
+                        const distanceFromFab = RADIAL_OPTIONS.length - 1 - index;
+                        return (
+                            <RadialMenuItem
+                                key={option.label}
+                                delay={distanceFromFab * STAGGER_MS}
+                                iconColor={iconColor}
+                                isVisible={isVisible}
+                                onNavigate={onNavigate}
+                                option={option}
+                                originX={-20}
+                                originY={24 + distanceFromFab * 18}
+                                reducedMotion={reducedMotion}
+                            />
+                        );
+                    })}
                 </View>
             </View>
         </Modal>
@@ -289,7 +351,14 @@ const styles = StyleSheet.create({
         width: ROW_WIDTH,
         height: ROW_HEIGHT,
     },
+    rowFill: {
+        flex: 1,
+    },
     rowSurface: {
         boxShadow: '0 6px 18px rgba(0, 0, 0, 0.28)',
+    },
+    highlightRing: {
+        borderWidth: 1,
+        borderColor: MOTION_COLORS.primary,
     },
 });

@@ -21,10 +21,11 @@ interface IntentionFormProps {
     isSaving?: boolean;
 }
 
-const SERIF = { fontFamily: 'PlayfairDisplayRegular' };
-const HAIRLINE = 'border-hairline-light dark:border-hairline-dark';
+const FONT_MEDIUM = { fontFamily: 'PlusJakartaSansMedium' };
+const FONT_SEMIBOLD = { fontFamily: 'PlusJakartaSansSemiBold' };
+const SEAM = 'border-background-light dark:border-background-dark';
 
-/** Quiet editor: serif header, hairline field card, muted counter. */
+/** Quiet editor: Plus Jakarta Sans header, borderless surface card, muted counter. */
 export function IntentionForm({
     title,
     submitLabel,
@@ -53,17 +54,17 @@ export function IntentionForm({
 
     return (
         <View className="flex-1 bg-background-light dark:bg-background-dark">
-            <View className="flex-row items-center justify-between px-5 py-4">
+            <View className="min-h-[56px] flex-row items-center justify-between bg-surface-light px-4 py-2 dark:bg-surface-dark">
                 <Pressable
                     onPress={onCancel}
-                    className="-ml-2 min-h-11 min-w-11 items-center justify-center"
+                    className="min-h-11 min-w-11 items-center justify-center"
                     accessibilityLabel="Back"
                 >
-                    <MaterialIcons name="arrow-back" size={26} color={ink} />
+                    <MaterialIcons name="arrow-back" size={24} color={ink} />
                 </Pressable>
                 <Text
-                    className="text-[26px] leading-[34px] text-text-light dark:text-text-dark"
-                    style={SERIF}
+                    className="font-sans-semibold text-[18px] leading-[24px] text-text-light dark:text-text-dark"
+                    style={FONT_SEMIBOLD}
                 >
                     {title}
                 </Text>
@@ -71,39 +72,47 @@ export function IntentionForm({
                     onPress={() => canSubmit && onSubmit(values)}
                     disabled={!canSubmit}
                     accessibilityLabel={submitLabel}
-                    className="min-h-11 items-center justify-center"
+                    className={`min-h-9 items-center justify-center rounded-control px-3.5 ${
+                        canSubmit
+                            ? 'bg-bone-light dark:bg-bone-dark'
+                            : 'bg-surface-2-light dark:bg-background-dark'
+                    }`}
                 >
                     <Text
-                        className={`text-[17px] ${
+                        className={`font-sans-semibold text-[14px] ${
                             canSubmit
-                                ? 'text-text-light underline dark:text-text-dark'
+                                ? 'text-on-bone-light dark:text-on-bone-dark'
                                 : 'text-text-secondary-light dark:text-text-secondary-dark'
                         }`}
+                        style={FONT_SEMIBOLD}
                     >
                         {submitLabel}
                     </Text>
                 </Pressable>
             </View>
 
-            <View className="px-5 pb-10">
+            <View className="px-5 pt-4 pb-10">
                 {areaLabel && (
-                    <View className="items-center py-4">
-                        <View className={`rounded-full border ${HAIRLINE} px-4 py-1.5`}>
-                            <Text className="text-[14px] text-text-secondary-light dark:text-text-secondary-dark">
+                    <View className="items-center pb-4">
+                        <View className="rounded-[6px] bg-surface-light px-3.5 py-1.5 dark:bg-surface-dark">
+                            <Text
+                                className="font-sans-medium text-[13px] text-text-secondary-light dark:text-[#B6B8B4]"
+                                style={FONT_MEDIUM}
+                            >
                                 {areaLabel}
                             </Text>
                         </View>
                     </View>
                 )}
 
-                <View className={`mb-6 overflow-hidden rounded-card border ${HAIRLINE} bg-surface-light dark:bg-surface-dark`}>
-                    <View className={`border-b ${HAIRLINE}`}>
+                <View className="mb-6 overflow-hidden rounded-[14px] bg-surface-light dark:bg-surface-dark">
+                    <View className={`border-b ${SEAM}`}>
                         <TextInput
                             value={values.title}
                             onChangeText={(text) => updateValues({ ...values, title: text })}
                             placeholder="Intention title"
                             placeholderTextColor={quietInk}
-                            className="min-h-14 px-4 py-3 text-[19px] text-text-light dark:text-text-dark"
+                            className="min-h-14 px-4 py-3 font-sans-medium text-[17px] text-text-light dark:text-text-dark"
                             maxLength={80}
                         />
                     </View>
@@ -113,12 +122,12 @@ export function IntentionForm({
                             onChangeText={(text) => updateValues({ ...values, description: text })}
                             placeholder="Describe why this intention matters..."
                             placeholderTextColor={quietInk}
-                            className="h-32 text-[17px] text-text-light dark:text-text-dark"
+                            className="h-32 font-sans text-[15px] text-text-light dark:text-text-dark"
                             multiline
                             maxLength={280}
                         />
                         <View className="absolute bottom-4 right-4">
-                            <Text className="text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
+                            <Text className="font-sans text-[13px] text-text-secondary-light dark:text-text-secondary-dark">
                                 {values.description.length} / 280
                             </Text>
                         </View>

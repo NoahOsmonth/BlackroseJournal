@@ -12,12 +12,21 @@
  * Shared by journal freeform chat and intention chat (one surface, rule 5).
  */
 
-import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import Animated, {
+    cancelAnimation,
+    useAnimatedStyle,
+    useReducedMotion,
+    useSharedValue,
+    withRepeat,
+    withTiming,
+} from 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { ToolStatusColors } from '@/constants/theme';
+import { EASE_CYCLE, EASE_STANDARD, MOTION_COLORS } from '@/constants/motion';
 import type { AgentToolCallSnapshot } from '@/services/ai/agentEvents';
 import type { AgentStatusLine } from '@/features/chat/types';
 import { TypingIndicator } from '@/components/ui/TypingIndicator';
@@ -100,15 +109,99 @@ function statusWord(status: string): string {
     return STATUS_WORDS[status] ?? status;
 }
 
+function WorkingRailMark() {
+    const reducedMotion = useReducedMotion();
+    const opacity = useSharedValue(reducedMotion ? 0.55 : 0.25);
+
+    useEffect(() => {
+        if (reducedMotion) {
+            cancelAnimation(opacity);
+            opacity.value = 0.55;
+            return;
+        }
+        opacity.value = 0.25;
+        opacity.value = withRepeat(
+            withTiming(0.85, { duration: 800, easing: EASE_CYCLE }),
+            -1,
+            true
+        );
+        return () => cancelAnimation(opacity);
+    }, [opacity, reducedMotion]);
+
+    const markStyle = useAnimatedStyle(() => ({
+        opacity: opacity.value,
+    }));
+
+    return (
+        <Animated.View
+            style={[
+                {
+                    width: 1.5,
+                    height: 12,
+                    borderRadius: 1,
+                    backgroundColor: MOTION_COLORS.ai,
+                },
+                markStyle,
+            ]}
+        />
+    );
+}
+
 function ToolRow({ call }: { call: AgentToolCallSnapshot }) {
     const [expanded, setExpanded] = useState(false);
     const isDark = useColorScheme() === 'dark';
+    const reducedMotion = useReducedMotion();
     const iconColor = statusIconColor(call.status, isDark);
     const isRunning = call.status === 'running';
     const showExpand = call.status !== 'running' && Boolean(call.argsPreview || call.resultPreview);
 
+    const railScaleY = useSharedValue(isRunning ? (reducedMotion ? 1 : 0) : 1);
+    const railOpacity = useSharedValue(isRunning ? (reducedMotion ? 0.55 : 1) : 0.22);
+
+    useEffect(() => {
+        if (isRunning) {
+            if (reducedMotion) {
+                railScaleY.value = 1;
+                railOpacity.value = withTiming(0.55, { duration: 120, easing: EASE_STANDARD });
+                return;
+            }
+            railScaleY.value = withTiming(1, { duration: 180, easing: EASE_STANDARD });
+            railOpacity.value = withTiming(1, { duration: 180, easing: EASE_STANDARD });
+            return;
+        }
+        railScaleY.value = 1;
+        railOpacity.value = withTiming(0.22, {
+            duration: reducedMotion ? 120 : 180,
+            easing: EASE_STANDARD,
+        });
+    }, [isRunning, railOpacity, railScaleY, reducedMotion]);
+
+    const railStyle = useAnimatedStyle(() => ({
+        opacity: railOpacity.value,
+        transform: [{ scaleY: railScaleY.value }],
+    }));
+
     return (
-        <View accessibilityLabel={`${call.label}: ${statusWord(call.status)}`}>
+        <View
+            accessibilityLabel={`${call.label}: ${statusWord(call.status)}`}
+            style={{ position: 'relative', paddingLeft: 10 }}
+        >
+            <Animated.View
+                pointerEvents="none"
+                style={[
+                    {
+                        position: 'absolute',
+                        left: 0,
+                        top: 2,
+                        bottom: 2,
+                        width: 1.5,
+                        borderRadius: 1,
+                        backgroundColor: MOTION_COLORS.ai,
+                        transformOrigin: 'top',
+                    },
+                    railStyle,
+                ]}
+            />
             <Pressable
                 disabled={!showExpand}
                 onPress={() => setExpanded((prev) => !prev)}
@@ -116,9 +209,7 @@ function ToolRow({ call }: { call: AgentToolCallSnapshot }) {
                 accessibilityLabel={showExpand ? `Expand ${call.label}` : call.label}
                 className="flex-row items-center gap-2"
             >
-                {isRunning ? (
-                    <ActivityIndicator size="small" color={iconColor} />
-                ) : (
+                {!isRunning && (
                     <MaterialIcons
                         name={statusIconName(call.status)}
                         size={13}
@@ -207,7 +298,7 @@ export function AgentToolActivity({
                 className="flex-row items-center gap-1.5 self-start py-0.5"
             >
                 {isWorking ? (
-                    <ActivityIndicator size="small" color={secondaryColor} />
+                    <WorkingRailMark />
                 ) : (
                     <MaterialIcons name="psychology" size={13} color={secondaryColor} accessibilityElementsHidden />
                 )}

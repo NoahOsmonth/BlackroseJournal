@@ -9,6 +9,7 @@ import { PersonaGenerateInput } from '@/components/personas/PersonaGenerateInput
 import { PersonaGenerateSkeleton } from '@/components/personas/PersonaGenerateSkeleton';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { PERSONA_VOICES, PersonaAvatarKey } from '@/constants/personas';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useNavBack } from '@/hooks/navigation/useNavBack';
 import { usePersonas } from '@/hooks/personas/usePersonas';
@@ -72,7 +73,7 @@ export default function GeneratePersonaScreen() {
     }
 
     if (phase === 'error') {
-        const iconColor = colorScheme === 'dark' ? '#F9FAFB' : '#111827';
+        const iconColor = colorScheme === 'dark' ? BLACKROSE_PALETTE.dark.text : BLACKROSE_PALETTE.light.text;
         return (
             <ScreenContainer edges="all">
                 <View className="flex-1 max-w-md mx-auto w-full items-center justify-center px-6 gap-3">
@@ -80,7 +81,10 @@ export default function GeneratePersonaScreen() {
                         <Pressable onPress={goBack} className="p-2 -ml-2" accessibilityLabel="Back">
                             <MaterialIcons name="arrow-back" size={24} color={iconColor} />
                         </Pressable>
-                        <Text className="text-[26px] leading-[34px] text-text-light dark:text-text-dark" style={{ fontFamily: 'PlayfairDisplayRegular' }}>
+                        <Text
+                            className="font-sans-semibold text-[18px] leading-[24px] text-text-light dark:text-text-dark"
+                            style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                        >
                             Generate persona
                         </Text>
                         <View className="w-10" />

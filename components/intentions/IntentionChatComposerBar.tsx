@@ -66,11 +66,15 @@ export function IntentionChatComposerBar({
                 onPress: onToggleMuted,
             }}
         >
-            {/* This surface has no concept of its own, so the honesty line
-                stays where it has always sat: beside the voice control. */}
-            <View className="flex-row items-center justify-between">
-                <Text className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
-                    Blackrose can make mistakes.
+            <View className="w-full items-center justify-center">
+                <Text
+                    className="text-center text-[11.5px]"
+                    style={{
+                        color: '#6C6D6C',
+                        fontFamily: 'PlusJakartaSansRegular',
+                    }}
+                >
+                    Note: Blackrose can make mistakes
                 </Text>
             </View>
         </ChatComposerBar>
