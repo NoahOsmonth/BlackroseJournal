@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
@@ -61,6 +61,8 @@ export function HistoryEntryCard({ item, onPress }: HistoryEntryCardProps) {
     const moodLabel = item.mood?.trim() || null;
     const moodEmoji = moodLabel ? resolveMoodEmoji(moodLabel) : null;
 
+    const [pressed, setPressed] = useState(false);
+
     const handlePress = () => {
         if (Platform.OS !== 'web') {
             void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -71,15 +73,17 @@ export function HistoryEntryCard({ item, onPress }: HistoryEntryCardProps) {
     return (
         <Pressable
             onPress={handlePress}
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
             accessibilityLabel={`Open ${cleanTitle}`}
             accessibilityRole="button"
-            style={({ pressed }) => ({
+            style={{
                 backgroundColor: '#1E1E20',
                 borderRadius: 14,
                 padding: 16,
                 gap: 10,
                 transform: [{ scale: pressed ? 0.985 : 1 }],
-            })}
+            }}
         >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>

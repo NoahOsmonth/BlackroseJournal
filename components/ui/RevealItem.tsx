@@ -53,6 +53,7 @@ export function RevealItem({
 
 const styles = StyleSheet.create({
     wrapper: {
+        width: '100%',
         backfaceVisibility: 'hidden',
     },
 });

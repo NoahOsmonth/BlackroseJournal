@@ -257,8 +257,9 @@ export function TodayRitualCards({
         <View
             testID="today-ritual-cards"
             style={{
+                width: '100%',
                 flexDirection: 'row',
-                marginHorizontal: 12,
+                paddingHorizontal: 12,
                 gap: 4,
             }}
         >

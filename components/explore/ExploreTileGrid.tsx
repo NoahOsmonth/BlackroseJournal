@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Image,
     ImageSourcePropType,
@@ -41,14 +41,17 @@ export function ExploreTileGrid({
         { id: 'personas', label: 'Personas', icon: PERSONAS_ICON, onPress: onPersonasPress },
         { id: 'ask-rosebud', label: 'Ask Blackrose', icon: ASK_ROSEBUD_ICON, onPress: onAskRosebudPress },
     ];
+    const [pressedId, setPressedId] = useState<string | null>(null);
     const renderTile = (item: ExploreTileItem) => (
         <Pressable
             key={item.id}
             testID={`explore-tile-${item.id}`}
             onPress={item.onPress}
+            onPressIn={() => setPressedId(item.id)}
+            onPressOut={() => setPressedId((curr) => (curr === item.id ? null : curr))}
             accessibilityRole="button"
             accessibilityLabel={item.label}
-            style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+            style={[styles.tile, pressedId === item.id && styles.tilePressed]}
         >
             <Image source={item.icon} style={styles.icon} resizeMode="contain" />
             <Text style={styles.label} numberOfLines={1}>

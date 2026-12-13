@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -7,12 +7,16 @@ interface InsightsAskRowProps {
 }
 
 export function InsightsAskRow({ onPress }: InsightsAskRowProps) {
+    const [pressed, setPressed] = useState(false);
+
     return (
         <Pressable
             onPress={onPress}
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
             accessibilityRole="button"
             accessibilityLabel="Ask about your journal"
-            style={({ pressed }) => ({
+            style={{
                 backgroundColor: '#1E1E20',
                 borderRadius: 14,
                 padding: 16,
@@ -20,7 +24,7 @@ export function InsightsAskRow({ onPress }: InsightsAskRowProps) {
                 alignItems: 'center',
                 gap: 12,
                 opacity: pressed ? 0.85 : 1,
-            })}
+            }}
         >
             <View style={{ flex: 1 }}>
                 <Text

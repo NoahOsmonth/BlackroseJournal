@@ -18,6 +18,7 @@ export function ExploreForYouSection({
     onReadPress,
 }: ExploreForYouSectionProps) {
     const [showListenNotice, setShowListenNotice] = useState(false);
+    const [pressedKey, setPressedKey] = useState<'settings' | 'read' | 'listen' | null>(null);
 
     return (
         <View style={styles.section}>
@@ -26,13 +27,15 @@ export function ExploreForYouSection({
                 <Text style={styles.sectionTitle}>For you</Text>
                 <Pressable
                     onPress={onSettingsPress}
+                    onPressIn={() => setPressedKey('settings')}
+                    onPressOut={() => setPressedKey((c) => (c === 'settings' ? null : c))}
                     accessibilityRole="button"
                     accessibilityLabel="Explore settings"
                     hitSlop={8}
-                    style={({ pressed }) => [
+                    style={[
                         styles.headerSide,
                         styles.settingsButton,
-                        pressed && styles.pressed,
+                        pressedKey === 'settings' && styles.pressed,
                     ]}
                 >
                     <Ionicons
@@ -53,11 +56,13 @@ export function ExploreForYouSection({
                     <Pressable
                         testID="explore-for-you-read"
                         onPress={() => onReadPress(FOR_YOU_TITLE)}
+                        onPressIn={() => setPressedKey('read')}
+                        onPressOut={() => setPressedKey((c) => (c === 'read' ? null : c))}
                         accessibilityRole="button"
                         accessibilityLabel="Read reflection"
-                        style={({ pressed }) => [
+                        style={[
                             styles.readButton,
-                            pressed && styles.pressed,
+                            pressedKey === 'read' && styles.pressed,
                         ]}
                     >
                         <Text style={styles.readLabel}>Read</Text>
@@ -66,11 +71,13 @@ export function ExploreForYouSection({
                     <Pressable
                         testID="explore-for-you-listen"
                         onPress={() => setShowListenNotice((prev) => !prev)}
+                        onPressIn={() => setPressedKey('listen')}
+                        onPressOut={() => setPressedKey((c) => (c === 'listen' ? null : c))}
                         accessibilityRole="button"
                         accessibilityLabel="Listen to reflection"
-                        style={({ pressed }) => [
+                        style={[
                             styles.listenButton,
-                            pressed && styles.pressed,
+                            pressedKey === 'listen' && styles.pressed,
                         ]}
                     >
                         <Ionicons name="lock-closed" size={14} color="#000000" />

@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 
 // Import reanimated FIRST
 import 'react-native-reanimated';
@@ -105,6 +106,7 @@ export default function RootLayout() {
     }
 
     return (
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <GestureHandlerRootView style={{ flex: 1 }}>
             <SkeletonProvider>
                 <AppColorThemeProvider>
@@ -141,5 +143,6 @@ export default function RootLayout() {
                 </AppColorThemeProvider>
             </SkeletonProvider>
         </GestureHandlerRootView>
+        </SafeAreaProvider>
     );
 }

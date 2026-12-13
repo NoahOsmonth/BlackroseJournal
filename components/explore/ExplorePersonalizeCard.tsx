@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface ExplorePersonalizeCardProps {
@@ -11,6 +11,8 @@ export function ExplorePersonalizeCard({
     onCustomizePress,
     onMemoryGraphPress,
 }: ExplorePersonalizeCardProps) {
+    const [pressedKey, setPressedKey] = useState<'customize' | 'memory' | null>(null);
+
     return (
         <View style={styles.wrapper}>
             <View style={styles.card}>
@@ -21,11 +23,13 @@ export function ExplorePersonalizeCard({
                 </Text>
                 <Pressable
                     onPress={onCustomizePress}
+                    onPressIn={() => setPressedKey('customize')}
+                    onPressOut={() => setPressedKey((c) => (c === 'customize' ? null : c))}
                     accessibilityRole="button"
                     accessibilityLabel="Customize recommendations"
-                    style={({ pressed }) => [
+                    style={[
                         styles.customizeButton,
-                        pressed && styles.pressed,
+                        pressedKey === 'customize' && styles.pressed,
                     ]}
                 >
                     <Text style={styles.customizeLabel}>Customize</Text>
@@ -34,11 +38,13 @@ export function ExplorePersonalizeCard({
 
             <Pressable
                 onPress={onMemoryGraphPress}
+                onPressIn={() => setPressedKey('memory')}
+                onPressOut={() => setPressedKey((c) => (c === 'memory' ? null : c))}
                 accessibilityRole="button"
                 accessibilityLabel="Open Memory Graph"
-                style={({ pressed }) => [
+                style={[
                     styles.memoryLink,
-                    pressed && styles.pressed,
+                    pressedKey === 'memory' && styles.pressed,
                 ]}
             >
                 <View style={styles.memoryLinkLeft}>

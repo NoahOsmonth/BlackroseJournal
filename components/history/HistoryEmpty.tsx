@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 interface HistoryEmptyProps {
@@ -8,6 +8,7 @@ interface HistoryEmptyProps {
 }
 
 export function HistoryEmpty({ hasAnyItems, isSearching, onWritePress }: HistoryEmptyProps) {
+    const [writePressed, setWritePressed] = useState(false);
     const title = isSearching
         ? 'Nothing found'
         : hasAnyItems
@@ -53,9 +54,11 @@ export function HistoryEmpty({ hasAnyItems, isSearching, onWritePress }: History
             {!isSearching ? (
                 <Pressable
                     onPress={onWritePress}
+                    onPressIn={() => setWritePressed(true)}
+                    onPressOut={() => setWritePressed(false)}
                     accessibilityRole="button"
                     accessibilityLabel="Write an entry"
-                    style={({ pressed }) => ({
+                    style={{
                         marginTop: 20,
                         minHeight: 44,
                         paddingHorizontal: 24,
@@ -63,8 +66,8 @@ export function HistoryEmpty({ hasAnyItems, isSearching, onWritePress }: History
                         backgroundColor: '#1E1E20',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        opacity: pressed ? 0.8 : 1,
-                    })}
+                        opacity: writePressed ? 0.8 : 1,
+                    }}
                 >
                     <Text
                         style={{
