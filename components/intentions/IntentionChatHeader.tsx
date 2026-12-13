@@ -108,15 +108,7 @@ export function IntentionChatHeader({
             {/* Secondary control row: model picker + thinking toggle, aligned left
                 with uniform compact pill height. */}
             <View className="flex-row items-center justify-start gap-2 px-4 pt-2">
-                <View
-                    className="items-center justify-center bg-surface-2-light"
-                    style={{
-                        height: 28,
-                        borderRadius: 8,
-                        backgroundColor: pillBgColor,
-                        paddingHorizontal: 6,
-                    }}
-                >
+                <View className="min-w-0 flex-shrink">
                     <ModelHeaderControl
                         onPress={onOpenModelPicker}
                         disabled={modelPickerDisabled}

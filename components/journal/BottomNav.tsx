@@ -462,8 +462,8 @@ export function BottomNav({
                 zIndex: 30,
                 backgroundColor: barBg,
                 paddingBottom:
-                    Platform.OS === 'android' && insets.bottom === 0
-                        ? 44
+                    Platform.OS === 'android'
+                        ? Math.max(insets.bottom, 52)
                         : Math.max(insets.bottom, 8),
                 overflow: 'visible',
             }}

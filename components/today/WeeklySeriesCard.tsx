@@ -189,7 +189,7 @@ export function WeeklySeriesCard({
     }));
 
     return (
-        <View style={{ paddingHorizontal: 12, gap: 12 }} testID="weekly-series-section">
+        <View style={{ paddingHorizontal: 16, gap: 12 }} testID="weekly-series-section">
             <Text
                 style={{
                     textAlign: 'center',
@@ -203,9 +203,13 @@ export function WeeklySeriesCard({
             <View
                 testID="weekly-series-card"
                 style={{
-                    borderRadius: 14,
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    borderColor: isDark ? '#24273A' : palette.hairline,
                     backgroundColor: palette.surface,
-                    padding: 20,
+                    paddingHorizontal: 22,
+                    paddingTop: 24,
+                    paddingBottom: 20,
                     alignItems: 'center',
                     gap: 10,
                 }}
@@ -357,6 +361,8 @@ export function WeeklySeriesCard({
                         <Text
                             style={{
                                 fontSize: 13,
+                                lineHeight: 18,
+                                flexShrink: 0,
                                 fontFamily: 'PlusJakartaSansMedium',
                                 color: palette.text2,
                             }}

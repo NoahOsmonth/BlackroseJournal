@@ -44,6 +44,7 @@ interface RitualCardProps {
     onPress: () => void;
     baseSurface: string;
     pressedSurface: string;
+    borderColor: string;
     textColor: string;
     subtitleColor: string;
 }
@@ -58,6 +59,7 @@ function RitualCard({
     onPress,
     baseSurface,
     pressedSurface,
+    borderColor,
     textColor,
     subtitleColor,
 }: RitualCardProps) {
@@ -134,8 +136,10 @@ function RitualCard({
                 style={[
                     {
                         width: '100%',
-                        height: 220,
-                        borderRadius: 14,
+                        minHeight: 228,
+                        borderRadius: 16,
+                        borderWidth: 1,
+                        borderColor,
                         overflow: 'hidden',
                     },
                     cardAnimatedStyle,
@@ -153,6 +157,7 @@ function RitualCard({
                     flex: 1,
                     alignItems: 'center',
                     justifyContent: 'center',
+                    paddingVertical: 20,
                     paddingHorizontal: 14,
                 }}
             >
@@ -211,7 +216,7 @@ function RitualCard({
                 >
                     <Image
                         source={image}
-                        style={{ width: 88, height: 88, marginBottom: 14 }}
+                        style={{ width: 72, height: 72, marginBottom: 14 }}
                         resizeMode="contain"
                         accessibilityIgnoresInvertColors
                     />
@@ -230,6 +235,7 @@ function RitualCard({
                         style={{
                             marginTop: 6,
                             fontSize: 13,
+                            lineHeight: 18,
                             fontFamily: 'PlusJakartaSansRegular',
                             color: subtitleColor,
                             textAlign: 'center',
@@ -254,6 +260,7 @@ export function TodayRitualCards({
     const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
     const baseSurface = isDark ? MOTION_COLORS.surface : palette.surface;
     const pressedSurface = isDark ? MOTION_COLORS.surfacePressed : palette.surface;
+    const borderColor = isDark ? '#24273A' : palette.hairline;
 
     return (
         <View
@@ -261,8 +268,8 @@ export function TodayRitualCards({
             style={{
                 width: '100%',
                 flexDirection: 'row',
-                paddingHorizontal: 12,
-                gap: 4,
+                paddingHorizontal: 16,
+                gap: 10,
             }}
         >
             <RitualCard
@@ -275,6 +282,7 @@ export function TodayRitualCards({
                 onPress={onMorningPress}
                 baseSurface={baseSurface}
                 pressedSurface={pressedSurface}
+                borderColor={borderColor}
                 textColor={palette.text}
                 subtitleColor={palette.text2}
             />
@@ -289,6 +297,7 @@ export function TodayRitualCards({
                 onPress={onEveningPress}
                 baseSurface={baseSurface}
                 pressedSurface={pressedSurface}
+                borderColor={borderColor}
                 textColor={palette.text}
                 subtitleColor={palette.text2}
             />

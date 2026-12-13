@@ -91,50 +91,54 @@ function IntentionCard({
     }));
 
     return (
-        <Animated.View
-            style={[
-                {
-                    flex: 1,
-                    minHeight: 112,
-                    borderRadius: 14,
-                    overflow: 'hidden',
-                },
-                cardAnimatedStyle,
-            ]}
-        >
-            <Pressable
-                onPress={onPress}
-                onPressIn={handlePressIn}
-                onPressOut={handlePressOut}
-                accessibilityRole="button"
-                accessibilityLabel={
-                    item.intention
-                        ? `Open intention ${item.title}`
-                        : `Add intention: ${item.title}`
-                }
-                testID={`intention-card-${item.id}`}
-                style={{
-                    flex: 1,
-                    minHeight: 112,
-                    padding: 16,
-                    justifyContent: 'space-between',
-                }}
+        <View style={{ flex: 1 }}>
+            <Animated.View
+                style={[
+                    {
+                        width: '100%',
+                        minHeight: 112,
+                        borderRadius: 16,
+                        overflow: 'hidden',
+                        borderWidth: 1,
+                        borderColor: '#24273A',
+                    },
+                    cardAnimatedStyle,
+                ]}
             >
-                <Text style={{ fontSize: 22, lineHeight: 26 }}>🎯</Text>
-                <Text
-                    numberOfLines={2}
+                <Pressable
+                    onPress={onPress}
+                    onPressIn={handlePressIn}
+                    onPressOut={handlePressOut}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        item.intention
+                            ? `Open intention ${item.title}`
+                            : `Add intention: ${item.title}`
+                    }
+                    testID={`intention-card-${item.id}`}
                     style={{
-                        marginTop: 12,
-                        fontSize: 15,
-                        lineHeight: 20,
-                        fontFamily: 'PlusJakartaSansMedium',
-                        color: textColor,
+                        flex: 1,
+                        minHeight: 112,
+                        padding: 16,
+                        justifyContent: 'space-between',
                     }}
                 >
-                    {item.title}
-                </Text>
-            </Pressable>
-        </Animated.View>
+                    <Text style={{ fontSize: 22, lineHeight: 26 }}>🎯</Text>
+                    <Text
+                        numberOfLines={2}
+                        style={{
+                            marginTop: 12,
+                            fontSize: 15,
+                            lineHeight: 20,
+                            fontFamily: 'PlusJakartaSansMedium',
+                            color: textColor,
+                        }}
+                    >
+                        {item.title}
+                    </Text>
+                </Pressable>
+            </Animated.View>
+        </View>
     );
 }
 
@@ -213,69 +217,71 @@ export function MyIntentionsSection({
 
     return (
         <Animated.View
-            style={[{ paddingHorizontal: 12, gap: 12 }, cardsExitStyle]}
+            style={[{ width: '100%' }, cardsExitStyle]}
             pointerEvents={isDismissing ? 'none' : 'auto'}
             testID="my-intentions-section"
         >
-            <View
-                style={{
-                    height: 24,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    position: 'relative',
-                }}
-            >
-                <Text
+            <View style={{ width: '100%', paddingHorizontal: 16, gap: 12 }}>
+                <View
                     style={{
-                        fontSize: 14,
-                        fontFamily: 'PlusJakartaSansMedium',
-                        color: palette.textMuted,
-                        textAlign: 'center',
-                    }}
-                >
-                    My intentions
-                </Text>
-
-                <Pressable
-                    onPress={handleHide}
-                    hitSlop={10}
-                    accessibilityRole="button"
-                    accessibilityLabel="Hide my intentions"
-                    testID="my-intentions-hide-button"
-                    style={{
-                        position: 'absolute',
-                        right: 4,
-                        top: 0,
-                        bottom: 0,
+                        height: 24,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        paddingHorizontal: 4,
+                        position: 'relative',
                     }}
                 >
-                    <Ionicons name="close" size={18} color={closeColor} />
-                </Pressable>
-            </View>
-            <View style={{ gap: 8 }}>
-                {rows.map((row, rowIndex) => (
-                    <View
-                        key={`row-${rowIndex}`}
-                        style={{ flexDirection: 'row', gap: 8 }}
+                    <Text
+                        style={{
+                            fontSize: 14,
+                            fontFamily: 'PlusJakartaSansMedium',
+                            color: palette.textMuted,
+                            textAlign: 'center',
+                        }}
                     >
-                        {row.map((item) => (
-                            <IntentionCard
-                                key={item.id}
-                                item={item}
-                                onPress={() =>
-                                    item.intention ? onSelect(item.intention) : onAdd()
-                                }
-                                baseSurface={baseSurface}
-                                pressedSurface={pressedSurface}
-                                textColor={palette.text}
-                            />
-                        ))}
-                        {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
-                    </View>
-                ))}
+                        My intentions
+                    </Text>
+
+                    <Pressable
+                        onPress={handleHide}
+                        hitSlop={10}
+                        accessibilityRole="button"
+                        accessibilityLabel="Hide my intentions"
+                        testID="my-intentions-hide-button"
+                        style={{
+                            position: 'absolute',
+                            right: 4,
+                            top: 0,
+                            bottom: 0,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            paddingHorizontal: 4,
+                        }}
+                    >
+                        <Ionicons name="close" size={18} color={closeColor} />
+                    </Pressable>
+                </View>
+                <View style={{ gap: 8 }}>
+                    {rows.map((row, rowIndex) => (
+                        <View
+                            key={`row-${rowIndex}`}
+                            style={{ flexDirection: 'row', gap: 8 }}
+                        >
+                            {row.map((item) => (
+                                <IntentionCard
+                                    key={item.id}
+                                    item={item}
+                                    onPress={() =>
+                                        item.intention ? onSelect(item.intention) : onAdd()
+                                    }
+                                    baseSurface={baseSurface}
+                                    pressedSurface={pressedSurface}
+                                    textColor={palette.text}
+                                />
+                            ))}
+                            {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
+                        </View>
+                    ))}
+                </View>
             </View>
         </Animated.View>
     );

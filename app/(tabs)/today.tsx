@@ -7,7 +7,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -196,7 +196,13 @@ export default function TodayScreen() {
                         className="flex-1"
                         contentContainerStyle={{
                             paddingTop: 4,
-                            paddingBottom: 112 + insets.bottom,
+                            paddingBottom:
+                                60 +
+                                14 +
+                                (Platform.OS === 'android'
+                                    ? Math.max(insets.bottom, 52)
+                                    : Math.max(insets.bottom, 8)) +
+                                28,
                         }}
                         showsVerticalScrollIndicator={false}
                         onScroll={onScroll}
