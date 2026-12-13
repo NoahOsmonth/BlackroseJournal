@@ -11,6 +11,7 @@ import { EntryReflectionSkeleton } from '@/components/entries/EntryReflectionSke
 import { FinishBackgroundBanner } from '@/components/entries/FinishBackgroundBanner';
 import { FeedbackCommentModal } from '@/components/intentions/FeedbackCommentModal';
 import { RoseMark } from '@/components/ui/RoseMark';
+import { StreamingText } from '@/components/ui/StreamingText';
 import {
     EASE_STANDARD,
     MOTION_COLORS,
@@ -164,6 +165,11 @@ export default function EntryReflectionScreen() {
     }, [params.entryId]);
 
     const { data, isLoading, error, refresh } = useEntryReflection(entryId);
+    const [reflectionStreamDone, setReflectionStreamDone] = useState(false);
+
+    useEffect(() => {
+        setReflectionStreamDone(false);
+    }, [data?.reflection]);
 
     // When the background analysis lands, refresh the reflection so the
     // entry's analysis-backed content (and any regenerated reflection) shows.
@@ -270,9 +276,14 @@ export default function EntryReflectionScreen() {
 
                                     <View className="mt-4 h-px bg-background-light dark:bg-background-dark" />
 
-                                    <Text className="mt-4 font-sans text-[17px] leading-[27px] text-text-light dark:text-text-dark">
-                                        {data.reflection}
-                                    </Text>
+                                    <StreamingText
+                                        text={data.reflection}
+                                        charIntervalMs={20}
+                                        testID="reflection-streaming-text"
+                                        cursorTestID="reflection-streaming-cursor"
+                                        onComplete={() => setReflectionStreamDone(true)}
+                                        className="mt-4 font-sans text-[17px] leading-[27px] text-text-light dark:text-text-dark"
+                                    />
                                 </View>
                             </UnmaskBlock>
 
@@ -323,9 +334,15 @@ export default function EntryReflectionScreen() {
                                             Key insight
                                         </Text>
                                         <View className="rounded-[14px] bg-surface-light p-5 dark:bg-surface-dark">
-                                            <Text className="font-sans text-[15px] leading-[24px] text-text-light dark:text-text-dark">
-                                                {data.keyInsight}
-                                            </Text>
+                                            <StreamingText
+                                                text={data.keyInsight}
+                                                active={reflectionStreamDone}
+                                                charIntervalMs={42}
+                                                charsPerTick={1}
+                                                testID="key-insight-streaming-text"
+                                                cursorTestID="key-insight-streaming-cursor"
+                                                className="font-sans text-[15px] leading-[24px] text-text-light dark:text-text-dark"
+                                            />
                                         </View>
                                     </View>
                                 </UnmaskBlock>

@@ -6,7 +6,7 @@
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
     cancelAnimation,
@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StreamingText } from '@/components/ui/StreamingText';
 import {
     EASE_CYCLE,
     EASE_STANDARD,
@@ -37,7 +38,6 @@ type StreakHaikuParams = {
 };
 
 const HAIKU_LINE_HEIGHT = 30;
-const HAIKU_LINE_DELAYS = [0, 340, 680] as const;
 
 function HaikuBaselineRule({
     index,
@@ -92,50 +92,33 @@ function HaikuBaselineRule({
 function HaikuRevealLine({
     text,
     index,
+    active,
+    showCursor,
     reducedMotion,
+    onComplete,
 }: {
     text: string;
     index: number;
+    active: boolean;
+    showCursor: boolean;
     reducedMotion: boolean;
+    onComplete: () => void;
 }) {
-    const translateY = useSharedValue(reducedMotion ? 0 : 14);
-    const opacity = useSharedValue(0);
-
-    useEffect(() => {
-        if (reducedMotion) {
-            translateY.value = 0;
-            opacity.value = 0;
-            opacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
-        } else {
-            const delay = HAIKU_LINE_DELAYS[index] ?? index * 340;
-            translateY.value = 14;
-            opacity.value = 0;
-            translateY.value = withDelay(
-                delay,
-                withTiming(0, { duration: 260, easing: EASE_STANDARD })
-            );
-            opacity.value = withDelay(
-                delay,
-                withTiming(1, { duration: 260, easing: EASE_STANDARD })
-            );
-        }
-    }, [index, opacity, reducedMotion, text, translateY]);
-
-    const animatedStyle = useAnimatedStyle(() => ({
-        opacity: Math.min(1, Math.max(0, opacity.value)),
-        transform: [{ translateY: translateY.value }],
-    }));
-
     return (
         <View style={styles.haikuLineMask}>
-            <Animated.View style={animatedStyle}>
-                <Text
-                    className="text-[18px] leading-[30px] text-text-light dark:text-text-dark"
-                    style={{ fontFamily: 'PlusJakartaSansMedium' }}
-                >
-                    {text}
-                </Text>
-            </Animated.View>
+            <StreamingText
+                text={text}
+                active={active}
+                charIntervalMs={52}
+                charsPerTick={1}
+                reducedMotion={reducedMotion}
+                showCursor={showCursor}
+                testID={`haiku-streaming-line-${index}`}
+                cursorTestID={showCursor ? 'haiku-streaming-cursor' : undefined}
+                onComplete={onComplete}
+                className="text-[18px] leading-[30px] text-text-light dark:text-text-dark"
+                style={{ fontFamily: 'PlusJakartaSansMedium' }}
+            />
         </View>
     );
 }
@@ -152,6 +135,12 @@ export default function StreakHaikuScreen() {
 
     const { streakCount, lines, isLoading, error } = useStreakHaiku(entryId);
     const reducedMotion = Boolean(useReducedMotion());
+    const [activeLineIndex, setActiveLineIndex] = useState(0);
+    const haikuSignature = lines ? lines.join('\n') : '';
+
+    useEffect(() => {
+        setActiveLineIndex(0);
+    }, [haikuSignature]);
 
     const flameScale = useSharedValue(reducedMotion ? 1 : 0.92);
     const flameOpacity = useSharedValue(reducedMotion ? 0 : 1);
@@ -293,7 +282,14 @@ export default function StreakHaikuScreen() {
                                                 key={`haiku-line-${index}`}
                                                 text={line}
                                                 index={index}
+                                                active={index <= activeLineIndex}
+                                                showCursor={index === activeLineIndex}
                                                 reducedMotion={reducedMotion}
+                                                onComplete={() => {
+                                                    setActiveLineIndex((curr) =>
+                                                        curr === index ? index + 1 : curr
+                                                    );
+                                                }}
                                             />
                                         ))}
                                 </View>

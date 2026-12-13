@@ -14,7 +14,8 @@
     "test": "npm run test:run",
     "test:run": "jest --runInBand",
     "test:run:verbose": "npm run test:run -- --verbose",
-    "check:design": "node scripts/check-design-limits.js"
+    "check:design": "node scripts/check-design-limits.js",
+    "check:streaming": "jest --runInBand __tests__/streamingAnimationGate.test.ts __tests__/streamingRevealRegression.test.tsx"
   },
   "dependencies": {
     "@expo-google-fonts/playfair-display": "^0.2.3",
