@@ -290,13 +290,17 @@ export function WeeklySeriesCard({
                         }
                         testID="weekly-series-bookmark"
                         style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 6,
                             paddingVertical: 4,
                             paddingHorizontal: 8,
                         }}
                     >
+                        <View
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 6,
+                            }}
+                        >
                         <Animated.View
                             style={[
                                 {
@@ -359,6 +363,7 @@ export function WeeklySeriesCard({
                         >
                             {bookmarked ? 'Bookmarked' : 'Add bookmark'}
                         </Text>
+                        </View>
                     </Pressable>
                 </View>
             </View>

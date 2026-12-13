@@ -21,7 +21,7 @@ import {
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import Animated, {
     useAnimatedProps,
     useAnimatedStyle,
@@ -461,7 +461,10 @@ export function BottomNav({
                 right: 0,
                 zIndex: 30,
                 backgroundColor: barBg,
-                paddingBottom: Math.max(insets.bottom, 8),
+                paddingBottom:
+                    Platform.OS === 'android' && insets.bottom === 0
+                        ? 44
+                        : Math.max(insets.bottom, 8),
                 overflow: 'visible',
             }}
             onLayout={(event) => handleDockLayout(event.nativeEvent.layout.height)}

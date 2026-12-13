@@ -157,13 +157,12 @@ function ContextReadout({ props }: { readonly props: GenerationSettingsSectionPr
                     onPress={refreshContext}
                     accessibilityRole="button"
                     accessibilityLabel="Check memory size again"
-                    style={({ pressed }) => ({
+                    style={{
                         borderRadius: 10,
                         backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
                         paddingHorizontal: 14,
                         paddingVertical: 9,
-                        opacity: pressed ? 0.72 : 1,
-                    })}
+                    }}
                 >
                     <Text
                         style={{
@@ -239,15 +238,14 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
                                     accessibilityRole="button"
                                     accessibilityState={{ selected: active }}
                                     accessibilityLabel={`Use ${preset.label} writing style`}
-                                    style={({ pressed }) => ({
+                                    style={{
                                         borderRadius: 10,
                                         backgroundColor: active
                                             ? ROSEBUD_SETTINGS_COLORS.ctaFill
                                             : ROSEBUD_SETTINGS_COLORS.canvas,
                                         paddingHorizontal: 14,
                                         paddingVertical: 10,
-                                        opacity: pressed ? 0.8 : 1,
-                                    })}
+                                    }}
                                 >
                                     <Text
                                         style={{
@@ -296,13 +294,13 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
                     accessibilityRole="button"
                     accessibilityState={{ disabled: isLoading }}
                     accessibilityLabel="Reset writing style settings"
-                    style={({ pressed }) => ({
+                    style={{
                         minHeight: 52,
                         paddingHorizontal: 16,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        opacity: isLoading ? 0.5 : pressed ? 0.72 : 1,
-                    })}
+                        opacity: isLoading ? 0.5 : 1,
+                    }}
                 >
                     <Text
                         style={{

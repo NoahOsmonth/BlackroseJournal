@@ -129,17 +129,18 @@ function RitualCard({
     }));
 
     return (
-        <Animated.View
-            style={[
-                {
-                    flex: 1,
-                    height: 220,
-                    borderRadius: 14,
-                    overflow: 'hidden',
-                },
-                cardAnimatedStyle,
-            ]}
-        >
+        <View style={{ flex: 1 }}>
+            <Animated.View
+                style={[
+                    {
+                        width: '100%',
+                        height: 220,
+                        borderRadius: 14,
+                        overflow: 'hidden',
+                    },
+                    cardAnimatedStyle,
+                ]}
+            >
             <Pressable
                 onPress={onPress}
                 onPressIn={handlePressIn}
@@ -238,7 +239,8 @@ function RitualCard({
                     </Text>
                 </Animated.View>
             </Pressable>
-        </Animated.View>
+            </Animated.View>
+        </View>
     );
 }
 

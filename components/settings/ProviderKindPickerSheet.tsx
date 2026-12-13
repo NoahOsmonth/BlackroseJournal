@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,14 +29,18 @@ function OptionRow({
     readonly selected: boolean;
     readonly onPress: () => void;
 }) {
+    const [pressed, setPressed] = useState(false);
+
     return (
         <Pressable
             onPress={onPress}
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
             accessibilityRole="button"
             accessibilityLabel={`Add ${option.label} as the AI service`}
             accessibilityState={{ selected }}
             testID={`provider-kind-${option.kind}`}
-            style={({ pressed }) => ({
+            style={{
                 minHeight: 64,
                 paddingHorizontal: 16,
                 paddingVertical: 14,
@@ -44,7 +48,7 @@ function OptionRow({
                 alignItems: 'center',
                 gap: 12,
                 opacity: pressed ? 0.72 : 1,
-            })}
+            }}
         >
             <Ionicons
                 name={KIND_ICONS[option.kind]}
@@ -178,14 +182,13 @@ export function ProviderKindPickerSheet({
 
                     <Pressable
                         onPress={onClose}
-                        style={({ pressed }) => ({
+                        style={{
                             minHeight: 52,
                             alignItems: 'center',
                             justifyContent: 'center',
                             paddingTop: 12,
                             paddingBottom: Math.max(insets.bottom, 12),
-                            opacity: pressed ? 0.72 : 1,
-                        })}
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel="Cancel adding a service"
                     >

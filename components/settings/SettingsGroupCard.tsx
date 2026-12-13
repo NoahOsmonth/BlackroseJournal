@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, Switch, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -69,20 +69,24 @@ export function SettingsGroupRow({
     onPress,
     testID,
 }: SettingsGroupRowProps) {
+    const [pressed, setPressed] = useState(false);
+
     return (
         <Pressable
             testID={testID}
             onPress={onPress}
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
             accessibilityRole="button"
             accessibilityLabel={value ? `${label}, ${value}` : label}
-            style={({ pressed }) => ({
+            style={{
                 minHeight: 56,
                 paddingHorizontal: 16,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 opacity: pressed ? 0.72 : 1,
-            })}
+            }}
         >
             <Text
                 numberOfLines={1}
@@ -181,6 +185,8 @@ interface SettingsPromoCardProps {
 }
 
 export function SettingsPromoCard({ onPress }: SettingsPromoCardProps) {
+    const [pressed, setPressed] = useState(false);
+
     return (
         <View
             testID="settings-promo-card"
@@ -211,9 +217,11 @@ export function SettingsPromoCard({ onPress }: SettingsPromoCardProps) {
             </Text>
             <Pressable
                 onPress={onPress}
+                onPressIn={() => setPressed(true)}
+                onPressOut={() => setPressed(false)}
                 accessibilityRole="button"
                 accessibilityLabel="Customize AI & Models"
-                style={({ pressed }) => ({
+                style={{
                     width: '100%',
                     height: 42,
                     borderRadius: 10,
@@ -221,7 +229,7 @@ export function SettingsPromoCard({ onPress }: SettingsPromoCardProps) {
                     alignItems: 'center',
                     justifyContent: 'center',
                     opacity: pressed ? 0.85 : 1,
-                })}
+                }}
             >
                 <Text
                     style={{
@@ -246,6 +254,7 @@ export function SettingsRitualTilePair({
     onMorningPress,
     onEveningPress,
 }: SettingsRitualTilePairProps) {
+    const [pressedKey, setPressedKey] = useState<string | null>(null);
     const tiles = [
         { key: 'morning', label: 'Morning Intention', source: MORNING_ICON, onPress: onMorningPress },
         { key: 'evening', label: 'Evening Reflection', source: EVENING_ICON, onPress: onEveningPress },
@@ -261,17 +270,19 @@ export function SettingsRitualTilePair({
                     <Pressable
                         testID={`settings-ritual-${tile.key}`}
                         onPress={tile.onPress}
+                        onPressIn={() => setPressedKey(tile.key)}
+                        onPressOut={() => setPressedKey(null)}
                         accessibilityRole="button"
                         accessibilityLabel={tile.label}
-                        style={({ pressed }) => ({
+                        style={{
                             flex: 1,
                             height: 114,
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: 10,
                             paddingHorizontal: 10,
-                            opacity: pressed ? 0.72 : 1,
-                        })}
+                            opacity: pressedKey === tile.key ? 0.72 : 1,
+                        }}
                     >
                         <Image
                             source={tile.source}
