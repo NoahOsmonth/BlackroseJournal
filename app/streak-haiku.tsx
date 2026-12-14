@@ -78,14 +78,17 @@ function HaikuBaselineRule({
     }));
 
     return (
-        <Animated.View
+        <View
             pointerEvents="none"
             style={[
                 styles.baselineRule,
                 { top: index * HAIKU_LINE_HEIGHT + 24 },
-                animatedStyle,
             ]}
-        />
+        >
+            <Animated.View style={animatedStyle}>
+                <View style={{ flex: 1, height: 1 }} />
+            </Animated.View>
+        </View>
     );
 }
 
@@ -109,7 +112,7 @@ function HaikuRevealLine({
             <StreamingText
                 text={text}
                 active={active}
-                charIntervalMs={52}
+                charIntervalMs={26}
                 charsPerTick={1}
                 reducedMotion={reducedMotion}
                 showCursor={showCursor}

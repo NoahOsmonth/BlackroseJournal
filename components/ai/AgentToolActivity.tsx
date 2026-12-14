@@ -133,17 +133,16 @@ function WorkingRailMark() {
     }));
 
     return (
-        <Animated.View
-            style={[
-                {
+        <Animated.View style={markStyle}>
+            <View
+                style={{
                     width: 1.5,
                     height: 12,
                     borderRadius: 1,
                     backgroundColor: MOTION_COLORS.ai,
-                },
-                markStyle,
-            ]}
-        />
+                }}
+            />
+        </Animated.View>
     );
 }
 
@@ -186,22 +185,27 @@ function ToolRow({ call }: { call: AgentToolCallSnapshot }) {
             accessibilityLabel={`${call.label}: ${statusWord(call.status)}`}
             style={{ position: 'relative', paddingLeft: 10 }}
         >
-            <Animated.View
+            <View
                 pointerEvents="none"
-                style={[
-                    {
-                        position: 'absolute',
-                        left: 0,
-                        top: 2,
-                        bottom: 2,
-                        width: 1.5,
-                        borderRadius: 1,
-                        backgroundColor: MOTION_COLORS.ai,
-                        transformOrigin: 'top',
-                    },
-                    railStyle,
-                ]}
-            />
+                style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 2,
+                    bottom: 2,
+                    width: 1.5,
+                }}
+            >
+                <Animated.View style={railStyle}>
+                    <View
+                        style={{
+                            width: 1.5,
+                            height: '100%',
+                            borderRadius: 1,
+                            backgroundColor: MOTION_COLORS.ai,
+                        }}
+                    />
+                </Animated.View>
+            </View>
             <Pressable
                 disabled={!showExpand}
                 onPress={() => setExpanded((prev) => !prev)}

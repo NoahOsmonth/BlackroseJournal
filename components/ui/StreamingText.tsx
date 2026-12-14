@@ -21,7 +21,7 @@ export interface StreamingTextProps {
 }
 
 export const STREAMING_CURSOR_GLYPH = '▍';
-export const DEFAULT_CHAR_INTERVAL_MS = 40;
+export const DEFAULT_CHAR_INTERVAL_MS = 22;
 
 export function resolveStreamingStep(_textLength: number, charsPerTick?: number): number {
     if (typeof charsPerTick === 'number' && charsPerTick >= 1) {

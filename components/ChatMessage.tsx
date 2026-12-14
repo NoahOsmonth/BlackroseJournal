@@ -247,27 +247,34 @@ function ChatMessageComponent({
   );
 
   return (
-    <Animated.View style={[{ width: '100%', position: 'relative' }, enterStyle]}>
-      {isAi ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
+    <View style={{ width: '100%', position: 'relative' }}>
+      <Animated.View style={enterStyle}>
+        {isAi ? (
+          <View
+            pointerEvents="none"
+            style={{
               position: 'absolute',
               left: -8,
               top: 2,
               bottom: 2,
               width: 1.5,
-              borderRadius: 1,
-              backgroundColor: MOTION_COLORS.ai,
-              transformOrigin: 'top',
-            },
-            railStyle,
-          ]}
-        />
-      ) : null}
-      <View className={`w-full ${isReadOnly ? 'opacity-80' : ''}`}>{body}</View>
-    </Animated.View>
+            }}
+          >
+            <Animated.View style={railStyle}>
+              <View
+                style={{
+                  width: 1.5,
+                  height: '100%',
+                  borderRadius: 1,
+                  backgroundColor: MOTION_COLORS.ai,
+                }}
+              />
+            </Animated.View>
+          </View>
+        ) : null}
+        <View className={`w-full ${isReadOnly ? 'opacity-80' : ''}`}>{body}</View>
+      </Animated.View>
+    </View>
   );
 }
 

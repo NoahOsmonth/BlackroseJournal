@@ -81,8 +81,16 @@ export function AnimatedSwitch({
             {...accessibilityProps}
         >
             <View style={styles.trackContainer}>
-                <Animated.View style={[styles.track, animatedTrackStyle]} />
-                <Animated.View style={[styles.thumb, animatedThumbStyle, { backgroundColor: thumbColor }]} />
+                <View style={styles.track}>
+                    <Animated.View style={animatedTrackStyle}>
+                        <View style={{ width: 52, height: 30, borderRadius: 15 }} />
+                    </Animated.View>
+                </View>
+                <View style={{ position: 'absolute', top: 3, left: 3 }}>
+                    <Animated.View style={animatedThumbStyle}>
+                        <View style={[styles.thumbInner, { backgroundColor: thumbColor }]} />
+                    </Animated.View>
+                </View>
             </View>
         </Pressable>
     );
@@ -98,11 +106,9 @@ const styles = StyleSheet.create({
     track: {
         ...StyleSheet.absoluteFillObject,
         borderRadius: 15,
+        overflow: 'hidden',
     },
-    thumb: {
-        position: 'absolute',
-        top: 3,
-        left: 3,
+    thumbInner: {
         width: 24,
         height: 24,
         borderRadius: 12,

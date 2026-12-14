@@ -128,7 +128,7 @@ export function ProviderAdvancedFields({
                     <Pressable
                         onPress={handleAddManualModel}
                         disabled={addDisabled}
-                        style={({ pressed }) => ({
+                        style={{
                             height: 46,
                             paddingHorizontal: 16,
                             alignItems: 'center',
@@ -137,8 +137,8 @@ export function ProviderAdvancedFields({
                             borderWidth: 1,
                             borderColor: ROSEBUD_SETTINGS_COLORS.border,
                             backgroundColor: 'transparent',
-                            opacity: addDisabled ? 0.45 : pressed ? 0.72 : 1,
-                        })}
+                            opacity: addDisabled ? 0.45 : 1,
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel="Add option by name"
                         accessibilityState={{ disabled: addDisabled }}

@@ -316,7 +316,6 @@ export function MemoryHubScreen() {
                                                         className="h-12 items-center justify-center"
                                                         accessibilityRole="button"
                                                         accessibilityLabel={`Show ${remaining} more memories`}
-                                                        style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
                                                     >
                                                         <Text className="text-sm text-text-secondary-light dark:text-text-secondary-dark">
                                                             Show more · {remaining} left
@@ -335,7 +334,6 @@ export function MemoryHubScreen() {
                                             accessibilityRole="button"
                                             accessibilityLabel="Open the memory map"
                                             hitSlop={6}
-                                            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
                                         >
                                             <Text
                                                 className="text-[17px] text-text-light underline dark:text-text-dark"

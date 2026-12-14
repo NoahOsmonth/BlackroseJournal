@@ -204,13 +204,12 @@ export default function EntriesScreen() {
                         hitSlop={10}
                         accessibilityRole="button"
                         accessibilityLabel="Previous week"
-                        style={({ pressed }) => ({
+                        style={{
                             width: 32,
                             height: 32,
                             alignItems: 'center',
                             justifyContent: 'center',
-                            opacity: pressed ? 0.65 : 1,
-                        })}
+                        }}
                     >
                         <Ionicons name="chevron-back" size={18} color="#878887" />
                     </Pressable>
@@ -235,13 +234,13 @@ export default function EntriesScreen() {
                             hitSlop={10}
                             accessibilityRole="button"
                             accessibilityLabel="Next week"
-                            style={({ pressed }) => ({
+                            style={{
                                 width: 32,
                                 height: 32,
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                opacity: weekOffset >= 0 ? 0.3 : pressed ? 0.65 : 1,
-                            })}
+                                opacity: weekOffset >= 0 ? 0.3 : 1,
+                            }}
                         >
                             <Ionicons name="chevron-forward" size={18} color="#878887" />
                         </Pressable>
@@ -251,13 +250,12 @@ export default function EntriesScreen() {
                             hitSlop={10}
                             accessibilityRole="button"
                             accessibilityLabel="Search entries"
-                            style={({ pressed }) => ({
+                            style={{
                                 width: 32,
                                 height: 32,
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                opacity: pressed ? 0.65 : 1,
-                            })}
+                            }}
                         >
                             <Ionicons
                                 name={searchOpen ? 'close' : 'search-outline'}

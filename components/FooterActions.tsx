@@ -163,128 +163,131 @@ export function FooterActions({
         <View style={{ gap: 12 }}>
             {isSaving ? (
                 <View style={{ height: 1.5, width: '100%', overflow: 'hidden' }}>
-                    <Animated.View
-                        style={[
-                            {
+                    <Animated.View style={savingHairlineStyle}>
+                        <View
+                            style={{
                                 height: 1.5,
                                 width: '100%',
                                 backgroundColor: MOTION_COLORS.primary,
-                                transformOrigin: 'left',
-                            },
-                            savingHairlineStyle,
-                        ]}
-                    />
+                            }}
+                        />
+                    </Animated.View>
                 </View>
             ) : null}
 
             <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Animated.View style={[{ flex: 1 }, finishWrapStyle]}>
-                    <Pressable
-                        onPress={onFinishEntry}
-                        onPressIn={handleFinishPressIn}
-                        onPressOut={handleFinishPressOut}
-                        disabled={finishEntryDisabled}
-                        accessibilityRole="button"
-                        accessibilityLabel={isSaving ? 'Finishing entry' : 'Finish entry'}
-                        style={{
-                            height: 46,
-                            borderRadius: 10,
-                            borderWidth: 1,
-                            borderColor: outlineBorderColor,
-                            backgroundColor: 'transparent',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 8,
-                            opacity: finishEntryDisabled && !isSaving ? 0.45 : 1,
-                        }}
-                    >
-                        {isSaving ? (
-                            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                                <LoadingBar size="sm" tone="primary" accessibilityLabel="Finishing entry animation" />
+                <View style={{ flex: 1 }}>
+                    <Animated.View style={finishWrapStyle}>
+                        <Pressable
+                            onPress={onFinishEntry}
+                            onPressIn={handleFinishPressIn}
+                            onPressOut={handleFinishPressOut}
+                            disabled={finishEntryDisabled}
+                            accessibilityRole="button"
+                            accessibilityLabel={isSaving ? 'Finishing entry' : 'Finish entry'}
+                            style={{
+                                width: '100%',
+                                height: 46,
+                                borderRadius: 10,
+                                borderWidth: 1,
+                                borderColor: outlineBorderColor,
+                                backgroundColor: 'transparent',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 8,
+                                opacity: finishEntryDisabled && !isSaving ? 0.45 : 1,
+                            }}
+                        >
+                            {isSaving ? (
+                                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                    <LoadingBar size="sm" tone="primary" accessibilityLabel="Finishing entry animation" />
+                                    <Text
+                                        style={{
+                                            fontFamily: 'PlusJakartaSansSemiBold',
+                                            fontSize: 15,
+                                            color: outlineTextColor,
+                                        }}
+                                        numberOfLines={1}
+                                    >
+                                        Finishing
+                                    </Text>
+                                </View>
+                            ) : (
                                 <Text
                                     style={{
+                                        textAlign: 'center',
                                         fontFamily: 'PlusJakartaSansSemiBold',
                                         fontSize: 15,
                                         color: outlineTextColor,
                                     }}
                                     numberOfLines={1}
                                 >
-                                    Finishing
+                                    Finish entry
                                 </Text>
-                            </View>
-                        ) : (
-                            <Text
-                                style={{
-                                    textAlign: 'center',
-                                    fontFamily: 'PlusJakartaSansSemiBold',
-                                    fontSize: 15,
-                                    color: outlineTextColor,
-                                }}
-                                numberOfLines={1}
-                            >
-                                Finish entry
-                            </Text>
-                        )}
-                    </Pressable>
-                </Animated.View>
+                            )}
+                        </Pressable>
+                    </Animated.View>
+                </View>
 
-                <Animated.View style={[{ flex: 1 }, primaryWrapStyle]}>
-                    <Pressable
-                        onPress={showStop ? onStop : onGoDeeper}
-                        onPressIn={handlePrimaryPressIn}
-                        onPressOut={handlePrimaryPressOut}
-                        disabled={primaryDisabled}
-                        accessibilityRole="button"
-                        accessibilityLabel={showStop ? 'Stop generating' : 'Go deeper'}
-                        accessibilityState={{ disabled: primaryDisabled }}
-                        style={{
-                            height: 46,
-                            borderRadius: 10,
-                            borderWidth: showStop ? 1 : 0,
-                            borderColor: showStop ? MOTION_COLORS.ai : 'transparent',
-                            backgroundColor: filledBgColor,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 8,
-                            opacity: primaryDisabled ? 0.45 : 1,
-                            overflow: 'hidden',
-                        }}
-                    >
-                        <View style={{ overflow: 'hidden', width: '100%', alignItems: 'center', justifyContent: 'center' }}>
-                            <Animated.View
-                                style={[
-                                    {
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        gap: 8,
-                                    },
-                                    slotStyle,
-                                ]}
-                            >
-                                {showStop && (
-                                    <MaterialIcons
-                                        name="stop"
-                                        size={16}
-                                        color={MOTION_COLORS.ai}
-                                        accessibilityElementsHidden
-                                    />
-                                )}
-                                <Text
-                                    style={{
-                                        textAlign: 'center',
-                                        fontFamily: 'PlusJakartaSansSemiBold',
-                                        fontSize: 15,
-                                        color: filledInkColor,
-                                    }}
-                                    numberOfLines={1}
-                                >
-                                    {showStop ? 'Stop' : 'Go deeper'}
-                                </Text>
-                            </Animated.View>
-                        </View>
-                    </Pressable>
-                </Animated.View>
+                <View style={{ flex: 1 }}>
+                    <Animated.View style={primaryWrapStyle}>
+                        <Pressable
+                            onPress={showStop ? onStop : onGoDeeper}
+                            onPressIn={handlePrimaryPressIn}
+                            onPressOut={handlePrimaryPressOut}
+                            disabled={primaryDisabled}
+                            accessibilityRole="button"
+                            accessibilityLabel={showStop ? 'Stop generating' : 'Go deeper'}
+                            accessibilityState={{ disabled: primaryDisabled }}
+                            style={{
+                                width: '100%',
+                                height: 46,
+                                borderRadius: 10,
+                                borderWidth: showStop ? 1 : 0,
+                                borderColor: showStop ? MOTION_COLORS.ai : 'transparent',
+                                backgroundColor: filledBgColor,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 8,
+                                opacity: primaryDisabled ? 0.45 : 1,
+                                overflow: 'hidden',
+                            }}
+                        >
+                            <View style={{ overflow: 'hidden', width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                                <Animated.View style={slotStyle}>
+                                    <View
+                                        style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: 8,
+                                        }}
+                                    >
+                                        {showStop && (
+                                            <MaterialIcons
+                                                name="stop"
+                                                size={16}
+                                                color={MOTION_COLORS.ai}
+                                                accessibilityElementsHidden
+                                            />
+                                        )}
+                                        <Text
+                                            style={{
+                                                textAlign: 'center',
+                                                fontFamily: 'PlusJakartaSansSemiBold',
+                                                fontSize: 15,
+                                                color: filledInkColor,
+                                            }}
+                                            numberOfLines={1}
+                                        >
+                                            {showStop ? 'Stop' : 'Go deeper'}
+                                        </Text>
+                                    </View>
+                                </Animated.View>
+                            </View>
+                        </Pressable>
+                    </Animated.View>
+                </View>
             </View>
 
             {isSaving ? (

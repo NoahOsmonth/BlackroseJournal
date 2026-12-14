@@ -34,13 +34,13 @@ export function InsightsHeader({
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Previous week"
-                style={({ pressed }) => ({
+                style={{
                     width: 32,
                     height: 32,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    opacity: !onPrevWeek ? 0.35 : pressed ? 0.65 : 1,
-                })}
+                    opacity: !onPrevWeek ? 0.35 : 1,
+                }}
             >
                 <Ionicons name="chevron-back" size={18} color="#878887" />
             </Pressable>
@@ -61,13 +61,13 @@ export function InsightsHeader({
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Next week"
-                style={({ pressed }) => ({
+                style={{
                     width: 32,
                     height: 32,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    opacity: !onNextWeek || !canGoNext ? 0.3 : pressed ? 0.65 : 1,
-                })}
+                    opacity: !onNextWeek || !canGoNext ? 0.3 : 1,
+                }}
             >
                 <Ionicons name="chevron-forward" size={18} color="#878887" />
             </Pressable>

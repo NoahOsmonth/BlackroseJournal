@@ -116,7 +116,7 @@ function DockTab({
     return (
         // Outer slot owns flex width. Animated child only scales — never owns flex.
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: BAR_HEIGHT }}>
-            <Animated.View style={[animStyle, { alignItems: 'center', justifyContent: 'center' }]}>
+            <Animated.View style={animStyle}>
                 <Pressable
                     onPress={() => {
                         triggerHaptic('light');
@@ -350,20 +350,18 @@ function CenterFab({
                         justifyContent: 'center',
                     }}
                 >
-                    <Animated.View
+                    <View
                         pointerEvents="none"
-                        style={[
-                            {
-                                position: 'absolute',
-                                top: ringInset,
-                                left: ringInset,
-                                width: RING_SVG_SIZE,
-                                height: RING_SVG_SIZE,
-                            },
-                            ringWrapperStyle,
-                        ]}
+                        style={{
+                            position: 'absolute',
+                            top: ringInset,
+                            left: ringInset,
+                            width: RING_SVG_SIZE,
+                            height: RING_SVG_SIZE,
+                        }}
                     >
-                        <View style={{ transform: [{ rotate: '-90deg' }] }}>
+                        <Animated.View style={ringWrapperStyle}>
+                            <View style={{ transform: [{ rotate: '-90deg' }] }}>
                             <Svg
                                 width={RING_SVG_SIZE}
                                 height={RING_SVG_SIZE}
@@ -381,8 +379,9 @@ function CenterFab({
                                     animatedProps={animatedRingProps}
                                 />
                             </Svg>
-                        </View>
-                    </Animated.View>
+                            </View>
+                        </Animated.View>
+                    </View>
                     <Animated.View style={fabScaleStyle}>
                         <Pressable
                             onPress={handleFabPress}

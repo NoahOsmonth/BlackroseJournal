@@ -57,17 +57,16 @@ export function TypingIndicator({
             accessibilityRole="text"
             className="flex-row items-center"
         >
-            <Animated.View
-                style={[
-                    {
+            <Animated.View style={ruleStyle}>
+                <View
+                    style={{
                         width: 28,
                         height: 1.5,
                         borderRadius: 1,
                         backgroundColor: MOTION_COLORS.ai,
-                    },
-                    ruleStyle,
-                ]}
-            />
+                    }}
+                />
+            </Animated.View>
             {label ? (
                 <Text className="ml-2 text-[11px] uppercase tracking-[1.5px] text-text-secondary-light dark:text-text-secondary-dark">
                     {label}

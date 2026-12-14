@@ -107,36 +107,43 @@ function StreamingAssistantBlock({
     }));
 
     return (
-        <Animated.View style={[{ width: '100%', position: 'relative' }, enterStyle]}>
-            <Animated.View
-                pointerEvents="none"
-                style={[
-                    {
+        <View style={{ width: '100%', position: 'relative' }}>
+            <Animated.View style={enterStyle}>
+                <View
+                    pointerEvents="none"
+                    style={{
                         position: 'absolute',
                         left: -8,
                         top: 2,
                         bottom: 2,
                         width: 1.5,
-                        borderRadius: 1,
-                        backgroundColor: MOTION_COLORS.ai,
-                        transformOrigin: 'top',
-                    },
-                    railStyle,
-                ]}
-            />
-            <View className="w-full">
-                <Text
-                    className="text-[16.5px]"
-                    style={{
-                        color: streamingTextColor,
-                        fontFamily: 'PlusJakartaSansRegular',
-                        lineHeight: 25,
                     }}
                 >
-                    {content}
-                </Text>
-            </View>
-        </Animated.View>
+                    <Animated.View style={railStyle}>
+                        <View
+                            style={{
+                                width: 1.5,
+                                height: '100%',
+                                borderRadius: 1,
+                                backgroundColor: MOTION_COLORS.ai,
+                            }}
+                        />
+                    </Animated.View>
+                </View>
+                <View className="w-full">
+                    <Text
+                        className="text-[16.5px]"
+                        style={{
+                            color: streamingTextColor,
+                            fontFamily: 'PlusJakartaSansRegular',
+                            lineHeight: 25,
+                        }}
+                    >
+                        {content}
+                    </Text>
+                </View>
+            </Animated.View>
+        </View>
     );
 }
 

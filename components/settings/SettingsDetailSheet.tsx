@@ -40,13 +40,12 @@ export function SettingsTopBar({
                     hitSlop={10}
                     accessibilityRole="button"
                     accessibilityLabel="Go back"
-                    style={({ pressed }) => ({
+                    style={{
                         width: 40,
                         height: 40,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        opacity: pressed ? 0.7 : 1,
-                    })}
+                    }}
                 >
                     <Ionicons
                         name="arrow-back"
@@ -71,13 +70,12 @@ export function SettingsTopBar({
                     hitSlop={10}
                     accessibilityRole="button"
                     accessibilityLabel="Close settings"
-                    style={({ pressed }) => ({
+                    style={{
                         width: 40,
                         height: 40,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        opacity: pressed ? 0.7 : 1,
-                    })}
+                    }}
                 >
                     <Ionicons
                         name="close"

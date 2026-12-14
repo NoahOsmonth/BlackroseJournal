@@ -170,10 +170,9 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                     onPress={() => {
                                         void selectProfile(entry.id);
                                     }}
-                                    style={({ pressed }) => ({
+                                    style={{
                                         maxWidth: '100%',
-                                        opacity: pressed ? 0.72 : 1,
-                                    })}
+                                    }}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected: active }}
                                     accessibilityLabel={`Use ${entry.label}`}
@@ -219,14 +218,13 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                 <View style={styles.card}>
                     <Pressable
                         onPress={() => setPickerOpen(true)}
-                        style={({ pressed }) => ({
+                        style={{
                             padding: 16,
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             gap: 12,
-                            opacity: pressed ? 0.72 : 1,
-                        })}
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel="Change AI"
                     >
@@ -347,7 +345,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                         <Pressable
                             onPress={fetchModels}
                             disabled={fetchDisabled}
-                            style={({ pressed }) => ({
+                            style={{
                                 flex: 1,
                                 height: 42,
                                 borderRadius: 10,
@@ -358,8 +356,8 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: 6,
-                                opacity: fetchDisabled ? 0.45 : pressed ? 0.72 : 1,
-                            })}
+                                opacity: fetchDisabled ? 0.45 : 1,
+                            }}
                             accessibilityRole="button"
                             accessibilityState={{ disabled: fetchDisabled }}
                         >
@@ -388,7 +386,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                         <Pressable
                             onPress={saveSettings}
                             disabled={saveDisabled}
-                            style={({ pressed }) => ({
+                            style={{
                                 flex: 1,
                                 height: 42,
                                 borderRadius: 10,
@@ -397,8 +395,8 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: 6,
-                                opacity: saveDisabled ? 0.45 : pressed ? 0.85 : 1,
-                            })}
+                                opacity: saveDisabled ? 0.45 : 1,
+                            }}
                             accessibilityRole="button"
                             accessibilityState={{ disabled: saveDisabled }}
                         >
@@ -461,7 +459,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                 <Pressable
                     onPress={() => setKindPickerOpen(true)}
                     disabled={isLoading || isSaving}
-                    style={({ pressed }) => ({
+                    style={{
                         height: 52,
                         borderRadius: 14,
                         backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
@@ -472,8 +470,8 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: 6,
-                        opacity: isLoading || isSaving ? 0.45 : pressed ? 0.72 : 1,
-                    })}
+                        opacity: isLoading || isSaving ? 0.45 : 1,
+                    }}
                     accessibilityRole="button"
                     accessibilityLabel="Add service"
                     accessibilityState={{ disabled: isLoading || isSaving }}
@@ -496,7 +494,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                             void removeActiveProfile();
                         }}
                         disabled={isLoading || isSaving}
-                        style={({ pressed }) => ({
+                        style={{
                             height: 44,
                             borderRadius: 12,
                             backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
@@ -506,8 +504,8 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: 6,
-                            opacity: isLoading || isSaving ? 0.45 : pressed ? 0.72 : 1,
-                        })}
+                            opacity: isLoading || isSaving ? 0.45 : 1,
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel="Remove"
                         accessibilityState={{ disabled: isLoading || isSaving }}
@@ -529,14 +527,13 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
             <View style={styles.card}>
                 <Pressable
                     onPress={() => setAdvancedOpen((open) => !open)}
-                    style={({ pressed }) => ({
+                    style={{
                         minHeight: 56,
                         paddingHorizontal: 16,
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        opacity: pressed ? 0.72 : 1,
-                    })}
+                    }}
                     accessibilityRole="button"
                     accessibilityLabel="Advanced AI settings"
                     accessibilityState={{ expanded: advancedOpen }}

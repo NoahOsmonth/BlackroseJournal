@@ -91,7 +91,6 @@ export function MemoryLedgerRow({
             // the title pressable below carries the row's own open action.
             accessible={false}
             className="flex-row gap-4 py-4"
-            style={({ pressed }) => [{ opacity: pressed && canOpen ? 0.92 : 1 }]}
         >
             <View className="w-11 items-end">
                 <Text className="text-[13px] uppercase tracking-[1px] text-text-secondary-light dark:text-text-secondary-dark">

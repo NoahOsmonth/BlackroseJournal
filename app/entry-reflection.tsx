@@ -125,24 +125,26 @@ function FeedbackThumbButton({
     }));
 
     return (
-        <Animated.View style={[{ flex: 1 }, animStyle]}>
-            <Pressable
-                onPress={onPress}
-                accessibilityRole="button"
-                accessibilityLabel={accessibilityLabel}
-                accessibilityState={{ selected }}
-                className="min-h-[56px] flex-1 flex-row items-center justify-center gap-2.5"
-            >
-                <MaterialIcons
-                    name={iconName}
-                    size={20}
-                    color={selected ? MOTION_COLORS.ai : mutedColor}
-                />
-                <Text className="font-sans-medium text-[15px] text-text-light dark:text-text-dark">
-                    {label}
-                </Text>
-            </Pressable>
-        </Animated.View>
+        <View style={{ flex: 1 }}>
+            <Animated.View style={animStyle}>
+                <Pressable
+                    onPress={onPress}
+                    accessibilityRole="button"
+                    accessibilityLabel={accessibilityLabel}
+                    accessibilityState={{ selected }}
+                    className="min-h-[56px] flex-1 flex-row items-center justify-center gap-2.5"
+                >
+                    <MaterialIcons
+                        name={iconName}
+                        size={20}
+                        color={selected ? MOTION_COLORS.ai : mutedColor}
+                    />
+                    <Text className="font-sans-medium text-[15px] text-text-light dark:text-text-dark">
+                        {label}
+                    </Text>
+                </Pressable>
+            </Animated.View>
+        </View>
     );
 }
 
@@ -278,7 +280,8 @@ export default function EntryReflectionScreen() {
 
                                     <StreamingText
                                         text={data.reflection}
-                                        charIntervalMs={20}
+                                        charIntervalMs={16}
+                                        charsPerTick={1}
                                         testID="reflection-streaming-text"
                                         cursorTestID="reflection-streaming-cursor"
                                         onComplete={() => setReflectionStreamDone(true)}
@@ -337,7 +340,7 @@ export default function EntryReflectionScreen() {
                                             <StreamingText
                                                 text={data.keyInsight}
                                                 active={reflectionStreamDone}
-                                                charIntervalMs={42}
+                                                charIntervalMs={18}
                                                 charsPerTick={1}
                                                 testID="key-insight-streaming-text"
                                                 cursorTestID="key-insight-streaming-cursor"
