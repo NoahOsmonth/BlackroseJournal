@@ -214,43 +214,45 @@ export function WeeklySeriesCard({
                     gap: 10,
                 }}
             >
-                <Animated.View style={[{ width: '100%' }, promptAnimatedStyle]}>
-                    <Pressable
-                        onPress={onPress}
-                        onPressIn={handlePromptPressIn}
-                        onPressOut={handlePromptPressOut}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${prompt} ${subtitle}`}
-                        style={{
-                            alignItems: 'center',
-                            gap: 10,
-                            width: '100%',
-                        }}
-                    >
-                        <Text
+                <View style={{ width: '100%' }}>
+                    <Animated.View style={promptAnimatedStyle}>
+                        <Pressable
+                            onPress={onPress}
+                            onPressIn={handlePromptPressIn}
+                            onPressOut={handlePromptPressOut}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${prompt} ${subtitle}`}
                             style={{
-                                fontSize: 16,
-                                lineHeight: 23,
-                                fontFamily: 'PlusJakartaSansSemiBold',
-                                color: palette.text,
-                                textAlign: 'center',
+                                alignItems: 'center',
+                                gap: 10,
+                                width: '100%',
                             }}
                         >
-                            {prompt}
-                        </Text>
+                            <Text
+                                style={{
+                                    fontSize: 16,
+                                    lineHeight: 23,
+                                    fontFamily: 'PlusJakartaSansSemiBold',
+                                    color: palette.text,
+                                    textAlign: 'center',
+                                }}
+                            >
+                                {prompt}
+                            </Text>
 
-                        <Text
-                            style={{
-                                fontSize: 13,
-                                fontFamily: 'PlusJakartaSansRegular',
-                                color: palette.text2,
-                                textAlign: 'center',
-                            }}
-                        >
-                            {subtitle}
-                        </Text>
-                    </Pressable>
-                </Animated.View>
+                            <Text
+                                style={{
+                                    fontSize: 13,
+                                    fontFamily: 'PlusJakartaSansRegular',
+                                    color: palette.text2,
+                                    textAlign: 'center',
+                                }}
+                            >
+                                {subtitle}
+                            </Text>
+                        </Pressable>
+                    </Animated.View>
+                </View>
 
                 <View
                     style={{
@@ -261,27 +263,26 @@ export function WeeklySeriesCard({
                         justifyContent: 'center',
                     }}
                 >
-                    <Animated.View
+                    <View
                         pointerEvents="none"
-                        style={[
-                            {
-                                position: 'absolute',
-                                right: '100%',
-                                marginRight: 8,
-                            },
-                            savedLabelStyle,
-                        ]}
+                        style={{
+                            position: 'absolute',
+                            right: '100%',
+                            marginRight: 8,
+                        }}
                     >
-                        <Text
-                            style={{
-                                fontSize: 11,
-                                fontFamily: 'PlusJakartaSansMedium',
-                                color: MOTION_COLORS.ai,
-                            }}
-                        >
-                            Saved
-                        </Text>
-                    </Animated.View>
+                        <Animated.View style={savedLabelStyle}>
+                            <Text
+                                style={{
+                                    fontSize: 11,
+                                    fontFamily: 'PlusJakartaSansMedium',
+                                    color: MOTION_COLORS.ai,
+                                }}
+                            >
+                                Saved
+                            </Text>
+                        </Animated.View>
+                    </View>
 
                     <Pressable
                         onPress={handleBookmarkPress}
@@ -305,58 +306,61 @@ export function WeeklySeriesCard({
                                 gap: 6,
                             }}
                         >
-                        <Animated.View
-                            style={[
-                                {
+                            <View
+                                style={{
                                     width: 15,
                                     height: 15,
                                     position: 'relative',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                },
-                                iconAnimatedStyle,
-                            ]}
-                        >
-                            <Svg width={15} height={15} viewBox="0 0 24 24">
-                                <Path
-                                    d={BOOKMARK_PATH}
-                                    fill="none"
-                                    stroke={palette.text2}
-                                    strokeWidth={1.75}
-                                    strokeLinejoin="round"
-                                />
-                            </Svg>
-
-                            <Animated.View
-                                pointerEvents="none"
-                                style={[StyleSheet.absoluteFill, strokeLayerStyle]}
+                                }}
                             >
-                                <Svg width={15} height={15} viewBox="0 0 24 24">
-                                    <AnimatedPath
-                                        d={BOOKMARK_PATH}
-                                        fill="none"
-                                        stroke={MOTION_COLORS.primary}
-                                        strokeWidth={1.75}
-                                        strokeLinejoin="round"
-                                        strokeDasharray={BOOKMARK_PERIMETER}
-                                        animatedProps={strokeAnimatedProps}
-                                    />
-                                </Svg>
-                            </Animated.View>
+                                <Animated.View style={iconAnimatedStyle}>
+                                    <Svg width={15} height={15} viewBox="0 0 24 24">
+                                        <Path
+                                            d={BOOKMARK_PATH}
+                                            fill="none"
+                                            stroke={palette.text2}
+                                            strokeWidth={1.75}
+                                            strokeLinejoin="round"
+                                        />
+                                    </Svg>
 
-                            <Animated.View
-                                pointerEvents="none"
-                                style={[StyleSheet.absoluteFill, fillLayerStyle]}
-                            >
-                                <Svg width={15} height={15} viewBox="0 0 24 24">
-                                    <Path
-                                        d={BOOKMARK_PATH}
-                                        fill={MOTION_COLORS.primary}
-                                        stroke="none"
-                                    />
-                                </Svg>
-                            </Animated.View>
-                        </Animated.View>
+                                    <View
+                                        pointerEvents="none"
+                                        style={StyleSheet.absoluteFill}
+                                    >
+                                        <Animated.View style={strokeLayerStyle}>
+                                            <Svg width={15} height={15} viewBox="0 0 24 24">
+                                                <AnimatedPath
+                                                    d={BOOKMARK_PATH}
+                                                    fill="none"
+                                                    stroke={MOTION_COLORS.primary}
+                                                    strokeWidth={1.75}
+                                                    strokeLinejoin="round"
+                                                    strokeDasharray={BOOKMARK_PERIMETER}
+                                                    animatedProps={strokeAnimatedProps}
+                                                />
+                                            </Svg>
+                                        </Animated.View>
+                                    </View>
+
+                                    <View
+                                        pointerEvents="none"
+                                        style={StyleSheet.absoluteFill}
+                                    >
+                                        <Animated.View style={fillLayerStyle}>
+                                            <Svg width={15} height={15} viewBox="0 0 24 24">
+                                                <Path
+                                                    d={BOOKMARK_PATH}
+                                                    fill={MOTION_COLORS.primary}
+                                                    stroke="none"
+                                                />
+                                            </Svg>
+                                        </Animated.View>
+                                    </View>
+                                </Animated.View>
+                            </View>
 
                         <Text
                             style={{

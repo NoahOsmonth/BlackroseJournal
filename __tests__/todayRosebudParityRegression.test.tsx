@@ -429,11 +429,12 @@ describe('Today Rosebud Parity Regression Suite', () => {
         });
     });
 
-    describe('6. NativeWind Animated.View flex: 1 guard', () => {
-        it('ensures no Animated.View in TodayRitualCards or MyIntentionsSection carries flex: 1 alongside an animated style', () => {
+    describe('6. NativeWind Animated.View Android style-drop guard', () => {
+        it('ensures no Animated.View in Today cards mixes static style arrays or flex: 1 alongside an animated style', () => {
             const filesToCheck = [
                 ['components', 'today', 'TodayRitualCards.tsx'],
                 ['components', 'today', 'MyIntentionsSection.tsx'],
+                ['components', 'today', 'WeeklySeriesCard.tsx'],
             ];
 
             for (const segments of filesToCheck) {
@@ -443,6 +444,7 @@ describe('Today Rosebud Parity Regression Suite', () => {
 
                 for (const block of animatedViewBlocks) {
                     expect(block).not.toMatch(/\bflex\s*:\s*1\b/);
+                    expect(block).not.toMatch(/style=\{\s*\[/);
                 }
             }
         });

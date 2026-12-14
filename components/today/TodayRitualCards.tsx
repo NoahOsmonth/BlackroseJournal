@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 import Animated, {
-    interpolateColor,
     useAnimatedProps,
     useAnimatedStyle,
     useReducedMotion,
@@ -64,8 +63,8 @@ function RitualCard({
     subtitleColor,
 }: RitualCardProps) {
     const reducedMotion = useReducedMotion();
+    const [isPressed, setIsPressed] = useState(false);
     const scale = useSharedValue(1);
-    const pressProgress = useSharedValue(0);
     const completionProgress = useSharedValue(completed ? 1 : 0);
 
     useEffect(() => {
@@ -76,44 +75,32 @@ function RitualCard({
     }, [completed, completionProgress, reducedMotion]);
 
     const handlePressIn = () => {
+        setIsPressed(true);
         if (!reducedMotion) {
             scale.value = withTiming(0.985, {
                 duration: 80,
                 easing: EASE_STANDARD,
             });
         }
-        pressProgress.value = withTiming(1, {
-            duration: 80,
-            easing: EASE_STANDARD,
-        });
     };
 
     const handlePressOut = () => {
+        setIsPressed(false);
         triggerHaptic('light');
         if (!reducedMotion) {
             scale.value = withSpring(1, SPRING_DETENT);
         } else {
             scale.value = 1;
         }
-        pressProgress.value = withTiming(0, {
-            duration: 120,
-            easing: EASE_STANDARD,
-        });
     };
 
-    const cardAnimatedStyle = useAnimatedStyle(() => ({
+    const cardScaleStyle = useAnimatedStyle(() => ({
         transform: [{ scale: scale.value }],
-        backgroundColor: interpolateColor(
-            pressProgress.value,
-            [0, 1],
-            [baseSurface, pressedSurface],
-        ),
     }));
 
     const railAnimatedStyle = useAnimatedStyle(() => ({
         opacity: completionProgress.value * 0.65,
         transform: [{ scaleY: reducedMotion ? 1 : completionProgress.value }],
-        transformOrigin: 'top',
     }));
 
     const badgeAnimatedStyle = useAnimatedStyle(() => ({
@@ -132,119 +119,130 @@ function RitualCard({
 
     return (
         <View style={{ flex: 1 }}>
-            <Animated.View
-                style={[
-                    {
+            <Animated.View style={cardScaleStyle}>
+                <View
+                    style={{
                         width: '100%',
                         minHeight: 228,
                         borderRadius: 16,
                         borderWidth: 1,
                         borderColor,
+                        backgroundColor: isPressed ? pressedSurface : baseSurface,
                         overflow: 'hidden',
-                    },
-                    cardAnimatedStyle,
-                ]}
-            >
-            <Pressable
-                onPress={onPress}
-                onPressIn={handlePressIn}
-                onPressOut={handlePressOut}
-                accessibilityRole="button"
-                accessibilityLabel={accessibilityLabel}
-                accessibilityState={{ selected: completed }}
-                testID={testID}
-                style={{
-                    flex: 1,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingVertical: 20,
-                    paddingHorizontal: 14,
-                }}
-            >
-                <Animated.View
-                    pointerEvents="none"
-                    style={[
-                        {
-                            position: 'absolute',
-                            left: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: 1.5,
-                            backgroundColor: MOTION_COLORS.ai,
-                        },
-                        railAnimatedStyle,
-                    ]}
-                />
-
-                <Animated.View
-                    pointerEvents="none"
-                    style={[
-                        {
-                            position: 'absolute',
-                            top: 12,
-                            right: 12,
-                            width: 16,
-                            height: 16,
+                    }}
+                >
+                    <Pressable
+                        onPress={onPress}
+                        onPressIn={handlePressIn}
+                        onPressOut={handlePressOut}
+                        accessibilityRole="button"
+                        accessibilityLabel={accessibilityLabel}
+                        accessibilityState={{ selected: completed }}
+                        testID={testID}
+                        style={{
+                            flex: 1,
+                            width: '100%',
                             alignItems: 'center',
                             justifyContent: 'center',
-                        },
-                        badgeAnimatedStyle,
-                    ]}
-                >
-                    <Svg width={16} height={16} viewBox="0 0 16 16">
-                        <AnimatedPath
-                            d={CHECK_PATH}
-                            fill="none"
-                            stroke={MOTION_COLORS.ink}
-                            strokeWidth={1.75}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeDasharray={CHECK_PATH_LENGTH}
-                            animatedProps={checkAnimatedProps}
-                        />
-                    </Svg>
-                </Animated.View>
+                            paddingVertical: 20,
+                            paddingHorizontal: 14,
+                        }}
+                    >
+                        <View
+                            pointerEvents="none"
+                            style={{
+                                position: 'absolute',
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: 1.5,
+                            }}
+                        >
+                            <Animated.View style={railAnimatedStyle}>
+                                <View
+                                    style={{
+                                        width: 1.5,
+                                        height: '100%',
+                                        backgroundColor: MOTION_COLORS.ai,
+                                    }}
+                                />
+                            </Animated.View>
+                        </View>
 
-                <Animated.View
-                    style={[
-                        {
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        },
-                        contentAnimatedStyle,
-                    ]}
-                >
-                    <Image
-                        source={image}
-                        style={{ width: 72, height: 72, marginBottom: 14 }}
-                        resizeMode="contain"
-                        accessibilityIgnoresInvertColors
-                    />
-                    <Text
-                        style={{
-                            fontSize: 16,
-                            lineHeight: 21,
-                            fontFamily: 'PlusJakartaSansSemiBold',
-                            color: textColor,
-                            textAlign: 'center',
-                        }}
-                    >
-                        {title}
-                    </Text>
-                    <Text
-                        style={{
-                            marginTop: 6,
-                            fontSize: 13,
-                            lineHeight: 18,
-                            fontFamily: 'PlusJakartaSansRegular',
-                            color: subtitleColor,
-                            textAlign: 'center',
-                        }}
-                    >
-                        {subtitle}
-                    </Text>
-                </Animated.View>
-            </Pressable>
+                        <View
+                            pointerEvents="none"
+                            style={{
+                                position: 'absolute',
+                                top: 12,
+                                right: 12,
+                                width: 16,
+                                height: 16,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Animated.View style={badgeAnimatedStyle}>
+                                <Svg width={16} height={16} viewBox="0 0 16 16">
+                                    <AnimatedPath
+                                        d={CHECK_PATH}
+                                        fill="none"
+                                        stroke={MOTION_COLORS.ink}
+                                        strokeWidth={1.75}
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeDasharray={CHECK_PATH_LENGTH}
+                                        animatedProps={checkAnimatedProps}
+                                    />
+                                </Svg>
+                            </Animated.View>
+                        </View>
+
+                        <Animated.View style={contentAnimatedStyle}>
+                            <View
+                                style={{
+                                    width: '100%',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Image
+                                    source={image}
+                                    style={{
+                                        width: 72,
+                                        height: 72,
+                                        marginBottom: 14,
+                                        alignSelf: 'center',
+                                    }}
+                                    resizeMode="contain"
+                                    accessibilityIgnoresInvertColors
+                                />
+                                <Text
+                                    style={{
+                                        fontSize: 16,
+                                        lineHeight: 21,
+                                        fontFamily: 'PlusJakartaSansSemiBold',
+                                        color: textColor,
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {title}
+                                </Text>
+                                <Text
+                                    style={{
+                                        marginTop: 6,
+                                        fontSize: 13,
+                                        lineHeight: 18,
+                                        fontFamily: 'PlusJakartaSansRegular',
+                                        color: subtitleColor,
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {subtitle}
+                                </Text>
+                            </View>
+                        </Animated.View>
+                    </Pressable>
+                </View>
             </Animated.View>
         </View>
     );
