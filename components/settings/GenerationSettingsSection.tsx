@@ -14,13 +14,11 @@ import {
 } from '@/services/ai/modelContext';
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import {
-    ROSEBUD_SETTINGS_COLORS,
+    useSettingsColors,
     SettingsGroupCard,
     SettingsGroupHeader,
     SettingsSeam,
 } from './SettingsGroupCard';
-
-const INACTIVE_PILL_TEXT = '#B6B8B4';
 
 interface SliderRowProps {
     readonly label: string;
@@ -54,6 +52,7 @@ function SliderRow({
     formatDisplay,
     onChange,
 }: SliderRowProps) {
+    const colors = useSettingsColors();
     const [liveValue, setLiveValue] = useState(value);
 
     useEffect(() => {
@@ -72,7 +71,7 @@ function SliderRow({
             >
                 <Text
                     style={{
-                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        color: colors.text,
                         fontFamily: 'PlusJakartaSansMedium',
                         fontSize: 15,
                     }}
@@ -81,7 +80,7 @@ function SliderRow({
                 </Text>
                 <Text
                     style={{
-                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        color: colors.text,
                         fontFamily: 'PlusJakartaSansSemiBold',
                         fontSize: 15,
                         fontVariant: ['tabular-nums'],
@@ -92,7 +91,7 @@ function SliderRow({
             </View>
             <Text
                 style={{
-                    color: ROSEBUD_SETTINGS_COLORS.textMuted,
+                    color: colors.text2,
                     fontFamily: 'PlusJakartaSansRegular',
                     fontSize: 13,
                     lineHeight: 18,
@@ -116,6 +115,7 @@ function SliderRow({
 }
 
 function ContextReadout({ props }: { readonly props: GenerationSettingsSectionProps }) {
+    const colors = useSettingsColors();
     const { modelContext, contextError, isLoading, refreshContext } = props;
     const label = modelContext
         ? `${formatModelName(modelContext.model)} · ${formatMemoryWindow(modelContext.contextWindow)}`
@@ -135,7 +135,7 @@ function ContextReadout({ props }: { readonly props: GenerationSettingsSectionPr
                 <View style={{ flex: 1 }}>
                     <Text
                         style={{
-                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            color: colors.text,
                             fontFamily: 'PlusJakartaSansMedium',
                             fontSize: 15,
                         }}
@@ -144,7 +144,7 @@ function ContextReadout({ props }: { readonly props: GenerationSettingsSectionPr
                     </Text>
                     <Text
                         style={{
-                            color: INACTIVE_PILL_TEXT,
+                            color: colors.accent,
                             fontFamily: 'PlusJakartaSansRegular',
                             fontSize: 13,
                             marginTop: 4,
@@ -159,14 +159,14 @@ function ContextReadout({ props }: { readonly props: GenerationSettingsSectionPr
                     accessibilityLabel="Check memory size again"
                     style={{
                         borderRadius: 10,
-                        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+                        backgroundColor: colors.bg,
                         paddingHorizontal: 14,
                         paddingVertical: 9,
                     }}
                 >
                     <Text
                         style={{
-                            color: INACTIVE_PILL_TEXT,
+                            color: colors.accent,
                             fontFamily: 'PlusJakartaSansMedium',
                             fontSize: 13,
                         }}
@@ -181,7 +181,7 @@ function ContextReadout({ props }: { readonly props: GenerationSettingsSectionPr
                     <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
                         <Text
                             style={{
-                                color: ROSEBUD_SETTINGS_COLORS.textMuted,
+                                color: colors.text2,
                                 fontFamily: 'PlusJakartaSansRegular',
                                 fontSize: 12,
                             }}
@@ -196,6 +196,7 @@ function ContextReadout({ props }: { readonly props: GenerationSettingsSectionPr
 }
 
 export function GenerationSettingsSection(props: GenerationSettingsSectionProps) {
+    const colors = useSettingsColors();
     const { settings, update, reset, isLoading, embedded = false } = props;
     const apply = (partial: Partial<GenerationSettings>) => {
         void update(partial);
@@ -204,8 +205,9 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
     return (
         <View
             style={{
-                backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+                backgroundColor: colors.bg,
                 paddingBottom: embedded ? 8 : 20,
+                marginHorizontal: embedded ? -16 : 0,
             }}
         >
             <SettingsGroupHeader title="Memory" />
@@ -216,7 +218,7 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
                 <View style={{ padding: 16 }}>
                     <Text
                         style={{
-                            color: ROSEBUD_SETTINGS_COLORS.textMuted,
+                            color: colors.text2,
                             fontFamily: 'PlusJakartaSansRegular',
                             fontSize: 13,
                             lineHeight: 18,
@@ -241,8 +243,8 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
                                     style={{
                                         borderRadius: 10,
                                         backgroundColor: active
-                                            ? ROSEBUD_SETTINGS_COLORS.ctaFill
-                                            : ROSEBUD_SETTINGS_COLORS.canvas,
+                                            ? colors.text
+                                            : colors.bg,
                                         paddingHorizontal: 14,
                                         paddingVertical: 10,
                                     }}
@@ -250,8 +252,8 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
                                     <Text
                                         style={{
                                             color: active
-                                                ? ROSEBUD_SETTINGS_COLORS.ctaText
-                                                : INACTIVE_PILL_TEXT,
+                                                ? colors.bg
+                                                : colors.accent,
                                             fontFamily: active
                                                 ? 'PlusJakartaSansSemiBold'
                                                 : 'PlusJakartaSansMedium',
@@ -304,7 +306,7 @@ export function GenerationSettingsSection(props: GenerationSettingsSectionProps)
                 >
                     <Text
                         style={{
-                            color: INACTIVE_PILL_TEXT,
+                            color: colors.accent,
                             fontFamily: 'PlusJakartaSansMedium',
                             fontSize: 14,
                         }}

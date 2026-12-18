@@ -6,14 +6,12 @@ import { LoadingStatus } from '@/components/ui/LoadingStatus';
 function DaySkeleton() {
     return (
         <View style={{ gap: 10 }}>
-            <View style={{ alignItems: 'center' }}>
+            <View>
                 <Skeleton className="h-4 w-36" />
             </View>
             <View
                 style={{
-                    backgroundColor: '#1E1E20',
-                    borderRadius: 14,
-                    padding: 16,
+                    paddingLeft: 32,
                     gap: 10,
                 }}
             >

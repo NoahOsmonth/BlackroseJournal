@@ -14,6 +14,7 @@ interface WebViewProps {
     atoms: MemoryGraphAtom[];
     connections: MemoryConnection[];
     colorScheme?: 'light' | 'dark';
+    selectedId?: string | null;
     onSelectNode: (id: string | null) => void;
 }
 
@@ -24,6 +25,7 @@ export function MemoryGraphWebView({
     atoms,
     connections,
     colorScheme = 'dark',
+    selectedId = null,
     onSelectNode,
 }: WebViewProps) {
     const webViewRef = useRef<WebView>(null);
@@ -67,6 +69,11 @@ export function MemoryGraphWebView({
         syncTheme();
         syncData();
     }, [isLoaded, syncData, syncTheme]);
+
+    // Related-memory taps and sheet dismissal originate outside the canvas.
+    useEffect(() => {
+        if (isLoaded) postToEngine({ type: 'SET_SELECTION', id: selectedId });
+    }, [isLoaded, postToEngine, selectedId]);
 
     const handleMessage = (event: WebViewMessageEvent) => {
         try {

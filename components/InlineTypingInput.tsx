@@ -1,3 +1,4 @@
+import { journalPage, writerType } from '@/components/chat/journalPage';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
@@ -20,6 +21,7 @@ export interface InlineTypingInputRef {
 }
 
 interface InlineTypingInputProps {
+  journal?: boolean;
   onSubmit: (text: string) => void;
   disabled?: boolean;
   placeholder?: string;
@@ -32,25 +34,18 @@ interface InlineTypingInputProps {
   onFocusChange?: (isFocused: boolean) => void;
 }
 
-/**
- * The writing slip, inline in the transcript.
- *
- * The reference composer has no input box: the writer's line sits in the flow
- * like every other turn, and the verbs that act on it (Go deeper / Finish
- * entry) live in the pinned bar below. So this is a bare TextInput on the page
- * background — no border, no surface, no send disc — with a blinking caret as
- * the only affordance that says "you can write here".
- */
+// Shared writing field. Its parent owns the visual surface and the footer actions.
 export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingInputProps>(
-  ({ onSubmit, disabled = false, placeholder = 'Write', onTextChange, onFocusChange }, ref) => {
+  ({ onSubmit, journal = false, disabled = false, placeholder = "Write what's true…", onTextChange, onFocusChange }, ref) => {
     const [text, setText] = useState('');
     const inputRef = useRef<TextInput>(null);
     const colorScheme = useColorScheme();
     const { colorTheme } = useThemeSettings();
     const isDark = colorScheme === 'dark';
     const colors = colorTheme.colors;
-    const inputTextColor = isDark ? '#E1E3DE' : colors.chatUserTextLight;
-    const placeholderColor = isDark ? '#6C6D6C' : colors.secondaryTextLight;
+    const page = journalPage(isDark);
+    const inputTextColor = journal ? page.ink : (isDark ? colors.chatUserTextDark : colors.chatUserTextLight);
+    const placeholderColor = journal ? page.secondary : (isDark ? colors.secondaryTextDark : colors.secondaryTextLight);
 
     const updateText = (nextText: string) => {
       setText(nextText);
@@ -99,7 +94,8 @@ export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingIn
         <View className="flex-row items-start">
           <TextInput
             ref={inputRef}
-            className="min-h-[25px] flex-1 py-0 text-[16.5px] leading-[25px] text-user-text dark:text-user-text-dark"
+            className={journal ? 'min-h-[26px] flex-1 py-0' : 'min-h-[25px] flex-1 py-0 text-[16.5px] leading-[25px] text-user-text dark:text-user-text-dark'}
+            cursorColor={journal ? page.control : undefined}
             value={text}
             onChangeText={updateText}
             onFocus={() => {
@@ -120,11 +116,13 @@ export const InlineTypingInput = forwardRef<InlineTypingInputRef, InlineTypingIn
             style={{
               outlineStyle: 'none',
               borderWidth: 0,
+              // In the journal the transcript, not the field, owns scrolling.
+              // Let the web textarea shrink below its intrinsic column width at large text sizes.
+              ...(journal ? { minWidth: 0 } : { textAlignVertical: 'top' as const, maxHeight: 125 }),
               backgroundColor: 'transparent',
               color: inputTextColor,
-              fontFamily: 'PlusJakartaSansRegular',
-              fontSize: 16.5,
-              lineHeight: 25,
+              ...(journal ? writerType : { fontFamily: 'PlusJakartaSansRegular', fontSize: 16.5, lineHeight: 25 }),
+              ...(journal && Platform.OS === 'web' ? { caretColor: page.control } : {}),
             } as TextStyle & { outlineStyle: 'none' }}
           />
         </View>

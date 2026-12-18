@@ -1,6 +1,7 @@
 import React from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, ScrollView, View } from 'react-native';
+import { NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { JournalHorizon } from './JournalHorizon';
 import { ChatErrorCard } from '@/components/chat/ChatErrorCard';
 import { ChatMessage } from '@/components/ChatMessage';
 import { InlineTypingInput, InlineTypingInputRef } from '@/components/InlineTypingInput';
@@ -16,6 +17,7 @@ interface ChatTranscriptProps {
     /** Turns restored from a saved entry render dimmed and read-only. */
     readOnlyMessageCount: number;
     isLoading: boolean;
+    isSaving?: boolean;
     errorMessage?: string;
     canRetry?: boolean;
     onRetry?: () => void;
@@ -45,6 +47,7 @@ export function ChatTranscript({
     streamingMessage,
     readOnlyMessageCount,
     isLoading,
+    isSaving = false,
     errorMessage,
     canRetry = false,
     onRetry,
@@ -56,20 +59,36 @@ export function ChatTranscript({
     onScroll,
     onContentSizeChange,
 }: ChatTranscriptProps) {
+    const { width } = useWindowDimensions();
+    const compact = width <= 360;
+    const writingFocused = React.useRef(false);
+    const previousHeight = React.useRef(0);
+
     return (
         <ScrollView
             ref={scrollViewRef}
-            className="flex-1 px-5 pt-5 pb-4"
+            className="flex-1"
             contentContainerStyle={{ paddingBottom: 20 }}
             showsVerticalScrollIndicator={false}
             onScroll={onScroll}
+            onLayout={Platform.OS === 'web' ? ({ nativeEvent: { layout } }) => {
+                // Mobile web can shrink the viewport without firing keyboardDidShow.
+                if (writingFocused.current && layout.height < previousHeight.current) {
+                    scrollViewRef.current?.scrollToEnd({ animated: false });
+                }
+                previousHeight.current = layout.height;
+            } : undefined}
             scrollEventThrottle={80}
             onContentSizeChange={onContentSizeChange}
             keyboardShouldPersistTaps="handled"
         >
-            <View className="gap-6">
+            <JournalHorizon timestamp={messages[0]?.timestamp} />
+            <View className="max-w-md mx-auto w-full" style={{
+                paddingHorizontal: compact ? 18 : 24, paddingTop: compact ? 11 : 15, gap: compact ? 15 : 20,
+            }}>
                 {messages.map((message, index) => (
                     <ChatMessage
+                        journal
                         key={message.id}
                         isAi={message.role === 'assistant'}
                         text={message.content}
@@ -83,6 +102,7 @@ export function ChatTranscript({
 
                 {streamingMessage && (
                     <ChatMessage
+                        journal
                         key={streamingMessage.id}
                         isAi={true}
                         text={streamingMessage.content}
@@ -112,11 +132,16 @@ export function ChatTranscript({
                     it: your line appears in the flow like every other turn, and
                     the verbs that act on it sit in the pinned bar. */}
                 <InlineTypingInput
+                    journal
+                    placeholder="Write"
                     ref={inputRef}
                     onSubmit={onSubmitInput}
                     onTextChange={onInputTextChange}
-                    onFocusChange={(focused) => { if (focused) onInputFocus?.(); }}
-                    disabled={isLoading}
+                    onFocusChange={(focused) => {
+                        writingFocused.current = focused;
+                        if (focused) onInputFocus?.();
+                    }}
+                    disabled={isLoading || isSaving}
                 />
             </View>
         </ScrollView>

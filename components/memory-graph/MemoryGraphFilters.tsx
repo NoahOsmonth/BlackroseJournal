@@ -1,6 +1,9 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { BLACKROSE_PALETTE, memoryLayerShades } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { LayerMark } from './LayerMark';
 import type { MemoryLayer } from '@/services/memory/memoryGraph.types';
 
 interface FilterProps {
@@ -17,18 +20,17 @@ const LABELS: Record<string, string> = {
     profile: 'About you',
 };
 
-/**
- * Layer filters as three centred outline pills — no family dots, no scrolling.
- * Matches black-rose-threads.png, where the chips sit as one quiet cluster.
- */
+/** Each toggle doubles as the key to the corresponding shape and color. */
 export function MemoryGraphFilters({ activeLayers, onToggle }: FilterProps) {
+    const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
     return (
         <View
             testID="memory-layer-filters"
-            className="min-h-14 flex-row items-center justify-center gap-2 px-5 py-3"
+            className="min-h-14 flex-row items-center justify-center gap-2 px-3"
         >
             {LAYERS.map((layer) => {
                 const isActive = activeLayers.has(layer);
+                const ink = memoryLayerShades(layer, scheme).base;
                 return (
                     <Pressable
                         key={layer}
@@ -38,11 +40,14 @@ export function MemoryGraphFilters({ activeLayers, onToggle }: FilterProps) {
                         accessibilityState={{ selected: isActive }}
                         className={
                             isActive
-                                ? 'min-h-8 items-center justify-center rounded-control border border-bone-light px-3.5 py-1.5 dark:border-bone-dark'
-                                : 'min-h-8 items-center justify-center rounded-control border border-hairline-light px-3.5 py-1.5 dark:border-hairline-dark'
+                                ? 'min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-bone-light px-1 py-2.5 dark:border-bone-dark'
+                                : 'min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-hairline-light px-1 py-2.5 dark:border-hairline-dark'
                         }
+                        hitSlop={{ top: 3, bottom: 3 }}
+                        style={isActive ? { borderColor: ink + '55', backgroundColor: ink + '12' } : undefined}
                         onPress={() => onToggle(layer)}
                     >
+                        <LayerMark layer={layer} color={isActive ? ink : BLACKROSE_PALETTE[scheme].textMuted} />
                         <Text
                             numberOfLines={1}
                             className={
@@ -50,7 +55,7 @@ export function MemoryGraphFilters({ activeLayers, onToggle }: FilterProps) {
                                     ? 'text-[13px] text-text-light dark:text-text-dark'
                                     : 'text-[13px] text-text-secondary-light dark:text-text-secondary-dark'
                             }
-                            style={{ lineHeight: 16 }}
+                            style={{ lineHeight: 16, flexShrink: 1 }}
                         >
                             {LABELS[layer]}
                         </Text>

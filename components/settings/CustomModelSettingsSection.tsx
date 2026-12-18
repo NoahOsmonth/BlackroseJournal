@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ChatModelPickerSheet } from '@/components/ai/ChatModelPickerSheet';
 import { LoadingBar } from '@/components/ui/LoadingBar';
@@ -8,52 +8,45 @@ import type { UseCustomAiModelsReturn } from '@/hooks/settings/useCustomAiModels
 import { getProviderKindOption } from '@/services/ai/customModels';
 import { formatPickerModelName, hostLabelFromBaseUrl } from '@/utils/ai/modelDisplay';
 import { ProviderAdvancedFields } from './ProviderAdvancedFields';
+import { ProviderOverview } from './ProviderOverview';
 import { ProviderKindPickerSheet } from './ProviderKindPickerSheet';
-import { ROSEBUD_SETTINGS_COLORS, SettingsSeam } from './SettingsGroupCard';
+import { useSettingsColors, SettingsSeam } from './SettingsGroupCard';
 
 type CustomModelSettingsSectionProps = UseCustomAiModelsReturn & {
     readonly embedded?: boolean;
 };
 
-const SUBTITLE_COLOR = '#878887';
-const INPUT_BORDER_COLOR = '#2C2C2E';
-const PLACEHOLDER_COLOR = '#6C6D6C';
-const BADGE_TEXT_COLOR = '#B6B8B4';
-const CONNECTED_DOT_COLOR = '#7A9E7E';
-const SWITCH_TRACK_OFF = '#323234';
-const ERROR_COLOR = '#F87171';
-
-const styles = StyleSheet.create({
+const buildStyles = (colors: ReturnType<typeof useSettingsColors>) => StyleSheet.create({
     root: {
-        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+        backgroundColor: colors.bg,
         gap: 16,
     },
     sectionHeader: {
-        color: ROSEBUD_SETTINGS_COLORS.textMuted,
+        color: colors.text2,
         fontFamily: 'PlusJakartaSansMedium',
         fontSize: 14,
         marginBottom: 8,
         marginLeft: 4,
     },
     card: {
-        backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
+        backgroundColor: colors.surface,
         borderRadius: 14,
         overflow: 'hidden',
     },
     label: {
         fontFamily: 'PlusJakartaSansMedium',
         fontSize: 13,
-        color: SUBTITLE_COLOR,
+        color: colors.text2,
         marginBottom: 6,
     },
     input: {
-        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+        backgroundColor: colors.bg,
         borderRadius: 10,
         height: 46,
         paddingHorizontal: 14,
         borderWidth: 1,
-        borderColor: INPUT_BORDER_COLOR,
-        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+        borderColor: colors.hairline,
+        color: colors.text,
         fontFamily: 'PlusJakartaSansRegular',
         fontSize: 15,
     },
@@ -61,23 +54,14 @@ const styles = StyleSheet.create({
         fontFamily: 'PlusJakartaSansRegular',
         fontSize: 12,
         lineHeight: 17,
-        color: SUBTITLE_COLOR,
+        color: colors.text2,
         marginTop: 6,
-    },
-    badge: {
-        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
-        borderRadius: 6,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-    },
-    badgeText: {
-        fontFamily: 'PlusJakartaSansMedium',
-        fontSize: 12,
-        color: BADGE_TEXT_COLOR,
     },
 });
 
 export function CustomModelSettingsSection(props: CustomModelSettingsSectionProps) {
+    const colors = useSettingsColors();
+    const styles = React.useMemo(() => buildStyles(colors), [colors]);
     const {
         settings,
         profile,
@@ -108,7 +92,6 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
     const models = profile?.models ?? [];
     const selected = models.find((model) => model.id === profile?.selectedModelId);
     const hostLabel = hostLabelFromBaseUrl(draft.baseUrl || profile?.baseUrl || '');
-    const isConnected = hostLabel !== 'Not connected' && Boolean(hostLabel);
     const selectedLabel = selected
         ? (selected.name ?? formatPickerModelName(selected.id))
         : profile?.selectedModelId
@@ -121,179 +104,19 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
 
     return (
         <View style={styles.root}>
-            <View style={[styles.card, { padding: 16 }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text
-                            style={{
-                                fontFamily: 'PlusJakartaSansSemiBold',
-                                fontSize: 16,
-                                lineHeight: 22,
-                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                            }}
-                        >
-                            Use your own AI service
-                        </Text>
-                        <Text
-                            numberOfLines={2}
-                            style={{
-                                fontFamily: 'PlusJakartaSansRegular',
-                                fontSize: 13,
-                                lineHeight: 18,
-                                color: SUBTITLE_COLOR,
-                                marginTop: 4,
-                            }}
-                        >
-                            Works with OpenAI compatible, Google AI Studio, or Anthropic services.
-                        </Text>
-                    </View>
-                    <Switch
-                        value={settings.enabled}
-                        onValueChange={setEnabled}
-                        disabled={isLoading}
-                        trackColor={{ false: SWITCH_TRACK_OFF, true: ROSEBUD_SETTINGS_COLORS.ctaFill }}
-                        thumbColor={settings.enabled ? ROSEBUD_SETTINGS_COLORS.canvas : '#FFFFFF'}
-                        accessibilityLabel="Turn on your own AI service"
-                    />
-                </View>
-            </View>
-
-            {settings.profiles.length > 1 ? (
-                <View>
-                    <Text style={styles.sectionHeader}>Saved services</Text>
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                        {settings.profiles.map((entry) => {
-                            const active = entry.id === profile?.id;
-                            return (
-                                <Pressable
-                                    key={entry.id}
-                                    onPress={() => {
-                                        void selectProfile(entry.id);
-                                    }}
-                                    style={{
-                                        maxWidth: '100%',
-                                    }}
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected: active }}
-                                    accessibilityLabel={`Use ${entry.label}`}
-                                >
-                                    <View
-                                        testID={`provider-chip-${entry.id}`}
-                                        style={{
-                                            maxWidth: '100%',
-                                            borderRadius: 10,
-                                            paddingHorizontal: 12,
-                                            paddingVertical: 8,
-                                            backgroundColor: active
-                                                ? ROSEBUD_SETTINGS_COLORS.ctaFill
-                                                : ROSEBUD_SETTINGS_COLORS.surface,
-                                            borderWidth: active ? 0 : 1,
-                                            borderColor: INPUT_BORDER_COLOR,
-                                        }}
-                                    >
-                                        <Text
-                                            numberOfLines={1}
-                                            style={{
-                                                fontFamily: active
-                                                    ? 'PlusJakartaSansSemiBold'
-                                                    : 'PlusJakartaSansMedium',
-                                                fontSize: 13,
-                                                color: active
-                                                    ? ROSEBUD_SETTINGS_COLORS.ctaText
-                                                    : ROSEBUD_SETTINGS_COLORS.textPrimary,
-                                            }}
-                                        >
-                                            {entry.label}
-                                        </Text>
-                                    </View>
-                                </Pressable>
-                            );
-                        })}
-                    </View>
-                </View>
-            ) : null}
-
-            <View>
-                <Text style={styles.sectionHeader}>Active AI</Text>
-                <View style={styles.card}>
-                    <Pressable
-                        onPress={() => setPickerOpen(true)}
-                        style={{
-                            padding: 16,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: 12,
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel="Change AI"
-                    >
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text
-                                style={{
-                                    fontFamily: 'PlusJakartaSansMedium',
-                                    fontSize: 12,
-                                    color: SUBTITLE_COLOR,
-                                }}
-                            >
-                                AI in use
-                            </Text>
-                            <Text
-                                numberOfLines={1}
-                                style={{
-                                    fontFamily: 'PlusJakartaSansSemiBold',
-                                    fontSize: 16,
-                                    lineHeight: 22,
-                                    color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                                    marginTop: 2,
-                                }}
-                            >
-                                {selectedLabel}
-                            </Text>
-                            <View
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    flexWrap: 'wrap',
-                                    gap: 8,
-                                    marginTop: 8,
-                                }}
-                            >
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                    <View
-                                        style={{
-                                            width: 7,
-                                            height: 7,
-                                            borderRadius: 4,
-                                            backgroundColor: isConnected ? CONNECTED_DOT_COLOR : SUBTITLE_COLOR,
-                                        }}
-                                    />
-                                    <Text
-                                        style={{
-                                            fontFamily: 'PlusJakartaSansRegular',
-                                            fontSize: 12,
-                                            color: SUBTITLE_COLOR,
-                                        }}
-                                    >
-                                        {hostLabel}
-                                    </Text>
-                                </View>
-                                {profile ? (
-                                    <View style={styles.badge}>
-                                        <Text style={styles.badgeText}>{kindOption.label}</Text>
-                                    </View>
-                                ) : null}
-                                {profile && profile.modelFilterPatterns.length > 0 ? (
-                                    <View style={styles.badge}>
-                                        <Text style={styles.badgeText}>Narrowed</Text>
-                                    </View>
-                                ) : null}
-                            </View>
-                        </View>
-                        <Ionicons name="chevron-forward" size={18} color={ROSEBUD_SETTINGS_COLORS.chevron} />
-                    </Pressable>
-                </View>
-            </View>
+            <ProviderOverview
+                enabled={settings.enabled}
+                loading={isLoading}
+                services={settings.profiles.map(({ id, label }) => ({ id, label }))}
+                activeId={profile?.id}
+                selectedLabel={selectedLabel}
+                hostLabel={hostLabel}
+                kindLabel={profile ? kindOption.label : undefined}
+                narrowed={!!profile?.modelFilterPatterns.length}
+                onToggle={setEnabled}
+                onSelect={selectProfile}
+                onPick={() => setPickerOpen(true)}
+            />
 
             <View>
                 <Text style={styles.sectionHeader}>Connection</Text>
@@ -305,7 +128,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                             onChangeText={setLabel}
                             onBlur={() => renameProfile(draft.label)}
                             placeholder="My AI service"
-                            placeholderTextColor={PLACEHOLDER_COLOR}
+                            placeholderTextColor={colors.text2}
                             autoCapitalize="words"
                             autoCorrect={false}
                             style={styles.input}
@@ -318,7 +141,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                             value={draft.apiKey}
                             onChangeText={setApiKey}
                             placeholder="Your access key"
-                            placeholderTextColor={PLACEHOLDER_COLOR}
+                            placeholderTextColor={colors.text2}
                             autoCapitalize="none"
                             autoCorrect={false}
                             secureTextEntry
@@ -333,7 +156,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                             value={draft.baseUrl}
                             onChangeText={setBaseUrl}
                             placeholder="https://host/v1"
-                            placeholderTextColor={PLACEHOLDER_COLOR}
+                            placeholderTextColor={colors.text2}
                             autoCapitalize="none"
                             autoCorrect={false}
                             style={styles.input}
@@ -350,7 +173,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                 height: 42,
                                 borderRadius: 10,
                                 borderWidth: 1,
-                                borderColor: ROSEBUD_SETTINGS_COLORS.border,
+                                borderColor: colors.hairline,
                                 backgroundColor: 'transparent',
                                 flexDirection: 'row',
                                 alignItems: 'center',
@@ -368,13 +191,13 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                     <Ionicons
                                         name="cloud-download-outline"
                                         size={16}
-                                        color={ROSEBUD_SETTINGS_COLORS.textPrimary}
+                                        color={colors.text}
                                     />
                                     <Text
                                         style={{
                                             fontFamily: 'PlusJakartaSansSemiBold',
                                             fontSize: 14,
-                                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                            color: colors.text,
                                         }}
                                     >
                                         Find AI options
@@ -390,7 +213,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                 flex: 1,
                                 height: 42,
                                 borderRadius: 10,
-                                backgroundColor: ROSEBUD_SETTINGS_COLORS.ctaFill,
+                                backgroundColor: colors.text,
                                 flexDirection: 'row',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -407,13 +230,13 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                     <Ionicons
                                         name="save-outline"
                                         size={16}
-                                        color={ROSEBUD_SETTINGS_COLORS.ctaText}
+                                        color={colors.bg}
                                     />
                                     <Text
                                         style={{
                                             fontFamily: 'PlusJakartaSansSemiBold',
                                             fontSize: 14,
-                                            color: ROSEBUD_SETTINGS_COLORS.ctaText,
+                                            color: colors.bg,
                                         }}
                                     >
                                         Save
@@ -429,7 +252,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                                 fontFamily: 'PlusJakartaSansRegular',
                                 fontSize: 13,
                                 lineHeight: 18,
-                                color: status.kind === 'error' ? ERROR_COLOR : SUBTITLE_COLOR,
+                                color: status.kind === 'error' ? colors.danger : colors.text2,
                             }}
                         >
                             {status.message}
@@ -441,7 +264,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                             fontFamily: 'PlusJakartaSansRegular',
                             fontSize: 12,
                             lineHeight: 17,
-                            color: SUBTITLE_COLOR,
+                            color: colors.text2,
                         }}
                     >
                         {models.length > 0
@@ -462,10 +285,10 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                     style={{
                         height: 52,
                         borderRadius: 14,
-                        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+                        backgroundColor: colors.bg,
                         borderWidth: 1,
                         borderStyle: 'dashed',
-                        borderColor: ROSEBUD_SETTINGS_COLORS.border,
+                        borderColor: colors.hairline,
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -476,12 +299,12 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                     accessibilityLabel="Add service"
                     accessibilityState={{ disabled: isLoading || isSaving }}
                 >
-                    <Ionicons name="add" size={18} color={ROSEBUD_SETTINGS_COLORS.textPrimary} />
+                    <Ionicons name="add" size={18} color={colors.text} />
                     <Text
                         style={{
                             fontFamily: 'PlusJakartaSansMedium',
                             fontSize: 15,
-                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            color: colors.text,
                         }}
                     >
                         Add service
@@ -497,9 +320,9 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                         style={{
                             height: 44,
                             borderRadius: 12,
-                            backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
+                            backgroundColor: colors.surface,
                             borderWidth: 1,
-                            borderColor: INPUT_BORDER_COLOR,
+                            borderColor: colors.hairline,
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -510,12 +333,12 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                         accessibilityLabel="Remove"
                         accessibilityState={{ disabled: isLoading || isSaving }}
                     >
-                        <Ionicons name="trash-outline" size={16} color={SUBTITLE_COLOR} />
+                        <Ionicons name="trash-outline" size={16} color={colors.text2} />
                         <Text
                             style={{
                                 fontFamily: 'PlusJakartaSansMedium',
                                 fontSize: 14,
-                                color: SUBTITLE_COLOR,
+                                color: colors.text2,
                             }}
                         >
                             Remove
@@ -542,7 +365,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                         style={{
                             fontFamily: 'PlusJakartaSansMedium',
                             fontSize: 15,
-                            color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                            color: colors.text,
                         }}
                     >
                         Advanced
@@ -550,7 +373,7 @@ export function CustomModelSettingsSection(props: CustomModelSettingsSectionProp
                     <Ionicons
                         name={advancedOpen ? 'chevron-up' : 'chevron-down'}
                         size={18}
-                        color={ROSEBUD_SETTINGS_COLORS.chevron}
+                        color={colors.text2}
                     />
                 </Pressable>
 

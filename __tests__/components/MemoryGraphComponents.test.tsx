@@ -1,6 +1,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { MemoryGraphHeader } from '../../components/memory-graph/MemoryGraphHeader';
+import { MemoryGraphStats } from '../../components/memory-graph/MemoryGraphStats';
 import { MemoryGraphFilters } from '../../components/memory-graph/MemoryGraphFilters';
 import { MemoryGraphSheet } from '../../components/memory-graph/MemoryGraphSheet';
 import type { MemoryGraphAtom } from '../../services/memory/memoryGraph.types';
@@ -13,13 +15,7 @@ jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-jest.mock('@expo/vector-icons', () => ({
-    MaterialIcons: ({ name }: { name: string }) => {
-        const React = jest.requireActual('react');
-        const { Text } = jest.requireActual('react-native');
-        return <Text>{name}</Text>;
-    },
-}));
+jest.mock('@expo/vector-icons/MaterialIcons', () => () => null);
 
 const atom: MemoryGraphAtom = {
     id: 'atom-1',
@@ -38,6 +34,46 @@ const atom: MemoryGraphAtom = {
 };
 
 describe('MemoryGraph components', () => {
+    it('replaces the title with search, then clears the query on close', () => {
+        const onQueryChange = jest.fn();
+        render(<MemoryGraphHeader query="" onQueryChange={onQueryChange} />);
+        fireEvent.press(screen.getByLabelText('Search memories'));
+        fireEvent.changeText(screen.getByLabelText('Search the memory map'), 'morning');
+        expect(onQueryChange).toHaveBeenCalledWith('morning');
+        fireEvent.press(screen.getByLabelText('Close search and clear query'));
+        expect(onQueryChange).toHaveBeenLastCalledWith('');
+        expect(screen.getByText('Threads')).toBeTruthy();
+    });
+
+    it('summarizes the filtered map without covering the controls', () => {
+        render(<MemoryGraphStats memories={1} links={0} themes={1} />);
+        expect(screen.getByText(/1 memory\s+·\s+0 links\s+·\s+1 theme/)).toBeTruthy();
+    });
+
+    it('shows a fallback excerpt only once and lets readers follow a related memory', () => {
+        const onSelectRelated = jest.fn();
+        render(
+            <MemoryGraphSheet
+                atom={atom}
+                localInsight={atom.content}
+                remoteInsight={null}
+                isDeepening={false}
+                sourcePreview={null}
+                isSourceLoading={false}
+                sourceMissing={false}
+                relatedAtoms={[{ ...atom, id: 'atom-2', title: 'Sunday walk' }]}
+                onSelectRelated={onSelectRelated}
+                onClose={jest.fn()}
+                onDeepen={jest.fn()}
+                onOpenSource={jest.fn()}
+            />
+        );
+        expect(screen.queryByText('At a glance')).toBeNull();
+        expect(screen.getAllByText(atom.content)).toHaveLength(1);
+        fireEvent.press(screen.getByLabelText('Open related memory Sunday walk'));
+        expect(onSelectRelated).toHaveBeenCalledWith('atom-2');
+    });
+
     it('renders the three concept layer pills and toggles a memory layer', () => {
         const onToggle = jest.fn();
 
@@ -56,7 +92,7 @@ describe('MemoryGraph components', () => {
         expect(onToggle).toHaveBeenCalledWith('profile');
     });
 
-    it('keeps the concept filter cluster fixed, undotted, and legible', () => {
+    it('keeps the layer key fixed and its toggles legible', () => {
         render(
             <MemoryGraphFilters
                 activeLayers={new Set(['episodic', 'profile'])}

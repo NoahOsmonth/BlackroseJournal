@@ -11,18 +11,19 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
+import { journalPage } from '@/components/chat/journalPage';
 import { LoadingBar } from '@/components/ui/LoadingBar';
 import { LoadingStatus } from '@/components/ui/LoadingStatus';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import {
     EASE_STANDARD,
-    MOTION_COLORS,
     SPRING_DETENT,
     triggerHaptic,
 } from '@/constants/motion';
 
 interface FooterActionsProps {
+    journal?: boolean;
     onGoDeeper: () => void;
     onFinishEntry?: () => void;
     disabled?: boolean;
@@ -43,6 +44,7 @@ interface FooterActionsProps {
  * hunt for a cancel control in a second row.
  */
 export function FooterActions({
+    journal = false,
     onGoDeeper,
     onFinishEntry,
     disabled = false,
@@ -150,14 +152,18 @@ export function FooterActions({
         }
     };
 
-    const outlineBorderColor = isDark ? '#474747' : BLACKROSE_PALETTE.light.hairline;
-    const outlineTextColor = isDark ? '#E1E3DE' : BLACKROSE_PALETTE.light.text;
+    const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
+    const page = journalPage(isDark);
+    const outlineBorderColor = journal ? page.outline : palette.hairline;
+    const outlineTextColor = journal ? (finishEntryDisabled ? page.secondary : page.ink) : palette.text;
+    const stopColor = journal ? page.control : palette.roseMuted;
     const filledBgColor = showStop
-        ? MOTION_COLORS.surface
-        : (isDark ? MOTION_COLORS.primary : BLACKROSE_PALETTE.light.text);
+        ? (journal ? page.paper : palette.surface)
+        : (journal ? (primaryDisabled ? page.inactive : page.primary) : palette.text);
     const filledInkColor = showStop
-        ? MOTION_COLORS.ink
-        : (isDark ? '#000000' : BLACKROSE_PALETTE.light.bg);
+        ? (journal ? page.control : palette.text)
+        : (journal ? page.paper : palette.bg);
+    const buttonShape = { minHeight: 46, paddingVertical: 10, borderRadius: journal ? 10 : 23 };
 
     return (
         <View style={{ gap: 12 }}>
@@ -168,7 +174,7 @@ export function FooterActions({
                             style={{
                                 height: 1.5,
                                 width: '100%',
-                                backgroundColor: MOTION_COLORS.primary,
+                                backgroundColor: journal ? page.primary : palette.accent,
                             }}
                         />
                     </Animated.View>
@@ -183,31 +189,31 @@ export function FooterActions({
                             onPressIn={handleFinishPressIn}
                             onPressOut={handleFinishPressOut}
                             disabled={finishEntryDisabled}
+                            accessibilityState={{ disabled: finishEntryDisabled }}
                             accessibilityRole="button"
                             accessibilityLabel={isSaving ? 'Finishing entry' : 'Finish entry'}
                             style={{
                                 width: '100%',
-                                height: 46,
-                                borderRadius: 10,
+                                ...buttonShape,
                                 borderWidth: 1,
                                 borderColor: outlineBorderColor,
                                 backgroundColor: 'transparent',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 paddingHorizontal: 8,
-                                opacity: finishEntryDisabled && !isSaving ? 0.45 : 1,
+                                opacity: !journal && finishEntryDisabled && !isSaving ? 0.45 : 1,
                             }}
                         >
                             {isSaving ? (
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                                    <LoadingBar size="sm" tone="primary" accessibilityLabel="Finishing entry animation" />
+                                    <LoadingBar segmentCount={1} size="sm" tone="primary" accessibilityLabel="Finishing entry animation" />
                                     <Text
                                         style={{
                                             fontFamily: 'PlusJakartaSansSemiBold',
                                             fontSize: 15,
                                             color: outlineTextColor,
                                         }}
-                                        numberOfLines={1}
+                                        numberOfLines={1} adjustsFontSizeToFit={journal}
                                     >
                                         Finishing
                                     </Text>
@@ -220,7 +226,7 @@ export function FooterActions({
                                         fontSize: 15,
                                         color: outlineTextColor,
                                     }}
-                                    numberOfLines={1}
+                                    numberOfLines={1} adjustsFontSizeToFit={journal}
                                 >
                                     Finish entry
                                 </Text>
@@ -241,15 +247,14 @@ export function FooterActions({
                             accessibilityState={{ disabled: primaryDisabled }}
                             style={{
                                 width: '100%',
-                                height: 46,
-                                borderRadius: 10,
+                                ...buttonShape,
                                 borderWidth: showStop ? 1 : 0,
-                                borderColor: showStop ? MOTION_COLORS.ai : 'transparent',
+                                borderColor: showStop ? stopColor : 'transparent',
                                 backgroundColor: filledBgColor,
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 paddingHorizontal: 8,
-                                opacity: primaryDisabled ? 0.45 : 1,
+                                opacity: !journal && primaryDisabled ? 0.56 : 1,
                                 overflow: 'hidden',
                             }}
                         >
@@ -267,7 +272,7 @@ export function FooterActions({
                                             <MaterialIcons
                                                 name="stop"
                                                 size={16}
-                                                color={MOTION_COLORS.ai}
+                                                color={stopColor}
                                                 accessibilityElementsHidden
                                             />
                                         )}
@@ -278,7 +283,7 @@ export function FooterActions({
                                                 fontSize: 15,
                                                 color: filledInkColor,
                                             }}
-                                            numberOfLines={1}
+                                            numberOfLines={1} adjustsFontSizeToFit={journal}
                                         >
                                             {showStop ? 'Stop' : 'Go deeper'}
                                         </Text>

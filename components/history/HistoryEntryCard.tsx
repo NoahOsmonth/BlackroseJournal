@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 
 import { HistoryItem } from '@/hooks/history/historyUtils';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { originLabel } from '@/components/memory/memoryDisplay';
 
 interface HistoryEntryCardProps {
@@ -11,6 +13,8 @@ interface HistoryEntryCardProps {
     onPress: () => void;
     isLast?: boolean;
 }
+
+const SECONDARY_TEXT_CLASS = 'text-text-secondary-light dark:text-text-secondary-dark';
 
 function formatTime(timestamp: number): string {
     return new Date(timestamp).toLocaleTimeString('en-US', {
@@ -28,40 +32,16 @@ function resolveLabel(item: HistoryItem): string {
     return originLabel(item.origin);
 }
 
-function resolveMoodEmoji(mood?: string): string {
-    const lower = (mood ?? '').toLowerCase();
-    if (/tired|exhaust|drain|sleep|fatig|weary/.test(lower)) return '😴';
-    if (/reflect|thought|curio|pensi|focus|wonder/.test(lower)) return '🤔';
-    if (/happy|joy|excit|energ|hope|proud|inspir/.test(lower)) return '😊';
-    if (/content|calm|peace|grate|relax|ground|reliev/.test(lower)) return '😌';
-    if (/sad|down|lone|melanch|disappoint|hurt/.test(lower)) return '😔';
-    if (/frustrat|anxi|stress|angr|overwhelm|tense|worr/.test(lower)) return '😤';
-    return '✨';
-}
-
-function resolveTitleEmoji(item: HistoryItem): string {
-    const moodLower = (item.mood ?? '').toLowerCase();
-    if (/tired|exhaust|drain|sleep|fatig|weary/.test(moodLower)) return '😴';
-    if (/reflect|thought|curio|pensi|wonder|search|explor/.test(moodLower)) return '🔍';
-    if (item.type === 'checkin') {
-        if (item.checkInType === 'intention') return '🎯';
-        if (item.checkInType === 'morning') return '🎯';
-        if (item.checkInType === 'evening') return '✨';
-    }
-    if (String(item.origin) === 'explore') return '🔍';
-    return '✨';
-}
-
-export function HistoryEntryCard({ item, onPress }: HistoryEntryCardProps) {
-    const rawLabel = resolveLabel(item).trim();
-    const cleanTitle = item.title.trim();
-    const showCategory =
-        rawLabel.length > 0 && rawLabel.toLowerCase() !== cleanTitle.toLowerCase();
-    const titleEmoji = resolveTitleEmoji(item);
-    const moodLabel = item.mood?.trim() || null;
-    const moodEmoji = moodLabel ? resolveMoodEmoji(moodLabel) : null;
-
-    const [pressed, setPressed] = useState(false);
+export function HistoryEntryCard({ item, onPress, isLast }: HistoryEntryCardProps) {
+    const palette = BLACKROSE_PALETTE[useColorScheme() === 'dark' ? 'dark' : 'light'];
+    const label = resolveLabel(item).trim();
+    const title = item.title.trim() || label || 'Untitled';
+    const moodLabel = item.mood?.trim();
+    const showLabel = Boolean(label) && label.toLowerCase() !== title.toLowerCase();
+    const ritual = item.type === 'checkin';
+    const glyph = !ritual ? 'journal-outline'
+        : item.checkInType === 'morning' ? 'sunny-outline'
+            : item.checkInType === 'evening' ? 'moon-outline' : 'flag-outline';
 
     const handlePress = () => {
         if (Platform.OS !== 'web') {
@@ -73,83 +53,66 @@ export function HistoryEntryCard({ item, onPress }: HistoryEntryCardProps) {
     return (
         <Pressable
             onPress={handlePress}
-            onPressIn={() => setPressed(true)}
-            onPressOut={() => setPressed(false)}
-            accessibilityLabel={`Open ${cleanTitle}`}
+            accessibilityLabel={`Open ${title}`}
+            accessibilityHint={[label, formatTime(item.createdAt), moodLabel].filter(Boolean).join(', ')}
             accessibilityRole="button"
-            style={{
-                backgroundColor: '#1E1E20',
-                borderRadius: 14,
-                padding: 16,
-                gap: 10,
-                transform: [{ scale: pressed ? 0.985 : 1 }],
-            }}
+            className="min-h-[44px] flex-row gap-3 active:opacity-60"
         >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                    <Ionicons name="create-outline" size={14} color="#878887" />
-                    {showCategory ? (
-                        <Text
-                            numberOfLines={1}
-                            style={{
-                                fontFamily: 'PlusJakartaSansRegular',
-                                fontSize: 13,
-                                color: '#878887',
-                                flexShrink: 1,
-                            }}
-                        >
-                            {rawLabel}
+            <View style={{ width: 20, alignItems: 'center', paddingTop: 2 }}>
+                <Ionicons name={glyph} color={ritual ? palette.ok : palette.accent} size={16} />
+                {!isLast && (
+                    <View style={{ width: 1, flex: 1, marginVertical: 8, backgroundColor: palette.hairline }} />
+                )}
+            </View>
+            <View style={{ flex: 1, minWidth: 0, paddingBottom: isLast ? 0 : 24 }}>
+                <View className="flex-row items-center gap-2">
+                    {showLabel ? (
+                        <Text numberOfLines={1} style={{
+                            flexShrink: 1, fontFamily: 'PlusJakartaSansMedium', fontSize: 13,
+                            lineHeight: 19, color: ritual ? palette.ok : palette.accent,
+                        }}>
+                            {label}
                         </Text>
                     ) : null}
+                    {moodLabel && showLabel ? (
+                        <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: palette.text2 }} />
+                    ) : null}
+                    {moodLabel ? (
+                        <Text
+                            numberOfLines={1}
+                            style={{ flexShrink: 1, fontFamily: 'PlusJakartaSansRegular', lineHeight: 20, fontStyle: 'italic' }}
+                            className={`text-[14px] ${SECONDARY_TEXT_CLASS}`}>
+                            {moodLabel}
+                        </Text>
+                    ) : null}
+                    <Text style={{
+                        marginLeft: 'auto', color: palette.text2, fontFamily: 'PlusJakartaSansRegular',
+                        fontSize: 12, lineHeight: 19, fontVariant: ['tabular-nums'],
+                    }}>
+                        {formatTime(item.createdAt)}
+                    </Text>
                 </View>
                 <Text
+                    numberOfLines={2}
                     style={{
-                        fontFamily: 'PlusJakartaSansRegular',
-                        fontSize: 13,
-                        color: '#878887',
+                        marginTop: 4, fontFamily: 'PlayfairDisplayRegular',
+                        fontSize: 21, lineHeight: 29, color: palette.text,
                     }}
                 >
-                    {formatTime(item.createdAt)}
+                    {title}
                 </Text>
+                {item.summary && item.summary.trim() !== title ? (
+                    <Text
+                        numberOfLines={3}
+                        style={{
+                            marginTop: 5, fontFamily: 'PlusJakartaSansRegular',
+                            fontSize: 14, lineHeight: 22, color: palette.text, opacity: 0.75,
+                        }}
+                    >
+                        {item.summary}
+                    </Text>
+                ) : null}
             </View>
-
-            <Text
-                numberOfLines={2}
-                style={{
-                    fontFamily: 'PlusJakartaSansSemiBold',
-                    fontSize: 16,
-                    lineHeight: 22,
-                    color: '#E1E3DE',
-                }}
-            >
-                {`${titleEmoji} ${cleanTitle}`}
-            </Text>
-
-            {item.summary ? (
-                <Text
-                    numberOfLines={3}
-                    style={{
-                        fontFamily: 'PlusJakartaSansRegular',
-                        fontSize: 15,
-                        lineHeight: 22,
-                        color: '#E1E3DE',
-                    }}
-                >
-                    {item.summary}
-                </Text>
-            ) : null}
-
-            {moodLabel && moodEmoji ? (
-                <Text
-                    style={{
-                        fontFamily: 'PlusJakartaSansRegular',
-                        fontSize: 13,
-                        color: '#878887',
-                    }}
-                >
-                    {`${moodEmoji} ${moodLabel}`}
-                </Text>
-            ) : null}
         </Pressable>
     );
 }

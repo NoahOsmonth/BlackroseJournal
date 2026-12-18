@@ -7,7 +7,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,6 +40,7 @@ import { calculateStreakStats } from '@/utils/streakStats';
 export default function TodayScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
+    const { height } = useWindowDimensions();
     const { scrollY, onScroll } = useScrollReveal();
     const { selectedDay, weekDays, selectDay } = useSelectedDay();
     const {
@@ -209,7 +210,7 @@ export default function TodayScreen() {
                         scrollEventThrottle={16}
                     >
                         <SpatialView visible={true}>
-                            <View style={{ gap: 24 }}>
+                            <View style={{ gap: height < 720 ? 16 : 24 }}>
                                 <CrashReportBanner />
 
                                 <WeekCalendarStrip

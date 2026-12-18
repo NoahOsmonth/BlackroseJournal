@@ -1,9 +1,11 @@
 import { TypingIndicator } from '@/components/ui/TypingIndicator';
 import { getMarkdownStyles } from '@/constants/markdownStyles';
-import { EASE_STANDARD, MOTION_COLORS } from '@/constants/motion';
+import { EASE_STANDARD } from '@/constants/motion';
+import { journalPage, pineType, writerType } from '@/components/chat/journalPage';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Text, TextStyle, View } from 'react-native';
 import Markdown from 'react-native-marked';
 import { Image } from 'expo-image';
@@ -19,6 +21,7 @@ import type { ChatImageAttachment } from '@/services/ai/chatImage';
 import type { AgentStatusLine } from '@/features/chat/types';
 
 interface ChatMessageProps {
+  journal?: boolean;
   text: string;
   isAi?: boolean;
   isStreaming?: boolean;
@@ -44,12 +47,35 @@ function hasMarkdownSyntax(value: string): boolean {
   return markdownPattern.test(value);
 }
 
+// Only a live journal reply gets this hairline. Settled turns sit directly on the page.
+function JournalStreamRail({ streaming, color }: { streaming: boolean; color: string }) {
+  const reducedMotion = useReducedMotion();
+  const scale = useSharedValue(streaming && reducedMotion ? 1 : 0);
+  const opacity = useSharedValue(streaming ? (reducedMotion ? 0.55 : 1) : 0);
+  useEffect(() => {
+    if (streaming) {
+      scale.value = reducedMotion ? 1 : withTiming(1, { duration: 220, easing: EASE_STANDARD });
+      opacity.value = reducedMotion ? 0.55 : 1;
+    } else if (opacity.value) {
+      opacity.value = withTiming(0, { duration: reducedMotion ? 120 : 260, easing: EASE_STANDARD });
+    }
+  }, [streaming, reducedMotion, opacity, scale]);
+  const railStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ scaleY: scale.value }],
+  }));
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: -8, top: 2, bottom: 2, width: 1.5 }}>
+      <Animated.View style={railStyle}>
+        <View style={{ width: 1.5, height: '100%', borderRadius: 1, backgroundColor: color }} />
+      </Animated.View>
+    </View>
+  );
+}
+
 /**
- * One chat turn, inline on the page canvas (no bubbles, no left accent bar):
- * - you: plain inline text in `#E1E3DE` (dark) / dark ink (light);
- * - companion: plain inline text in soft slate-blue (`#8AB4C9` dark / `#2E6EB1` light).
- * The companion's work (reasoning + tools) folds into one quiet line above its
- * words and disappears entirely when the reader turns thinking off.
+ * Journal turns use two inks on one page. Read-only detail screens keep their
+ * existing bubble and rule treatment.
  *
  * Memoized: `ChatTranscript` renders `messages.map(...)`, so without this every
  * streamed token re-rendered every row in the conversation — the per-token cost
@@ -60,6 +86,7 @@ function hasMarkdownSyntax(value: string): boolean {
  */
 function ChatMessageComponent({
   text,
+  journal = false,
   isAi = false,
   isStreaming = false,
   reasoning,
@@ -69,27 +96,23 @@ function ChatMessageComponent({
   image,
   showThinking = true,
 }: ChatMessageProps) {
-  const [displayedText, setDisplayedText] = useState('');
   const colorScheme = useColorScheme();
   const { colorTheme } = useThemeSettings();
   const reducedMotion = useReducedMotion();
   const isDark = colorScheme === 'dark';
   const colors = colorTheme.colors;
-  const aiTextColor = isDark ? '#8AB4C9' : '#2E6EB1';
-  const userTextColor = isDark ? '#E1E3DE' : colors.chatUserTextLight;
-  const accentColor = isDark ? colors.accentDark : colors.accentLight;
+  const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
+  const page = journalPage(isDark);
+  const aiTextColor = journal ? page.reply : (isDark ? colors.chatAiTextDark : colors.chatAiTextLight);
+  const userTextColor = journal ? page.ink : (isDark ? colors.chatUserTextDark : colors.chatUserTextLight);
+  const accentColor = journal ? page.control : (isDark ? colors.accentDark : colors.accentLight);
+  const bodyType = journal
+    ? (isAi ? pineType : writerType)
+    : { fontFamily: 'PlusJakartaSansRegular', fontSize: 16.5, lineHeight: 25 };
 
   const isActiveStream = isAi && isStreaming;
-  const wasStreamingRef = useRef(isActiveStream);
-
-  const railScaleY = useSharedValue(isActiveStream ? (reducedMotion ? 1 : 0) : 0);
-  const railOpacity = useSharedValue(isActiveStream ? (reducedMotion ? 0.55 : 1) : 0);
   const enterOpacity = useSharedValue(isActiveStream ? 0 : 1);
   const enterTranslateY = useSharedValue(isActiveStream && !reducedMotion ? 4 : 0);
-
-  useEffect(() => {
-    setDisplayedText(text);
-  }, [text]);
 
   useEffect(() => {
     if (!isActiveStream) return;
@@ -102,32 +125,6 @@ function ChatMessageComponent({
     enterOpacity.value = withTiming(1, { duration: 140, easing: EASE_STANDARD });
   }, [enterOpacity, enterTranslateY, isActiveStream, reducedMotion]);
 
-  useEffect(() => {
-    if (!isAi) return;
-    if (isStreaming) {
-      wasStreamingRef.current = true;
-      if (reducedMotion) {
-        railScaleY.value = 1;
-        railOpacity.value = withTiming(0.55, { duration: 120, easing: EASE_STANDARD });
-        return;
-      }
-      railOpacity.value = 1;
-      railScaleY.value = withTiming(1, { duration: 220, easing: EASE_STANDARD });
-      return;
-    }
-    if (wasStreamingRef.current) {
-      railOpacity.value = withTiming(0, {
-        duration: reducedMotion ? 120 : 260,
-        easing: EASE_STANDARD,
-      });
-    }
-  }, [isAi, isStreaming, railOpacity, railScaleY, reducedMotion]);
-
-  const railStyle = useAnimatedStyle(() => ({
-    opacity: railOpacity.value,
-    transform: [{ scaleY: railScaleY.value }],
-  }));
-
   const enterStyle = useAnimatedStyle(() => ({
     opacity: enterOpacity.value,
     transform: [{ translateY: enterTranslateY.value }],
@@ -138,21 +135,17 @@ function ChatMessageComponent({
     color: aiTextColor,
     headingColor: aiTextColor,
     linkColor: accentColor,
-    fontSize: 16.5,
+    fontSize: bodyType.fontSize,
   });
   const markdownStyles = {
     ...baseMarkdownStyles,
     text: {
       ...baseMarkdownStyles.text,
-      fontFamily: 'PlusJakartaSansRegular',
-      fontSize: 16.5,
-      lineHeight: 25,
+      ...bodyType,
     },
     li: {
       ...baseMarkdownStyles.li,
-      fontFamily: 'PlusJakartaSansRegular',
-      fontSize: 16.5,
-      lineHeight: 25,
+      ...bodyType,
     },
     paragraph: {
       ...baseMarkdownStyles.paragraph,
@@ -164,14 +157,12 @@ function ChatMessageComponent({
     style: { backgroundColor: 'transparent' },
   };
 
-  const messageTextClassName = isAi
+  const messageTextClassName = journal ? '' : isAi
     ? 'text-[16.5px] leading-[25px] text-text-light dark:text-text-dark'
     : 'text-[16.5px] leading-[25px] text-user-text dark:text-user-text-dark';
   const messageTextStyle: TextStyle = {
     color: isAi ? aiTextColor : userTextColor,
-    fontFamily: 'PlusJakartaSansRegular',
-    fontSize: 16.5,
-    lineHeight: 25,
+    ...bodyType,
   };
 
   const renderFormattedText = (
@@ -222,7 +213,7 @@ function ChatMessageComponent({
       {workLayer}
 
       {/* AI messages use markdown rendering once complete; streaming text stays plain for web safety. */}
-      {isAi && isStreaming && displayedText.length === 0 ? (
+      {isAi && isStreaming && text.length === 0 ? (
         <View>
           {/* Tool/status stack already shows a Thinking footer — don't stack a second TypingIndicator. */}
           {showThinking && (toolActivity?.length || statusLines?.length) ? null : (
@@ -231,48 +222,44 @@ function ChatMessageComponent({
         </View>
       ) : isAi && isStreaming ? (
         <Text className={messageTextClassName} style={messageTextStyle}>
-          {displayedText}
+          {text}
         </Text>
       ) : isAi ? (
-        renderFormattedText(displayedText, messageTextClassName, markdownStyles)
+        renderFormattedText(text, messageTextClassName, markdownStyles)
       ) : (
         <Text
           className={messageTextClassName}
           style={messageTextStyle}
         >
-          {displayedText}
+          {text}
         </Text>
       )}
     </>
   );
 
+  if (journal) {
+    return (
+      <View style={{ width: '100%', position: 'relative' }}>
+        <Animated.View style={enterStyle}>
+          {isAi && <JournalStreamRail streaming={isStreaming} color={aiTextColor} />}
+          <View className="w-full" style={{ opacity: isReadOnly && !isAi ? 0.86 : 1 }}>{body}</View>
+        </Animated.View>
+      </View>
+    );
+  }
+
   return (
-    <View style={{ width: '100%', position: 'relative' }}>
+    <View
+      style={isAi ? {
+        alignSelf: 'stretch', borderLeftWidth: 2, borderLeftColor: palette.roseMuted,
+        paddingLeft: 14, marginRight: 6,
+      } : {
+        alignSelf: 'flex-end', maxWidth: '90%', backgroundColor: palette.surface2,
+        paddingVertical: 12, paddingHorizontal: 16, borderRadius: 16, borderTopRightRadius: 4,
+      }}
+    >
       <Animated.View style={enterStyle}>
-        {isAi ? (
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: -8,
-              top: 2,
-              bottom: 2,
-              width: 1.5,
-            }}
-          >
-            <Animated.View style={railStyle}>
-              <View
-                style={{
-                  width: 1.5,
-                  height: '100%',
-                  borderRadius: 1,
-                  backgroundColor: MOTION_COLORS.ai,
-                }}
-              />
-            </Animated.View>
-          </View>
-        ) : null}
-        <View className={`w-full ${isReadOnly ? 'opacity-80' : ''}`}>{body}</View>
+        <View style={{ opacity: isReadOnly ? 0.86 : 1 }}>{body}</View>
       </Animated.View>
     </View>
   );

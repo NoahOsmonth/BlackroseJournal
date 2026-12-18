@@ -60,94 +60,83 @@ export function MemoryGraphScreen({
 
     return (
         <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
-            <View className="w-full max-w-2xl self-center">
-                <MemoryGraphHeader
-                    query={graph.searchQuery}
-                    onQueryChange={graph.setSearchQuery}
-                    onBack={onBack}
-                />
-                <MemoryGraphFilters activeLayers={graph.activeLayers} onToggle={graph.toggleLayer} />
-                <MemoryGraphRangeRail value={graph.rangeIndex} onChange={graph.setRangeIndex} />
-                <FinishBackgroundBanner />
-            </View>
-
             <View
-                testID="memory-graph-stage"
-                className="flex-1"
-                style={{ backgroundColor: stageBackground }}
+                className="min-h-0 flex-1"
+                style={{ paddingBottom: showBottomNav ? navAwareBottomPadding(insets.bottom) + 10 : 12 }}
             >
-                <MemoryGraphWebView
-                    atoms={graph.atoms}
-                    connections={graph.connections}
-                    colorScheme={isDark ? 'dark' : 'light'}
-                    onSelectNode={graph.setSelectedNodeId}
-                />
-
-                {graph.isLoading ? (
-                    <View className="absolute inset-0 items-center justify-center px-6">
-                        <LoadingStatus label="Mapping your memories" detail="Connecting moments, people, and patterns." />
-                    </View>
-                ) : null}
-
-                {!graph.isLoading && graph.atoms.length === 0 ? (
-                    <View className="absolute inset-0 items-center justify-center px-8">
-                        <EmptyState
-                            icon="hub"
-                            title="No threads yet"
-                            message="Finish journal entries and intention check-ins, and Blackrose will light up moments, themes, and patterns."
-                        />
-                    </View>
-                ) : null}
-
-                {/*
-                 * The strip floats ON the graph rather than sitting in a footer
-                 * below it: anything in flow below the stage sits on the app's
-                 * flat void (#0C0C0E) while the canvas above it has dimmed to
-                 * #08080A-#0A0A0B, so the void reads as a lighter grey slab.
-                 * Inside the stage the strip rests on the engine instead, which
-                 * dissolves into that same void over its bottom CHROME_FADE_H px
-                 * — the strip and the dock are painted on art, with no seam.
-                 *
-                 * pointerEvents none so the graph stays tappable through it, and
-                 * the offset clears the absolute dock with the app's standard gap.
-                 */}
-                {graph.atoms.length > 0 ? (
-                    <View
-                        testID="memory-graph-stats-overlay"
-                        pointerEvents="none"
-                        style={{
-                            position: 'absolute',
-                            left: 0,
-                            right: 0,
-                            bottom: showBottomNav ? navAwareBottomPadding(insets.bottom) : 12,
-                        }}
-                    >
+                <View className="w-full max-w-xl self-center">
+                    <MemoryGraphHeader
+                        query={graph.searchQuery}
+                        onQueryChange={graph.setSearchQuery}
+                        onBack={onBack}
+                    />
+                    {graph.atoms.length > 0 && (
                         <MemoryGraphStats
                             memories={graph.atoms.length}
                             links={graph.connections.length}
                             themes={graph.atoms.filter((atom) => atom.layer === 'semantic').length}
                         />
-                    </View>
+                    )}
+                    <MemoryGraphFilters activeLayers={graph.activeLayers} onToggle={graph.toggleLayer} />
+                    {!graph.selectedAtom && (
+                        <MemoryGraphRangeRail value={graph.rangeIndex} onChange={graph.setRangeIndex} />
+                    )}
+                    <FinishBackgroundBanner />
+                </View>
+
+                <View
+                    testID="memory-graph-stage"
+                    className="flex-1"
+                    style={{ backgroundColor: stageBackground }}
+                >
+                    <MemoryGraphWebView
+                        atoms={graph.atoms}
+                        connections={graph.connections}
+                        colorScheme={isDark ? 'dark' : 'light'}
+                        selectedId={graph.selectedAtom?.id ?? null}
+                        onSelectNode={graph.setSelectedNodeId}
+                    />
+
+                    {graph.isLoading ? (
+                        <View className="absolute inset-0 items-center justify-center px-6">
+                            <LoadingStatus label="Mapping your memories" detail="Connecting moments, people, and patterns." />
+                        </View>
+                    ) : null}
+
+                    {!graph.isLoading && graph.atoms.length === 0 ? (
+                        <View className="absolute inset-0 items-center justify-center px-8">
+                            <EmptyState
+                                icon="hub"
+                                title={graph.hasMemories ? 'No matching memories' : 'No threads yet'}
+                                message={graph.hasMemories
+                                    ? 'Try another word, time range or memory type.'
+                                    : 'Finish a journal entry or check-in to see your first memory here.'}
+                                actionLabel={graph.hasMemories ? 'Show all memories' : undefined}
+                                onActionPress={graph.resetFilters}
+                            />
+                        </View>
+                    ) : null}
+                </View>
+
+                {graph.selectedAtom ? (
+                    <MemoryGraphSheet
+                        key={graph.selectedAtom.id}
+                        atom={graph.selectedAtom}
+                        localInsight={graph.localInsight}
+                        isGlanceLoading={graph.isGlanceLoading}
+                        remoteInsight={graph.remoteInsight}
+                        isDeepening={graph.isSynthesizing}
+                        sourcePreview={source.preview}
+                        isSourceLoading={source.isLoading}
+                        sourceMissing={source.missing}
+                        relatedAtoms={graph.relatedAtoms}
+                        onClose={graph.closeSelectedAtom}
+                        onDeepen={graph.deepenSelectedAtom}
+                        onOpenSource={handleOpenSource}
+                        onSelectRelated={graph.setSelectedNodeId}
+                    />
                 ) : null}
             </View>
-
-            {graph.selectedAtom ? (
-                <MemoryGraphSheet
-                    atom={graph.selectedAtom}
-                    localInsight={graph.localInsight}
-                    isGlanceLoading={graph.isGlanceLoading}
-                    remoteInsight={graph.remoteInsight}
-                    isDeepening={graph.isSynthesizing}
-                    sourcePreview={source.preview}
-                    isSourceLoading={source.isLoading}
-                    sourceMissing={source.missing}
-                    relatedAtoms={graph.relatedAtoms}
-                    onClose={graph.closeSelectedAtom}
-                    onDeepen={graph.deepenSelectedAtom}
-                    onOpenSource={handleOpenSource}
-                    onSelectRelated={graph.setSelectedNodeId}
-                />
-            ) : null}
 
             {showBottomNav ? (
                 <BottomNav

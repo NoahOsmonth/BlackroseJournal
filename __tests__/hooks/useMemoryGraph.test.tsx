@@ -112,6 +112,38 @@ describe('useMemoryGraph', () => {
         });
     });
 
+    it('distinguishes no results from an empty journal and resets the full map', async () => {
+        const { result } = renderHook(() => useMemoryGraph({ initialLayer: 'profile' }));
+        act(() => result.current.setSelectedNodeId('atom-2'));
+        await waitFor(() => expect(result.current.localInsight).toBe('A concise connection.'));
+        act(() => result.current.setSearchQuery('unmatched'));
+        expect(result.current.atoms).toHaveLength(0);
+        expect(result.current.hasMemories).toBe(true);
+        act(() => result.current.setSearchQuery(''));
+        expect(result.current.selectedAtom).toBeNull();
+        act(() => result.current.setRangeIndex(0));
+        act(() => result.current.resetFilters());
+        expect(result.current.atoms).toHaveLength(2);
+        expect(result.current.selectedAtom).toBeNull();
+    });
+
+    it('never shows a late deep read on a different memory', async () => {
+        const { result } = renderHook(() => useMemoryGraph());
+        act(() => result.current.setSelectedNodeId('atom-1'));
+        await waitFor(() => expect(result.current.localInsight).toBe('A concise connection.'));
+        let resolve!: (text: string) => void;
+        mockSynthesizeMemoryInsight.mockReturnValueOnce(new Promise<string>((done) => { resolve = done; }));
+        let pending!: Promise<void>;
+        act(() => { pending = result.current.deepenSelectedAtom(); });
+        act(() => result.current.setSelectedNodeId('atom-2'));
+        await act(async () => {
+            resolve('First memory only');
+            await pending;
+        });
+        expect(result.current.remoteInsight).toBeNull();
+        expect(result.current.isSynthesizing).toBe(false);
+    });
+
     it('auto-generates AI at-a-glance on select and deepens on demand', async () => {
         mockSynthesizeMemoryInsight
             .mockResolvedValueOnce('Career recovery is still the quiet center of this week.')

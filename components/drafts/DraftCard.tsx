@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { AnimatedRemove } from '@/components/ui/AnimatedRemove';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
@@ -19,11 +18,8 @@ interface DraftCardProps {
     onExited: () => void;
 }
 
-/**
- * Rosebud draft card: borderless #1E1E20 surface (14px radius, 16px padding)
- * with muted #878887 source/timestamp, 16px PlusJakartaSansSemiBold title,
- * and a clean delete icon on the right.
- */
+// Keep the history title and date hierarchy. Destructive actions have a
+// dedicated target, away from the title that opens the draft.
 export function DraftCard({
     label,
     title,
@@ -34,45 +30,60 @@ export function DraftCard({
     onRestore,
     onExited,
 }: DraftCardProps) {
-    const isDark = useColorScheme() === 'dark';
-    const metaColor = isDark ? BLACKROSE_PALETTE.dark.text2 : BLACKROSE_PALETTE.light.text2;
+    const colors = BLACKROSE_PALETTE[useColorScheme() === 'dark' ? 'dark' : 'light'];
     const handleOpen = onPress ?? onRestore;
+    const meta = { fontFamily: 'PlusJakartaSansMedium', fontSize: 12, lineHeight: 18 };
+    const action = { fontFamily: 'PlusJakartaSansMedium', fontSize: 14 };
 
     return (
         <AnimatedRemove removing={removing} onExited={onExited}>
-            <View className="flex-row items-center rounded-[14px] bg-surface-light p-4 dark:bg-surface-dark">
+            <View className="rounded-2xl px-4 pb-1 pt-4" style={{ backgroundColor: colors.surface }}>
                 <Pressable
                     onPress={handleOpen}
                     disabled={!handleOpen}
                     accessibilityRole={handleOpen ? 'button' : undefined}
                     accessibilityLabel={handleOpen ? `Open draft: ${title}` : undefined}
-                    className={handleOpen ? 'flex-1 pr-3 active:opacity-80' : 'flex-1 pr-3'}
+                    accessibilityHint={`${label}, ${timeLabel}`}
+                    className="min-h-[44px] active:opacity-70"
                 >
+                    <View className="flex-row flex-wrap justify-between gap-1">
+                        <Text style={{ ...meta, color: colors.roseMuted }}>{label}</Text>
+                        <Text style={{ ...meta, color: colors.text2 }}>{timeLabel}</Text>
+                    </View>
                     <Text
-                        className="text-[12px] text-text-secondary-light dark:text-text-secondary-dark"
-                        style={{ fontFamily: 'PlusJakartaSansMedium' }}
-                        numberOfLines={1}
-                    >
-                        {label} · {timeLabel}
-                    </Text>
-                    <Text
-                        className="mt-1.5 text-[16px] leading-[22px] text-text-light dark:text-text-dark"
-                        style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                         numberOfLines={3}
+                        style={{
+                            fontFamily: 'PlayfairDisplayRegular', fontSize: 20, lineHeight: 28,
+                            marginTop: 6, marginBottom: 10, color: colors.text,
+                        }}
                     >
                         {title}
                     </Text>
                 </Pressable>
-
-                <Pressable
-                    onPress={onDelete}
-                    accessibilityRole="button"
-                    accessibilityLabel="Delete draft"
-                    hitSlop={8}
-                    className="h-10 w-10 shrink-0 items-center justify-center rounded-full active:opacity-70"
-                >
-                    <MaterialIcons name="delete-outline" size={20} color={metaColor} />
-                </Pressable>
+                <View className="flex-row justify-between" style={{ borderTopWidth: 1, borderTopColor: colors.hairlineSubtle }}>
+                    <Pressable
+                        onPress={onDelete}
+                        disabled={removing}
+                        accessibilityRole="button"
+                        accessibilityLabel="Delete"
+                        accessibilityHint={title}
+                        className="min-h-[44px] justify-center pr-4 active:opacity-60"
+                    >
+                        <Text style={{ ...action, color: colors.danger }}>Delete</Text>
+                    </Pressable>
+                    {onRestore && (
+                        <Pressable
+                            onPress={onRestore}
+                            disabled={removing}
+                            accessibilityRole="button"
+                            accessibilityLabel="Restore"
+                            accessibilityHint={title}
+                            className="min-h-[44px] justify-center pl-4 active:opacity-60"
+                        >
+                            <Text style={{ ...action, color: colors.text }}>Restore</Text>
+                        </Pressable>
+                    )}
+                </View>
             </View>
         </AnimatedRemove>
     );

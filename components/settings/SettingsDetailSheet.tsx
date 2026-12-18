@@ -3,87 +3,37 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import { ROSEBUD_SETTINGS_COLORS } from './SettingsGroupCard';
+import { useSettingsColors } from './SettingsGroupCard';
 
 interface SettingsTopBarProps {
     readonly title: string;
     readonly onBack: () => void;
-    readonly onClose: () => void;
-    readonly titleSize?: number;
+    readonly onClose?: () => void;
 }
 
-export function SettingsTopBar({
-    title,
-    onBack,
-    onClose,
-    titleSize = 20,
-}: SettingsTopBarProps) {
+export function SettingsTopBar({ title, onBack, onClose }: SettingsTopBarProps) {
     const insets = useSafeAreaInsets();
-
+    const colors = useSettingsColors();
+    const button = 'h-11 w-11 items-center justify-center active:opacity-60';
     return (
-        <View
-            style={{
-                backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
-                paddingTop: insets.top,
-            }}
-        >
-            <View
+        <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center' }}>
+            <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Go back" className={button}>
+                <Ionicons name="chevron-back" size={25} color={colors.text} />
+            </Pressable>
+            <Text
+                accessibilityRole="header"
                 style={{
-                    height: 56,
-                    paddingHorizontal: 12,
-                    flexDirection: 'row',
-                    alignItems: 'center',
+                    flex: 1, textAlign: 'center', color: colors.text, fontFamily: 'PlayfairDisplayRegular',
+                    fontSize: onClose ? 22 : 28, lineHeight: onClose ? 31 : 40,
                 }}
             >
-                <Pressable
-                    onPress={onBack}
-                    hitSlop={10}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                    style={{
-                        width: 40,
-                        height: 40,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Ionicons
-                        name="arrow-back"
-                        size={22}
-                        color={ROSEBUD_SETTINGS_COLORS.textPrimary}
-                    />
+                {title}
+            </Text>
+            {onClose ? (
+                <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close settings" className={button}>
+                    <Ionicons name="close" size={23} color={colors.text} />
                 </Pressable>
-                <Text
-                    numberOfLines={1}
-                    style={{
-                        flex: 1,
-                        marginLeft: 8,
-                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                        fontFamily: 'PlusJakartaSansSemiBold',
-                        fontSize: titleSize,
-                    }}
-                >
-                    {title}
-                </Text>
-                <Pressable
-                    onPress={onClose}
-                    hitSlop={10}
-                    accessibilityRole="button"
-                    accessibilityLabel="Close settings"
-                    style={{
-                        width: 40,
-                        height: 40,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Ionicons
-                        name="close"
-                        size={22}
-                        color={ROSEBUD_SETTINGS_COLORS.textPrimary}
-                    />
-                </Pressable>
-            </View>
+            ) : <View style={{ width: 44 }} />}
         </View>
     );
 }
@@ -95,38 +45,17 @@ interface SettingsDetailSheetProps {
     readonly children: React.ReactNode;
 }
 
-export function SettingsDetailSheet({
-    title,
-    onBack,
-    onClose,
-    children,
-}: SettingsDetailSheetProps) {
+export function SettingsDetailSheet({ title, onBack, onClose, children }: SettingsDetailSheetProps) {
     const insets = useSafeAreaInsets();
+    const colors = useSettingsColors();
 
     return (
-        <View
-            testID="settings-detail-sheet"
-            style={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                bottom: 0,
-                left: 0,
-                zIndex: 50,
-                backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
-            }}
-        >
-            <SettingsTopBar
-                title={title}
-                onBack={onBack}
-                onClose={onClose}
-                titleSize={18}
-            />
+        <View testID="settings-detail-sheet" className="absolute inset-0 z-50" style={{ backgroundColor: colors.bg }} accessibilityViewIsModal>
+            <SettingsTopBar title={title} onBack={onBack} onClose={onClose} />
             <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{
-                    paddingHorizontal: 12,
-                    paddingTop: 16,
+                    paddingHorizontal: 16, paddingTop: 16,
                     paddingBottom: Math.max(48, insets.bottom + 48),
                 }}
                 showsVerticalScrollIndicator={false}

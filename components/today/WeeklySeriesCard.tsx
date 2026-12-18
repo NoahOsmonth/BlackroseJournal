@@ -15,7 +15,6 @@ import Svg, { Path } from 'react-native-svg';
 
 import {
     EASE_STANDARD,
-    MOTION_COLORS,
     SPRING_DETENT,
     triggerHaptic,
 } from '@/constants/motion';
@@ -195,7 +194,7 @@ export function WeeklySeriesCard({
                     textAlign: 'center',
                     fontSize: 14,
                     fontFamily: 'PlusJakartaSansMedium',
-                    color: palette.textMuted,
+                    color: palette.text2,
                 }}
             >
                 Weekly series
@@ -205,7 +204,7 @@ export function WeeklySeriesCard({
                 style={{
                     borderRadius: 16,
                     borderWidth: 1,
-                    borderColor: isDark ? '#24273A' : palette.hairline,
+                    borderColor: palette.hairlineSubtle,
                     backgroundColor: palette.surface,
                     paddingHorizontal: 22,
                     paddingTop: 24,
@@ -276,7 +275,7 @@ export function WeeklySeriesCard({
                                 style={{
                                     fontSize: 11,
                                     fontFamily: 'PlusJakartaSansMedium',
-                                    color: MOTION_COLORS.ai,
+                                    color: palette.ok,
                                 }}
                             >
                                 Saved
@@ -335,7 +334,7 @@ export function WeeklySeriesCard({
                                                 <AnimatedPath
                                                     d={BOOKMARK_PATH}
                                                     fill="none"
-                                                    stroke={MOTION_COLORS.primary}
+                                                    stroke={palette.accent}
                                                     strokeWidth={1.75}
                                                     strokeLinejoin="round"
                                                     strokeDasharray={BOOKMARK_PERIMETER}
@@ -353,7 +352,7 @@ export function WeeklySeriesCard({
                                             <Svg width={15} height={15} viewBox="0 0 24 24">
                                                 <Path
                                                     d={BOOKMARK_PATH}
-                                                    fill={MOTION_COLORS.primary}
+                                                    fill={palette.accent}
                                                     stroke="none"
                                                 />
                                             </Svg>

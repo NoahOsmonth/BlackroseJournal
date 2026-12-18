@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 
 import { APP_ABOUT_COPY, APP_PRIVACY_COPY } from '@/constants/appInfo';
 import {
+    AboutSettingsSection,
     AccountSettingsSection,
     AppearanceSettingsSection,
     ColorThemeSettingsSection,
@@ -14,22 +15,20 @@ import {
     GenerationSettingsSection,
     IdentitySettingsSection,
     MemorySettingsSection,
-    ROSEBUD_SETTINGS_COLORS,
+    useSettingsColors,
     SettingsDetailSheet,
     SettingsGroupCard,
     SettingsGroupHeader,
     SettingsGroupRow,
-    SettingsPromoCard,
+    ThemeGallery,
     SettingsRitualTilePair,
     SettingsSeam,
     SettingsToggleRow,
     SettingsTopBar,
     aboutSummary,
     accountSummary,
-    appearanceSummary,
     colorThemeSummary,
     customAiSummary,
-    dataManagementSummary,
     generationSummary,
     identitySettingsSummary,
     memorySummary,
@@ -45,28 +44,23 @@ import { useCustomAiModels } from '@/hooks/settings/useCustomAiModels';
 import { useDataManagementActions } from '@/hooks/settings/useDataManagementActions';
 import { useGenerationSettings } from '@/hooks/settings/useGenerationSettings';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import {
     clearDemoData,
     isDemoSeedEnabled,
     markDemoDataSeeded,
 } from '@/services/seed/seedDemoData';
 
-type SettingsSheetId =
-    | 'account'
-    | 'identity'
-    | 'memory'
-    | 'appearance'
-    | 'generation'
-    | 'customAi'
-    | 'data';
+type SettingsSheetId = 'about' | 'account' | 'identity' | 'memory' | 'appearance' | 'generation' | 'customAi' | 'data';
 
 const SHEET_TITLES: Record<SettingsSheetId, string> = {
-    account: 'Manage account',
+    account: 'Journal storage',
+    about: 'About',
     identity: 'About me',
     memory: 'Memory & Preferences',
     appearance: 'Appearance & Theme',
     generation: 'Writing style',
-    customAi: 'AI & Models',
+    customAi: 'AI services',
     data: 'Export & backup',
 };
 
@@ -75,6 +69,8 @@ const STREAKS_KEY = '@blackrose/pref_streaks';
 
 export default function SettingsScreen() {
     const router = useRouter();
+    const colors = useSettingsColors();
+    const scheme = useColorScheme();
     const insets = useSafeAreaInsets();
     const handleBack = useNavBack('/(tabs)/today');
     const {
@@ -133,25 +129,14 @@ export default function SettingsScreen() {
     }, []);
 
     const summaries = useMemo(() => ({
-        appearance: appearanceSummary(theme, emojiStyle),
         color: colorThemeSummary(colorTheme),
         generation: generationSummary(generation.settings),
         customAi: customAiSummary(customAi.settings),
-        data: dataManagementSummary(Boolean(latestBackup)),
         identity: identitySettingsSummary(identity.profile),
         memory: memorySummary(memory.atoms.length),
         account: accountSummary(),
         about: aboutSummary(),
-    }), [
-        theme,
-        emojiStyle,
-        colorTheme,
-        generation.settings,
-        customAi.settings,
-        latestBackup,
-        identity.profile,
-        memory.atoms.length,
-    ]);
+    }), [colorTheme, generation.settings, customAi.settings, identity.profile, memory.atoms.length]);
 
     const handleExportJournalJson = async () => {
         try {
@@ -239,6 +224,15 @@ export default function SettingsScreen() {
 
     const renderSheetBody = () => {
         switch (activeSheet) {
+            case 'about':
+                return (
+                    <AboutSettingsSection
+                        embedded
+                        onAboutPress={() => notifyUser('About', APP_ABOUT_COPY)}
+                        onPrivacyPress={() => notifyUser('Privacy Policy', APP_PRIVACY_COPY)}
+                        onCrashLogsPress={() => router.push('/crash-logs')}
+                    />
+                );
             case 'account':
                 return <AccountSettingsSection embedded />;
             case 'identity':
@@ -314,133 +308,125 @@ export default function SettingsScreen() {
     };
 
     return (
-        <View style={{ flex: 1, backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas }}>
-            <View
-                className="flex-1 max-w-md mx-auto w-full relative"
-                style={{ backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas }}
-            >
-                <SettingsTopBar
-                    title="Settings"
-                    onBack={handleBack}
-                    onClose={handleBack}
-                />
-
-                <ScrollView
-                    style={{ flex: 1 }}
-                    contentContainerStyle={{
-                        paddingBottom: Math.max(48, insets.bottom + 48),
-                    }}
-                    showsVerticalScrollIndicator={false}
+        <View style={{ flex: 1, backgroundColor: colors.bg }}>
+            <View className="relative mx-auto w-full max-w-md flex-1">
+                <View
+                    style={{ flex: 1, display: activeSheet ? 'none' : 'flex' }}
+                    importantForAccessibility={activeSheet ? 'no-hide-descendants' : 'auto'}
                 >
-                    <SettingsPromoCard onPress={() => setActiveSheet('customAi')} />
+                    <SettingsTopBar title="Settings" onBack={handleBack} />
+                    <ScrollView
+                        style={{ flex: 1 }}
+                        contentContainerStyle={{ paddingBottom: Math.max(48, insets.bottom + 48) }}
+                        showsVerticalScrollIndicator={false}
+                    >
+                        <SettingsGroupHeader title="Appearance" />
+                        <ThemeGallery theme={theme} onChange={setTheme} />
+                        <SettingsGroupCard>
+                            <SettingsGroupRow
+                                icon="color-palette-outline"
+                                testID="settings-row-appearance"
+                                label="Colors & emoji"
+                                swatchColor={scheme === 'light' ? colorTheme.colors.accentLight : colorTheme.colors.accentDark}
+                                value={summaries.color}
+                                onPress={() => setActiveSheet('appearance')}
+                            />
+                        </SettingsGroupCard>
 
-                    <SettingsGroupHeader title="Account" />
-                    <SettingsGroupCard>
-                        <SettingsGroupRow
-                            testID="settings-row-account"
-                            label="Manage account"
-                            value={summaries.account}
-                            onPress={() => setActiveSheet('account')}
-                        />
-                    </SettingsGroupCard>
+                        <SettingsGroupHeader title="Your journal" />
+                        <SettingsGroupCard>
+                            <SettingsGroupRow
+                                icon="person-outline"
+                                testID="settings-row-identity"
+                                label="About me"
+                                value={summaries.identity}
+                                onPress={() => setActiveSheet('identity')}
+                            />
+                            <SettingsSeam inset />
+                            <SettingsGroupRow
+                                icon="git-network-outline"
+                                testID="settings-row-memory"
+                                label="Memory"
+                                value={summaries.memory}
+                                onPress={() => setActiveSheet('memory')}
+                            />
+                            <SettingsSeam inset />
+                            <SettingsToggleRow
+                                icon="phone-portrait-outline"
+                                testID="settings-toggle-haptics"
+                                label="Haptics"
+                                value={hapticsEnabled}
+                                onValueChange={handleToggleHaptics}
+                            />
+                            <SettingsSeam inset />
+                            <SettingsToggleRow
+                                icon="flame-outline"
+                                testID="settings-toggle-streaks"
+                                label="Streaks"
+                                value={streaksEnabled}
+                                onValueChange={handleToggleStreaks}
+                            />
+                        </SettingsGroupCard>
 
-                    <SettingsGroupHeader title="Personalize" />
-                    <SettingsGroupCard>
-                        <SettingsRitualTilePair
-                            onMorningPress={() =>
-                                router.push({ pathname: '/intentions/chat', params: { type: 'morning' } })
-                            }
-                            onEveningPress={() =>
-                                router.push({ pathname: '/intentions/chat', params: { type: 'evening' } })
-                            }
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-identity"
-                            label="About me"
-                            value={summaries.identity}
-                            onPress={() => setActiveSheet('identity')}
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-memory"
-                            label="Memory & Preferences"
-                            value={summaries.memory}
-                            onPress={() => setActiveSheet('memory')}
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-appearance"
-                            label="Appearance & Theme"
-                            swatchColor={colorTheme.colors.accentDark}
-                            value={`${summaries.color} · ${summaries.appearance.split(' · ')[0]}`}
-                            onPress={() => setActiveSheet('appearance')}
-                        />
-                    </SettingsGroupCard>
+                        <SettingsGroupHeader title="Companion" />
+                        <SettingsGroupCard>
+                            <SettingsGroupRow
+                                icon="chatbubbles-outline"
+                                testID="settings-row-custom-ai"
+                                label="AI services"
+                                value={summaries.customAi}
+                                onPress={() => setActiveSheet('customAi')}
+                            />
+                            <SettingsSeam inset />
+                            <SettingsGroupRow
+                                icon="pencil-outline"
+                                testID="settings-row-generation"
+                                label="Writing style"
+                                value={summaries.generation}
+                                onPress={() => setActiveSheet('generation')}
+                            />
+                        </SettingsGroupCard>
 
-                    <SettingsGroupHeader title="AI & Models" />
-                    <SettingsGroupCard>
-                        <SettingsGroupRow
-                            testID="settings-row-generation"
-                            label="Writing style"
-                            value={summaries.generation}
-                            onPress={() => setActiveSheet('generation')}
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-custom-ai"
-                            label="AI provider & custom models"
-                            value={summaries.customAi}
-                            onPress={() => setActiveSheet('customAi')}
-                        />
-                    </SettingsGroupCard>
+                        <SettingsGroupHeader title="Data & privacy" />
+                        <SettingsGroupCard>
+                            <SettingsGroupRow
+                                icon="folder-outline"
+                                testID="settings-row-account"
+                                label="Storage"
+                                value={summaries.account}
+                                onPress={() => setActiveSheet('account')}
+                            />
+                            <SettingsSeam inset />
+                            <SettingsGroupRow
+                                icon="download-outline"
+                                testID="settings-row-data"
+                                label="Export & backup"
+                                value={latestBackup ? 'Backup saved' : 'No backup yet'}
+                                onPress={() => setActiveSheet('data')}
+                            />
+                            <SettingsSeam inset />
+                            <SettingsGroupRow
+                                icon="information-circle-outline"
+                                testID="settings-row-about"
+                                label="About"
+                                value={summaries.about}
+                                onPress={() => setActiveSheet('about')}
+                            />
+                        </SettingsGroupCard>
 
-                    <SettingsGroupHeader title="Data & Privacy" />
-                    <SettingsGroupCard>
-                        <SettingsGroupRow
-                            testID="settings-row-data"
-                            label="Export & backup"
-                            value={summaries.data}
-                            onPress={() => setActiveSheet('data')}
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-privacy"
-                            label="Privacy Policy"
-                            onPress={() => notifyUser('Privacy Policy', APP_PRIVACY_COPY)}
-                        />
-                    </SettingsGroupCard>
-
-                    <SettingsGroupHeader title="More" />
-                    <SettingsGroupCard>
-                        <SettingsToggleRow
-                            testID="settings-toggle-haptics"
-                            label="Haptics"
-                            value={hapticsEnabled}
-                            onValueChange={handleToggleHaptics}
-                        />
-                        <SettingsSeam />
-                        <SettingsToggleRow
-                            testID="settings-toggle-streaks"
-                            label="Streaks"
-                            value={streaksEnabled}
-                            onValueChange={handleToggleStreaks}
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-crash-logs"
-                            label="Crash logs"
-                            onPress={() => router.push('/crash-logs')}
-                        />
-                        <SettingsSeam />
-                        <SettingsGroupRow
-                            testID="settings-row-about"
-                            label="About"
-                            value={summaries.about}
-                            onPress={() => notifyUser('About', APP_ABOUT_COPY)}
-                        />
-                    </SettingsGroupCard>
-                </ScrollView>
+                        <SettingsGroupHeader title="Start a ritual" />
+                        <SettingsGroupCard>
+                            <SettingsRitualTilePair
+                                onMorningPress={() =>
+                                    router.push({ pathname: '/intentions/chat', params: { type: 'morning' } })
+                                }
+                                onEveningPress={() =>
+                                    router.push({ pathname: '/intentions/chat', params: { type: 'evening' } })
+                                }
+                            />
+                        </SettingsGroupCard>
+                    </ScrollView>
+                </View>
 
                 {activeSheet ? (
                     <SettingsDetailSheet

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
+import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { resolveIntentionChatContent } from '@/constants/intentionChat';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
@@ -21,9 +22,8 @@ interface IntentionChatMessageProps {
 }
 
 /**
- * Check-in chat turn, same presentation law as the journal chat: both voices
- * inline in the flow, the companion's behind a bone left rule. Nothing is a
- * bubble — the transcript reads as a page, not a messenger.
+ * Check-ins use the same companion rule and right-hand slip as journal chat.
+ * The stock opening question is quieter than a personalized reply.
  */
 export function IntentionChatMessage({
     message,
@@ -36,11 +36,13 @@ export function IntentionChatMessage({
     const { colorTheme } = useThemeSettings();
     const isDark = colorScheme === 'dark';
     const colors = colorTheme.colors;
-    const aiTextColor = isDark ? '#8AB4C9' : '#2E6EB1';
-    const userTextColor = isDark ? '#E1E3DE' : colors.chatUserTextLight;
+    const palette = BLACKROSE_PALETTE[isDark ? 'dark' : 'light'];
+    const aiTextColor = isDark ? colors.chatAiTextDark : colors.chatAiTextLight;
+    const questionColor = isDark ? colors.secondaryTextDark : colors.secondaryTextLight;
+    const userTextColor = isDark ? colors.chatUserTextDark : colors.chatUserTextLight;
     const isAssistant = message.role === 'assistant';
     const displayContent = resolveIntentionChatContent(message.content);
-    const messageTextColor = isAssistant ? aiTextColor : userTextColor;
+    const messageTextColor = isAssistant ? (displayContent !== message.content ? questionColor : aiTextColor) : userTextColor;
     const reduceMotion = useReducedMotion();
 
     const actions = isAssistant ? (
@@ -63,7 +65,7 @@ export function IntentionChatMessage({
             entering={reduceMotion ? undefined : FadeInDown.duration(250).springify()}
         >
             {isAssistant ? (
-                <View className="w-full gap-2">
+                <View className="w-full gap-2 pl-3" style={{ borderLeftWidth: 2, borderLeftColor: palette.roseMuted }}>
                     {showThinking && (!!message.toolActivity?.length || !!message.reasoning?.trim()) && (
                         <AgentToolActivity
                             toolActivity={message.toolActivity ?? []}
@@ -72,7 +74,7 @@ export function IntentionChatMessage({
                     )}
                     <Text
                         testID="intention-chat-message-text"
-                        className="text-[16.5px]"
+                        className="text-[16.5px] text-text-light dark:text-text-dark"
                         style={{
                             color: messageTextColor,
                             fontFamily: 'PlusJakartaSansRegular',
@@ -84,10 +86,10 @@ export function IntentionChatMessage({
                     {actions}
                 </View>
             ) : (
-                <View className="w-full">
+                <View className="max-w-[90%] self-end rounded-2xl rounded-tr px-4 py-3" style={{ backgroundColor: palette.surface2 }}>
                     <Text
                         testID="intention-chat-message-text"
-                        className="text-[16.5px]"
+                        className="text-[17px] text-user-text dark:text-user-text-dark"
                         style={{
                             color: messageTextColor,
                             fontFamily: 'PlusJakartaSansRegular',

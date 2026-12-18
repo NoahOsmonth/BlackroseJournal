@@ -1,5 +1,4 @@
 import React from 'react';
-import { Text, View } from 'react-native';
 
 import { ChatComposerBar } from '@/components/chat/ChatComposerBar';
 import type { ChatImageAttachment } from '@/services/ai/chatImage';
@@ -66,17 +65,7 @@ export function IntentionChatComposerBar({
                 onPress: onToggleMuted,
             }}
         >
-            <View className="w-full items-center justify-center">
-                <Text
-                    className="text-center text-[11.5px]"
-                    style={{
-                        color: '#6C6D6C',
-                        fontFamily: 'PlusJakartaSansRegular',
-                    }}
-                >
-                    Note: Blackrose can make mistakes
-                </Text>
-            </View>
+            Blackrose can make mistakes.
         </ChatComposerBar>
     );
 }

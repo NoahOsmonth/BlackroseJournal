@@ -1,22 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import {
-    HistoryItem,
-    HistorySection as HistorySectionModel,
-    parseDateKey,
-} from '@/hooks/history/historyUtils';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import type { HistoryItem, HistorySection as HistorySectionModel } from '@/hooks/history/historyUtils';
 import { HistoryEntryCard } from './HistoryEntryCard';
-
-const FULL_WEEKDAYS = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-] as const;
 
 interface HistorySectionProps {
     section: HistorySectionModel;
@@ -24,39 +12,26 @@ interface HistorySectionProps {
 }
 
 export function HistorySection({ section, onPressItem }: HistorySectionProps) {
-    const weekdayFull = FULL_WEEKDAYS[parseDateKey(section.dateKey).getDay()] ?? section.weekdayShort;
-    const datePart = `${section.monthLabel} ${section.dayNumber}`;
+    const palette = BLACKROSE_PALETTE[useColorScheme() === 'dark' ? 'dark' : 'light'];
+    const day = section.relativeLabel ? section.label : section.weekdayShort;
+    const year = section.monthKey.slice(0, 4);
+    const suffix = year === String(new Date().getFullYear()) ? '' : `, ${year}`;
 
     return (
-        <View style={{ gap: 10 }}>
-            <Text
-                accessibilityRole="header"
-                style={{
-                    textAlign: 'center',
-                    marginBottom: 2,
-                }}
-            >
+        <View style={{ gap: 15 }}>
+            <View className="flex-row items-center gap-3">
                 <Text
+                    accessibilityRole="header"
                     style={{
-                        fontFamily: 'PlusJakartaSansSemiBold',
-                        fontSize: 15,
-                        color: '#E1E3DE',
+                        color: palette.roseMuted, fontFamily: 'PlayfairDisplayRegular',
+                        fontSize: 17, lineHeight: 24, flexShrink: 1,
                     }}
                 >
-                    {weekdayFull}
+                    {`${day} · ${section.monthLabel} ${section.dayNumber}${suffix}`}
                 </Text>
-                <Text
-                    style={{
-                        fontFamily: 'PlusJakartaSansRegular',
-                        fontSize: 15,
-                        color: '#878887',
-                    }}
-                >
-                    {` ${datePart}`}
-                </Text>
-            </Text>
-
-            <View style={{ gap: 10 }}>
+                <View style={{ height: 1, flex: 1, backgroundColor: palette.hairlineSubtle }} />
+            </View>
+            <View>
                 {section.items.map((item, index) => (
                     <HistoryEntryCard
                         key={item.id}

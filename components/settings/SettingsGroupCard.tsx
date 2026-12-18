@@ -1,33 +1,26 @@
-import React, { useState } from 'react';
-import { Image, Pressable, Switch, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { AnimatedSwitch } from '@/components/ui/AnimatedSwitch';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-const MORNING_ICON = require('../../assets/today/morning-intention.png');
-const EVENING_ICON = require('../../assets/today/evening-reflection.png');
+import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
-export const ROSEBUD_SETTINGS_COLORS = {
-    canvas: '#0A0C0A',
-    surface: '#1E1E20',
-    seam: '#0A0C0A',
-    border: '#474747',
-    textPrimary: '#E1E3DE',
-    textMuted: '#646C6A',
-    chevron: '#7F807F',
-    sparkle: '#B8D4F5',
-    ctaFill: '#DCDCDC',
-    ctaText: '#000000',
-} as const;
+type Icon = React.ComponentProps<typeof Ionicons>['name'];
+
+export function useSettingsColors() {
+    return BLACKROSE_PALETTE[useColorScheme() === 'dark' ? 'dark' : 'light'];
+}
 
 export function SettingsGroupHeader({ title }: { readonly title: string }) {
+    const colors = useSettingsColors();
     return (
         <Text
+            accessibilityRole="header"
             style={{
-                color: ROSEBUD_SETTINGS_COLORS.textMuted,
-                fontFamily: 'PlusJakartaSansMedium',
-                fontSize: 14,
-                marginTop: 20,
-                marginBottom: 8,
-                marginHorizontal: 16,
+                color: colors.roseMuted, fontFamily: 'PlusJakartaSansSemiBold',
+                fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase',
+                marginTop: 22, marginBottom: 10, marginHorizontal: 21,
             }}
         >
             {title}
@@ -36,25 +29,21 @@ export function SettingsGroupHeader({ title }: { readonly title: string }) {
 }
 
 export function SettingsGroupCard({ children }: { readonly children: React.ReactNode }) {
+    const colors = useSettingsColors();
     return (
-        <View
-            style={{
-                backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
-                borderRadius: 14,
-                overflow: 'hidden',
-                marginHorizontal: 12,
-            }}
-        >
+        <View style={{ backgroundColor: colors.surface, borderRadius: 16, overflow: 'hidden', marginHorizontal: 16 }}>
             {children}
         </View>
     );
 }
 
-export function SettingsSeam() {
-    return <View style={{ height: 1, backgroundColor: ROSEBUD_SETTINGS_COLORS.seam }} />;
+export function SettingsSeam({ inset = false }: { inset?: boolean }) {
+    const colors = useSettingsColors();
+    return <View style={{ height: 1, marginLeft: inset ? 48 : 0, backgroundColor: colors.hairlineSubtle }} />;
 }
 
 interface SettingsGroupRowProps {
+    readonly icon: Icon;
     readonly label: string;
     readonly value?: string;
     readonly swatchColor?: string;
@@ -63,184 +52,77 @@ interface SettingsGroupRowProps {
 }
 
 export function SettingsGroupRow({
-    label,
-    value,
-    swatchColor,
-    onPress,
-    testID,
+    icon, label, value, swatchColor, onPress, testID,
 }: SettingsGroupRowProps) {
-    const [pressed, setPressed] = useState(false);
+    const colors = useSettingsColors();
+    const { width, fontScale } = useWindowDimensions();
+    const stacked = !!value && (width < 355 || fontScale > 1.1 || value.length > 16);
 
     return (
         <Pressable
             testID={testID}
             onPress={onPress}
-            onPressIn={() => setPressed(true)}
-            onPressOut={() => setPressed(false)}
             accessibilityRole="button"
             accessibilityLabel={value ? `${label}, ${value}` : label}
-            style={{
-                minHeight: 56,
-                paddingHorizontal: 16,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                opacity: pressed ? 0.72 : 1,
-            }}
+            className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:opacity-70"
         >
-            <Text
-                numberOfLines={1}
-                style={{
-                    color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                    fontFamily: 'PlusJakartaSansMedium',
-                    fontSize: 15,
-                    flexShrink: 1,
-                    marginRight: 12,
-                }}
-            >
-                {label}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '52%' }}>
-                {swatchColor ? (
-                    <View
-                        style={{
-                            width: 12,
-                            height: 12,
-                            borderRadius: 6,
-                            backgroundColor: swatchColor,
-                            borderWidth: 1,
-                            borderColor: 'rgba(255,255,255,0.25)',
-                        }}
-                    />
-                ) : null}
+            <Ionicons name={icon} size={20} color={colors.accent} />
+            <View style={{
+                flex: 1, minWidth: 0, gap: stacked ? 2 : 8, flexDirection: stacked ? 'column' : 'row',
+                alignItems: stacked ? 'flex-start' : 'center', justifyContent: 'space-between',
+            }}>
+                <Text style={{ fontFamily: 'PlusJakartaSansMedium', fontSize: 15, color: colors.text, flexShrink: 1 }}>
+                    {label}
+                </Text>
                 {value ? (
-                    <Text
-                        numberOfLines={1}
-                        style={{
-                            color: ROSEBUD_SETTINGS_COLORS.chevron,
-                            fontFamily: 'PlusJakartaSansRegular',
-                            fontSize: 13,
-                            flexShrink: 1,
-                        }}
-                    >
-                        {value}
-                    </Text>
+                    <View className="max-w-full flex-row items-center gap-1.5">
+                        {swatchColor && (
+                            <View style={{
+                                width: 11, height: 11, borderRadius: 6, backgroundColor: swatchColor,
+                                borderWidth: 1, borderColor: colors.hairline,
+                            }} />
+                        )}
+                        <Text
+                            numberOfLines={2}
+                            style={{
+                                fontFamily: 'PlusJakartaSansRegular', fontSize: 13,
+                                color: colors.text, opacity: 0.68, flexShrink: 1,
+                            }}
+                        >
+                            {value}
+                        </Text>
+                    </View>
                 ) : null}
-                <Ionicons
-                    name="chevron-forward"
-                    size={18}
-                    color={ROSEBUD_SETTINGS_COLORS.chevron}
-                />
             </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.text2} />
         </Pressable>
     );
 }
 
 interface SettingsToggleRowProps {
+    readonly icon: Icon;
     readonly label: string;
     readonly value: boolean;
     readonly onValueChange: (next: boolean) => void;
     readonly testID?: string;
 }
 
-export function SettingsToggleRow({
-    label,
-    value,
-    onValueChange,
-    testID,
-}: SettingsToggleRowProps) {
+export function SettingsToggleRow({ icon, label, value, onValueChange, testID }: SettingsToggleRowProps) {
+    const colors = useSettingsColors();
     return (
-        <View
-            testID={testID}
-            style={{
-                minHeight: 56,
-                paddingHorizontal: 16,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-            }}
-        >
-            <Text
-                style={{
-                    color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                    fontFamily: 'PlusJakartaSansMedium',
-                    fontSize: 15,
-                }}
-            >
+        <View testID={testID} className="min-h-[52px] flex-row items-center gap-3 px-4 py-2">
+            <Ionicons name={icon} size={20} color={colors.accent} />
+            <Text style={{ color: colors.text, fontFamily: 'PlusJakartaSansMedium', fontSize: 15, flex: 1 }}>
                 {label}
             </Text>
-            <Switch
+            <AnimatedSwitch
                 value={value}
                 onValueChange={onValueChange}
-                trackColor={{ false: '#343638', true: ROSEBUD_SETTINGS_COLORS.sparkle }}
-                thumbColor={value ? ROSEBUD_SETTINGS_COLORS.canvas : ROSEBUD_SETTINGS_COLORS.textPrimary}
+                trackColorOff={colors.hairline}
+                trackColorOn={colors.roseMuted}
+                thumbColor={value ? colors.bg : colors.text}
                 accessibilityLabel={label}
             />
-        </View>
-    );
-}
-
-interface SettingsPromoCardProps {
-    readonly onPress: () => void;
-}
-
-export function SettingsPromoCard({ onPress }: SettingsPromoCardProps) {
-    const [pressed, setPressed] = useState(false);
-
-    return (
-        <View
-            testID="settings-promo-card"
-            style={{
-                backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
-                borderColor: ROSEBUD_SETTINGS_COLORS.border,
-                borderWidth: 1,
-                borderRadius: 14,
-                padding: 20,
-                marginHorizontal: 12,
-                marginTop: 16,
-                alignItems: 'center',
-            }}
-        >
-            <Ionicons name="sparkles" size={26} color={ROSEBUD_SETTINGS_COLORS.sparkle} />
-            <Text
-                style={{
-                    color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                    fontFamily: 'PlusJakartaSansRegular',
-                    fontSize: 14,
-                    lineHeight: 20,
-                    textAlign: 'center',
-                    marginTop: 12,
-                    marginBottom: 16,
-                }}
-            >
-                Local-first personal journaling with long-term memory, custom personas, and deep insights.
-            </Text>
-            <Pressable
-                onPress={onPress}
-                onPressIn={() => setPressed(true)}
-                onPressOut={() => setPressed(false)}
-                accessibilityRole="button"
-                accessibilityLabel="Customize AI & Models"
-                style={{
-                    width: '100%',
-                    height: 42,
-                    borderRadius: 10,
-                    backgroundColor: ROSEBUD_SETTINGS_COLORS.ctaFill,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    opacity: pressed ? 0.85 : 1,
-                }}
-            >
-                <Text
-                    style={{
-                        color: ROSEBUD_SETTINGS_COLORS.ctaText,
-                        fontFamily: 'PlusJakartaSansSemiBold',
-                        fontSize: 14,
-                    }}
-                >
-                    Customize AI & Models
-                </Text>
-            </Pressable>
         </View>
     );
 }
@@ -250,54 +132,26 @@ interface SettingsRitualTilePairProps {
     readonly onEveningPress: () => void;
 }
 
-export function SettingsRitualTilePair({
-    onMorningPress,
-    onEveningPress,
-}: SettingsRitualTilePairProps) {
-    const [pressedKey, setPressedKey] = useState<string | null>(null);
+export function SettingsRitualTilePair({ onMorningPress, onEveningPress }: SettingsRitualTilePairProps) {
+    const colors = useSettingsColors();
     const tiles = [
-        { key: 'morning', label: 'Morning Intention', source: MORNING_ICON, onPress: onMorningPress },
-        { key: 'evening', label: 'Evening Reflection', source: EVENING_ICON, onPress: onEveningPress },
+        { key: 'morning', label: 'Morning Intention', icon: 'sunny-outline', onPress: onMorningPress },
+        { key: 'evening', label: 'Evening Reflection', icon: 'moon-outline', onPress: onEveningPress },
     ] as const;
-
     return (
-        <View style={{ flexDirection: 'row', height: 114 }}>
+        <View style={{ flexDirection: 'row' }}>
             {tiles.map((tile, idx) => (
                 <React.Fragment key={tile.key}>
-                    {idx > 0 ? (
-                        <View style={{ width: 1, backgroundColor: ROSEBUD_SETTINGS_COLORS.seam }} />
-                    ) : null}
+                    {idx > 0 && <View style={{ width: 1, backgroundColor: colors.hairlineSubtle }} />}
                     <Pressable
                         testID={`settings-ritual-${tile.key}`}
                         onPress={tile.onPress}
-                        onPressIn={() => setPressedKey(tile.key)}
-                        onPressOut={() => setPressedKey(null)}
                         accessibilityRole="button"
                         accessibilityLabel={tile.label}
-                        style={{
-                            flex: 1,
-                            height: 114,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 10,
-                            paddingHorizontal: 10,
-                            opacity: pressedKey === tile.key ? 0.72 : 1,
-                        }}
+                        className="min-h-[64px] flex-1 items-center justify-center gap-1 px-2 py-3 active:opacity-70"
                     >
-                        <Image
-                            source={tile.source}
-                            style={{ width: 42, height: 42 }}
-                            resizeMode="contain"
-                        />
-                        <Text
-                            numberOfLines={1}
-                            style={{
-                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
-                                fontFamily: 'PlusJakartaSansMedium',
-                                fontSize: 13,
-                                textAlign: 'center',
-                            }}
-                        >
+                        <Ionicons name={tile.icon} size={20} color={colors.roseMuted} />
+                        <Text style={{ color: colors.text, fontFamily: 'PlusJakartaSansMedium', fontSize: 13, textAlign: 'center' }}>
                             {tile.label}
                         </Text>
                     </Pressable>

@@ -9,7 +9,7 @@ interface RailProps {
     onChange: (index: number) => void;
 }
 
-const HANDLE_SIZE = 14;
+const HANDLE_SIZE = 12;
 /** 44pt touch target centred on each tick. */
 const ZONE_SIZE = 44;
 
@@ -23,9 +23,9 @@ export function MemoryGraphRangeRail({ value, onChange }: RailProps) {
     const activeStop = MEMORY_RANGE_STOPS[Math.min(Math.max(value, 0), MEMORY_RANGE_STOPS.length - 1)];
 
     return (
-        <View className="flex-row items-center gap-3 px-5 py-2">
+        <View className="flex-row items-center gap-3 px-6">
             <Text
-                className="w-[74px] text-[15px] text-text-light dark:text-text-dark"
+                className="w-[68px] text-[15px] text-text-light dark:text-text-dark"
                 style={{ fontFamily: 'PlayfairDisplayRegular' }}
                 numberOfLines={1}
             >
@@ -34,6 +34,11 @@ export function MemoryGraphRangeRail({ value, onChange }: RailProps) {
 
             <View testID="memory-range-track" className="relative h-11 flex-1 justify-center">
                 <View className="h-px w-full bg-hairline-light dark:bg-hairline-dark" />
+                <View
+                    className="absolute h-px bg-bone-light opacity-50 dark:bg-bone-dark"
+                    style={{ width: `${memoryRangeRatio(value) * 100}%` }}
+                    pointerEvents="none"
+                />
 
                 {MEMORY_RANGE_STOPS.map((stop, index) => {
                     const ratio = memoryRangeRatio(index);
@@ -50,7 +55,7 @@ export function MemoryGraphRangeRail({ value, onChange }: RailProps) {
                         >
                             <View
                                 pointerEvents="none"
-                                className="h-[9px] w-px bg-hairline-light dark:bg-hairline-dark"
+                                className="h-1 w-1 rounded-full bg-text-secondary-light dark:bg-text-secondary-dark"
                             />
                         </Pressable>
                     );

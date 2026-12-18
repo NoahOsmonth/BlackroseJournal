@@ -1,6 +1,6 @@
 /** Chat screen — freeform / dailyCheckIn; orchestration lives in useChatOrchestration. */
 import { PromptPeriod } from '@/constants/dailyPrompts';
-import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { journalPage } from '@/components/chat/journalPage';
 import { useAiFeedback } from '@/hooks/feedback/useAiFeedback';
 import { useGoalsContext } from '@/hooks/goals/useGoalsContext';
 import { useIdentityContext } from '@/hooks/memory/useIdentityContext';
@@ -9,7 +9,7 @@ import { useRecentDaysContext } from '@/hooks/memory/useRecentDaysContext';
 import { usePersonas } from '@/hooks/personas/usePersonas';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,7 +20,7 @@ import { ChatTranscript } from '../components/chat/ChatTranscript';
 import { EntryFinishCelebration } from '../components/celebrations/EntryFinishCelebration';
 import { InlineTypingInputRef } from '../components/InlineTypingInput';
 import { ChatPersonaSheet } from '../components/personas/ChatPersonaSheet';
-import { RoseMark } from '../components/ui/RoseMark';
+import { JournalRose } from '../components/chat/JournalHorizon';
 import { ChatMode, FLOWS, useChatOrchestration, useChatSessionFlush, useResumeChatSession } from '../features/chat';
 import { useChatImagePicker } from '../hooks/chat/useChatImagePicker';
 import { useJournalChatFinish } from '../hooks/chat/useJournalChatFinish';
@@ -43,6 +43,7 @@ type ChatParams = {
 
 export default function ChatScreen() {
     const params = useLocalSearchParams<ChatParams>();
+    const router = useRouter();
     const scrollViewRef = useRef<ScrollView>(null);
     const inputRef = useRef<InlineTypingInputRef>(null);
     const [showCelebration, setShowCelebration] = useState(false);
@@ -248,15 +249,6 @@ export default function ChatScreen() {
         return '';
     }, [messages]);
 
-    const headerTitle = useMemo(() => {
-        if (resolvedMode === 'continue') return 'Continue';
-        if (resolvedMode === 'dailyCheckIn') {
-            if (promptPeriod === 'morning') return 'Morning note';
-            if (promptPeriod === 'evening') return 'Evening close';
-        }
-        return 'Journal';
-    }, [promptPeriod, resolvedMode]);
-
     const handleGoDeeper = useCallback(async () => {
         if ((!trimmedInput && !pendingImage) || isLoading) return;
         const message = trimmedInput;
@@ -287,11 +279,8 @@ export default function ChatScreen() {
     useEffect(() => () => stopSpeech(), [stopSpeech]);
 
     const isDark = useColorScheme() === 'dark';
-    const closeIconColor = isDark ? '#E1E3DE' : BLACKROSE_PALETTE.light.text;
-    const secondaryTextColor = isDark ? '#878887' : BLACKROSE_PALETTE.light.text2;
-    const markColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
-    const thinkingOnColor = isDark ? BLACKROSE_PALETTE.dark.accent : BLACKROSE_PALETTE.light.accent;
-    const thinkingOffColor = isDark ? '#878887' : BLACKROSE_PALETTE.light.text2;
+    const page = journalPage(isDark);
+    const thinkingInk = showThinking ? page.control : page.secondary;
     const activePersonaName = activePersona?.name ?? 'Blackrose';
     const handleTopClose = personaSheetOpen
         ? () => setPersonaSheetOpen(false)
@@ -300,11 +289,11 @@ export default function ChatScreen() {
             : handleClose;
 
     return (
-        <SafeAreaView className="flex-1 bg-background-light dark:bg-[#0A0C0A]" edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: page.paper }} edges={['top', 'bottom']}>
             <KeyboardAvoidingView behavior="padding" className="flex-1">
-            <View className="flex-1 max-w-md mx-auto w-full bg-background-light dark:bg-[#0A0C0A]">
-                <View className="z-10 bg-background-light px-4 pb-2 pt-3 dark:bg-[#0A0C0A]">
-                    <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 w-full">
+                <View className="max-w-md mx-auto w-full" style={{ paddingLeft: 19, paddingRight: 12, paddingTop: 8, paddingBottom: 5 }}>
+                    <View className="flex-row items-center justify-between gap-2">
                         <Pressable
                             onPress={() => {
                                 modelPicker.close();
@@ -312,30 +301,29 @@ export default function ChatScreen() {
                             }}
                             accessibilityRole="button"
                             accessibilityLabel={`Persona: ${activePersonaName}. Tap to switch.`}
-                            className="min-w-0 flex-shrink flex-row items-center gap-2 rounded-full border border-hairline-light bg-surface-light px-3 py-1.5 active:opacity-80 dark:border-[#25242C] dark:bg-[#141614]"
+                            className="min-w-0 flex-shrink flex-row items-center gap-2 min-h-[44px] active:opacity-70"
                         >
-                            <RoseMark size={16} color={markColor} variant="bloom" />
+                            <JournalRose color={page.rose} />
                             <Text
-                                className="flex-shrink text-[15px] text-text-light dark:text-[#E1E3DE]"
-                                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
+                                className="flex-shrink"
+                                style={{ fontFamily: 'PlayfairDisplayRegular', fontSize: 23, letterSpacing: -0.8, color: page.ink }}
                                 numberOfLines={1}
                             >
                                 {activePersonaName}
                             </Text>
-                            <MaterialIcons name="expand-more" size={18} color={secondaryTextColor} />
+                            <MaterialIcons name="expand-more" size={18} color={page.secondary} />
                         </Pressable>
 
                         <View className="shrink-0 flex-row items-center gap-3">
                             <Pressable
-                                onPress={() => { void handleClose(); }}
+                                onPress={() => router.push('/drafts')}
                                 accessibilityRole="button"
                                 accessibilityLabel="Open drafts"
                                 hitSlop={8}
                                 className="shrink-0 py-1 active:opacity-70"
                             >
                                 <Text
-                                    className="text-[14px] text-text-secondary-light dark:text-[#878887]"
-                                    style={{ fontFamily: 'PlusJakartaSansMedium' }}
+                                    style={{ fontFamily: 'PlusJakartaSansSemiBold', fontSize: 13, color: page.secondary }}
                                     numberOfLines={1}
                                 >
                                     Drafts
@@ -347,16 +335,17 @@ export default function ChatScreen() {
                                 accessibilityRole="button"
                                 accessibilityLabel="Close chat"
                                 hitSlop={10}
-                                className="h-8 w-8 shrink-0 items-center justify-center rounded-full active:opacity-70"
+                                className="h-11 w-10 shrink-0 items-center justify-center active:opacity-70"
                             >
-                                <MaterialIcons name="close" size={22} color={closeIconColor} />
+                                <MaterialIcons name="close" size={22} color={page.ink} />
                             </Pressable>
                         </View>
                     </View>
 
-                    <View className="mt-2.5 flex-row items-center gap-2">
+                    <View className="flex-row items-center gap-4">
                         <View className="min-w-0 flex-shrink">
                             <ModelHeaderControl
+                                journal
                                 onPress={() => {
                                     setPersonaSheetOpen(false);
                                     modelPicker.open();
@@ -371,20 +360,16 @@ export default function ChatScreen() {
                             accessibilityState={{ checked: showThinking }}
                             accessibilityLabel={showThinking ? 'Hide thinking' : 'Show thinking'}
                             hitSlop={8}
-                            className="shrink-0 flex-row items-center gap-1 rounded-control border border-hairline-light bg-surface-light px-2.5 py-1.5 dark:border-hairline-dark dark:bg-surface-dark"
+                            className="shrink-0 flex-row items-center gap-1 min-h-[36px] active:opacity-60"
                         >
                             <MaterialIcons
-                                name="psychology"
+                                name={showThinking ? 'lightbulb' : 'lightbulb-outline'}
                                 size={14}
-                                color={showThinking ? thinkingOnColor : thinkingOffColor}
+                                color={thinkingInk}
                                 accessibilityElementsHidden
                             />
                             <Text
-                                className="text-[11px] text-text-secondary-light dark:text-text-secondary-dark"
-                                style={[
-                                    { fontFamily: 'PlusJakartaSansMedium' },
-                                    showThinking ? { color: thinkingOnColor } : undefined,
-                                ]}
+                                style={{ fontFamily: 'PlusJakartaSansSemiBold', fontSize: 12, color: thinkingInk }}
                                 numberOfLines={1}
                             >
                                 {showThinking ? 'Thinking' : 'Thinking off'}
@@ -394,6 +379,7 @@ export default function ChatScreen() {
                 </View>
 
                 <ChatTranscript
+                    isSaving={isSaving}
                     scrollViewRef={scrollViewRef}
                     inputRef={inputRef}
                     messages={messages}
@@ -415,28 +401,31 @@ export default function ChatScreen() {
                 {/* Pinned block below the transcript — the photo/voice icons,
                     a hairline, then the two verbs. Kept outside the ScrollView
                     so it rides above the keyboard instead of scrolling away. */}
-                <ChatComposerBar
-                    onGoDeeper={handleGoDeeper}
-                    onFinishEntry={handleFinishEntry}
-                    disabled={isLoading || isSaving}
-                    canGoDeeper={canGoDeeper}
-                    canFinish={canFinish}
-                    isSaving={isSaving}
-                    savingLabel={finishStage}
-                    isStreaming={isLoading}
-                    onStop={stopGeneration}
-                    pendingImage={pendingImage}
-                    onPickImage={() => { void pickImage(); }}
-                    onRemoveImage={removeImage}
-                    isPickingImage={isPicking}
-                    voice={{
-                        enabled: true,
-                        speaking: isSpeaking,
-                        label: isSpeaking ? 'Stop reading aloud' : 'Read the last reply aloud',
-                        onPress: handleToggleSpeech,
-                    }}
-                />
-
+                <View className="max-w-md mx-auto w-full">
+                    <ChatComposerBar
+                        journal
+                        onGoDeeper={handleGoDeeper}
+                        onFinishEntry={handleFinishEntry}
+                        disabled={isLoading || isSaving}
+                        canGoDeeper={canGoDeeper}
+                        canFinish={canFinish}
+                        isSaving={isSaving}
+                        savingLabel={finishStage}
+                        isStreaming={isLoading}
+                        onStop={stopGeneration}
+                        pendingImage={pendingImage}
+                        onPickImage={() => { void pickImage(); }}
+                        onRemoveImage={removeImage}
+                        isPickingImage={isPicking}
+                        voice={{
+                            enabled: true,
+                            disabled: !isSpeaking && !latestCompanionText,
+                            speaking: isSpeaking,
+                            label: isSpeaking ? 'Stop reading aloud' : 'Read the last reply aloud',
+                            onPress: handleToggleSpeech,
+                        }}
+                    />
+                </View>
                 <ChatPersonaSheet
                     visible={personaSheetOpen}
                     personas={personas}

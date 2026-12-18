@@ -172,9 +172,9 @@ export function IntentionChatBody({
     const { colorTheme } = useThemeSettings();
     const isDark = colorScheme === 'dark';
     const colors = colorTheme.colors;
-    const settingsIconColor = isDark ? '#6C6D6C' : colors.secondaryTextLight;
-    const metadataTextColor = isDark ? '#6C6D6C' : colors.secondaryTextLight;
-    const streamingTextColor = isDark ? '#8AB4C9' : '#2E6EB1';
+    const settingsIconColor = isDark ? colors.secondaryTextDark : colors.secondaryTextLight;
+    const metadataTextColor = isDark ? colors.secondaryTextDark : colors.secondaryTextLight;
+    const streamingTextColor = isDark ? colors.chatAiTextDark : colors.chatAiTextLight;
 
     return (
         <ScrollView

@@ -85,6 +85,7 @@ export function useMemoryGraph(options: UseMemoryGraphOptions = {}) {
     const [isSynthesizing, setIsSynthesizing] = useState(false);
     const glanceCacheRef = useRef(new Map<string, string>());
     const glanceRequestIdRef = useRef(0);
+    const deepRequestIdRef = useRef(0);
 
     const toggleLayer = useCallback((layer: MemoryLayer) => {
         setActiveLayers((current) => {
@@ -119,6 +120,8 @@ export function useMemoryGraph(options: UseMemoryGraphOptions = {}) {
 
     // Auto AI "At a glance" whenever a node is selected (cached per atom id).
     useEffect(() => {
+        // Invalidate the previous request even when the next node is cached.
+        const requestId = ++glanceRequestIdRef.current;
         if (!selectedAtom) {
             setGlanceInsight(null);
             setIsGlanceLoading(false);
@@ -132,8 +135,6 @@ export function useMemoryGraph(options: UseMemoryGraphOptions = {}) {
             return;
         }
 
-        const requestId = glanceRequestIdRef.current + 1;
-        glanceRequestIdRef.current = requestId;
         setIsGlanceLoading(true);
         setGlanceInsight(null);
 
@@ -162,36 +163,55 @@ export function useMemoryGraph(options: UseMemoryGraphOptions = {}) {
     }, [selectedAtom, atoms, connections]);
 
     const selectNode = useCallback((id: string | null) => {
+        deepRequestIdRef.current++;
+        setIsSynthesizing(false);
         setSelectedNodeId(id);
         setRemoteInsight(null);
     }, []);
 
     const closeSelectedAtom = useCallback(() => {
-        setSelectedNodeId(null);
-        setRemoteInsight(null);
+        selectNode(null);
         setGlanceInsight(null);
         setIsGlanceLoading(false);
-    }, []);
+    }, [selectNode]);
+
+    const resetFilters = useCallback(() => {
+        setActiveLayers(initialLayers());
+        setSearchQuery('');
+        setRangeIndex(MEMORY_RANGE_DEFAULT_INDEX);
+        closeSelectedAtom();
+    }, [closeSelectedAtom]);
+
+    // Removing a selected node by search or range must not reopen it on reset.
+    useEffect(() => {
+        if (selectedNodeId && !selectedAtom) closeSelectedAtom();
+    }, [selectedNodeId, selectedAtom, closeSelectedAtom]);
 
     const deepenSelectedAtom = useCallback(async () => {
         if (!selectedAtom) return;
+        const requestId = ++deepRequestIdRef.current;
         setIsSynthesizing(true);
         try {
             const relatedTitles = relatedAtoms.map((atom) => atom.title);
-            setRemoteInsight(await synthesizeMemoryInsight(selectedAtom, {
+            const insight = await synthesizeMemoryInsight(selectedAtom, {
                 mode: 'deep',
                 relatedTitles,
-            }));
+            });
+            if (requestId === deepRequestIdRef.current) setRemoteInsight(insight);
         } catch {
-            setRemoteInsight('Could not deepen this memory right now.');
+            if (requestId === deepRequestIdRef.current) {
+                setRemoteInsight('Could not deepen this memory right now.');
+            }
         } finally {
-            setIsSynthesizing(false);
+            if (requestId === deepRequestIdRef.current) setIsSynthesizing(false);
         }
     }, [selectedAtom, relatedAtoms]);
 
     return {
         atoms,
         connections,
+        hasMemories: storedAtoms.length > 0,
+        resetFilters,
         activeLayers,
         toggleLayer,
         selectedAtom,

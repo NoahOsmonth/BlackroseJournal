@@ -6,13 +6,9 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { LoadingBar } from '@/components/ui/LoadingBar';
-import { ROSEBUD_SETTINGS_COLORS } from './SettingsGroupCard';
+import { useSettingsColors } from './SettingsGroupCard';
 
-const LABEL_COLOR = '#878887';
-const INPUT_BORDER_COLOR = '#2C2C2E';
-const PLACEHOLDER_COLOR = '#6C6D6C';
-
-const styles = StyleSheet.create({
+const buildStyles = (colors: ReturnType<typeof useSettingsColors>) => StyleSheet.create({
     container: {
         padding: 16,
         gap: 14,
@@ -20,17 +16,17 @@ const styles = StyleSheet.create({
     label: {
         fontFamily: 'PlusJakartaSansMedium',
         fontSize: 13,
-        color: LABEL_COLOR,
+        color: colors.text2,
         marginBottom: 6,
     },
     input: {
-        backgroundColor: ROSEBUD_SETTINGS_COLORS.canvas,
+        backgroundColor: colors.bg,
         borderRadius: 10,
         height: 46,
         paddingHorizontal: 14,
         borderWidth: 1,
-        borderColor: INPUT_BORDER_COLOR,
-        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+        borderColor: colors.hairline,
+        color: colors.text,
         fontFamily: 'PlusJakartaSansRegular',
         fontSize: 15,
     },
@@ -38,7 +34,7 @@ const styles = StyleSheet.create({
         fontFamily: 'PlusJakartaSansRegular',
         fontSize: 12,
         lineHeight: 17,
-        color: ROSEBUD_SETTINGS_COLORS.textMuted,
+        color: colors.text2,
         marginTop: 6,
     },
 });
@@ -59,6 +55,8 @@ export function ProviderAdvancedFields({
     onChangeFallbackContextWindow,
     onAddManualModel,
 }: ProviderAdvancedFieldsProps) {
+    const colors = useSettingsColors();
+    const styles = React.useMemo(() => buildStyles(colors), [colors]);
     const [manualModelId, setManualModelId] = useState('');
     const [isAddingManual, setIsAddingManual] = useState(false);
 
@@ -82,7 +80,7 @@ export function ProviderAdvancedFields({
                     value={modelFilterPatterns}
                     onChangeText={onChangeModelFilterPatterns}
                     placeholder="gpt-4o, claude-"
-                    placeholderTextColor={PLACEHOLDER_COLOR}
+                    placeholderTextColor={colors.text2}
                     autoCapitalize="none"
                     autoCorrect={false}
                     style={styles.input}
@@ -98,7 +96,7 @@ export function ProviderAdvancedFields({
                     value={fallbackContextWindow}
                     onChangeText={onChangeFallbackContextWindow}
                     placeholder="128000"
-                    placeholderTextColor={PLACEHOLDER_COLOR}
+                    placeholderTextColor={colors.text2}
                     keyboardType="number-pad"
                     style={styles.input}
                     accessibilityLabel="Memory size if not detected"
@@ -117,7 +115,7 @@ export function ProviderAdvancedFields({
                         value={manualModelId}
                         onChangeText={setManualModelId}
                         placeholder="gpt-4o-mini"
-                        placeholderTextColor={PLACEHOLDER_COLOR}
+                        placeholderTextColor={colors.text2}
                         autoCapitalize="none"
                         autoCorrect={false}
                         returnKeyType="done"
@@ -135,7 +133,7 @@ export function ProviderAdvancedFields({
                             justifyContent: 'center',
                             borderRadius: 10,
                             borderWidth: 1,
-                            borderColor: ROSEBUD_SETTINGS_COLORS.border,
+                            borderColor: colors.hairline,
                             backgroundColor: 'transparent',
                             opacity: addDisabled ? 0.45 : 1,
                         }}
@@ -150,7 +148,7 @@ export function ProviderAdvancedFields({
                                 style={{
                                     fontFamily: 'PlusJakartaSansSemiBold',
                                     fontSize: 14,
-                                    color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                    color: colors.text,
                                 }}
                             >
                                 Add

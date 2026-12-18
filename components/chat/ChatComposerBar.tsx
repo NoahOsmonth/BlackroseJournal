@@ -6,10 +6,12 @@ import { Image } from 'expo-image';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { journalPage } from './journalPage';
 import { FooterActions } from '@/components/FooterActions';
 import type { ChatImageAttachment } from '@/services/ai/chatImage';
 
 interface ChatComposerBarProps {
+    journal?: boolean;
     onGoDeeper: () => void;
     onFinishEntry?: () => void;
     disabled?: boolean;
@@ -30,19 +32,14 @@ interface ChatComposerBarProps {
      * The speaker in the icon row. `enabled` paints the icon live; `label`
      * describes what a press does (read aloud / mute). Omit for no control.
      */
-    voice?: { enabled: boolean; label: string; onPress: () => void; speaking?: boolean };
+    voice?: { disabled?: boolean; enabled: boolean; label: string; onPress: () => void; speaking?: boolean };
     /** Optional disclaimer centered above the utility icon row. */
     children?: React.ReactNode;
 }
 
-/**
- * The pinned composer, matching Rosebud 2026:
- * (1) optional disclaimer centered above,
- * (2) 40px utility icon row (left Mic/Photo outline icons, right Speaker mute/unmute),
- * (3) 1px full-width hairline divider,
- * (4) FooterActions button row.
- */
+// Both writing fields live in their transcripts. Only actions remain pinned.
 export function ChatComposerBar({
+    journal = false,
     onGoDeeper,
     onFinishEntry,
     disabled = false,
@@ -61,13 +58,15 @@ export function ChatComposerBar({
     children,
 }: ChatComposerBarProps) {
     const isDark = useColorScheme() === 'dark';
-    const iconColor = isDark ? '#878887' : BLACKROSE_PALETTE.light.text2;
-    const activeIconColor = isDark ? '#E1E3DE' : BLACKROSE_PALETTE.light.accent;
-    const dividerColor = isDark ? '#25242C' : BLACKROSE_PALETTE.light.hairline;
-    const disclaimerColor = isDark ? '#6C6D6C' : BLACKROSE_PALETTE.light.text2;
+    const colors = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
+    const page = journalPage(isDark);
+    const iconColor = journal ? page.secondary : colors.accent;
+    const activeIconColor = journal ? page.control : colors.roseMuted;
+    const utility = journal ? 'items-center justify-center' : 'h-11 w-11 items-center justify-center active:opacity-60';
+    const divider = journal ? page.rule : colors.hairlineSubtle;
 
     return (
-        <View className="bg-background-light dark:bg-[#0A0C0A]">
+        <View style={{ backgroundColor: journal ? page.paper : colors.bg, paddingHorizontal: 16, paddingBottom: 12, paddingTop: journal ? 0 : 6 }}>
             {children ? (
                 <View className="items-center px-4 pb-1 pt-2">
                     {typeof children === 'string' ? (
@@ -76,7 +75,7 @@ export function ChatComposerBar({
                             style={{
                                 fontFamily: 'PlusJakartaSansRegular',
                                 fontSize: 11.5,
-                                color: disclaimerColor,
+                                color: colors.text2,
                             }}
                         >
                             {children}
@@ -87,77 +86,85 @@ export function ChatComposerBar({
                 </View>
             ) : null}
 
-            <View className="h-[40px] flex-row items-center justify-between px-4">
-                <View className="flex-row items-center gap-4">
-                    {onMicPress ? (
-                        <Pressable
-                            onPress={onMicPress}
-                            disabled={disabled}
-                            accessibilityRole="button"
-                            accessibilityLabel="Voice input"
-                            hitSlop={8}
-                            className={disabled ? 'opacity-40' : ''}
-                        >
-                            <Ionicons name="mic-outline" size={21} color={iconColor} />
-                        </Pressable>
-                    ) : null}
+            <View style={{ marginBottom: journal ? 12 : 10, borderBottomWidth: 1, borderColor: divider }}>
+                <View className="flex-row items-center justify-between" style={journal ? { height: 48, paddingHorizontal: 4 } : undefined}>
+                    <View className="flex-row items-center" style={journal ? { gap: 16 } : undefined}>
+                        {onMicPress ? (
+                            <Pressable
+                                onPress={onMicPress}
+                                disabled={disabled}
+                                accessibilityRole="button"
+                                accessibilityLabel="Voice input"
+                                hitSlop={journal ? 8 : undefined}
+                                className={utility}
+                                style={{ opacity: disabled ? 0.4 : 1 }}
+                            >
+                                <Ionicons name="mic-outline" size={21} color={iconColor} />
+                            </Pressable>
+                        ) : null}
 
-                    {onPickImage ? (
-                        <Pressable
-                            onPress={onPickImage}
-                            disabled={disabled || isPickingImage}
-                            accessibilityRole="button"
-                            accessibilityLabel="Attach a photo"
-                            hitSlop={8}
-                            className={disabled || isPickingImage ? 'opacity-40' : ''}
-                        >
-                            {isPickingImage ? (
-                                <ActivityIndicator size="small" color={iconColor} />
-                            ) : (
-                                <Ionicons name="image-outline" size={21} color={iconColor} />
-                            )}
-                        </Pressable>
-                    ) : null}
+                        {onPickImage ? (
+                            <Pressable
+                                onPress={onPickImage}
+                                disabled={disabled || isPickingImage}
+                                accessibilityRole="button"
+                                accessibilityLabel="Attach a photo"
+                                hitSlop={journal ? 8 : undefined}
+                                className={utility}
+                                style={{ opacity: disabled || isPickingImage ? 0.4 : 1 }}
+                            >
+                                {isPickingImage ? (
+                                    <ActivityIndicator size="small" color={iconColor} />
+                                ) : (
+                                    <Ionicons name="image-outline" size={21} color={iconColor} />
+                                )}
+                            </Pressable>
+                        ) : null}
 
-                    {pendingImage?.uri ? (
+                        {pendingImage?.uri ? (
+                            <Pressable
+                                onPress={onRemoveImage}
+                                accessibilityRole="button"
+                                accessibilityLabel="Remove attached photo"
+                                hitSlop={6}
+                                className="flex-row items-center gap-1.5 rounded-control border border-hairline-light px-1.5 py-1 dark:border-hairline-dark"
+                            >
+                                <Image
+                                    source={{ uri: pendingImage.uri }}
+                                    className="h-6 w-6 rounded-[4px]"
+                                    contentFit="cover"
+                                    accessibilityLabel="Attached photo preview"
+                                />
+                                <MaterialIcons name="close" size={14} color={iconColor} accessibilityElementsHidden />
+                            </Pressable>
+                        ) : null}
+                    </View>
+
+                    {voice ? (
                         <Pressable
-                            onPress={onRemoveImage}
+                            onPress={voice.onPress}
                             accessibilityRole="button"
-                            accessibilityLabel="Remove attached photo"
-                            hitSlop={6}
-                            className="flex-row items-center gap-1.5 rounded-control border border-hairline-light px-1.5 py-1 dark:border-hairline-dark"
+                            accessibilityLabel={voice.label}
+                            disabled={voice.disabled}
+                            accessibilityState={{ disabled: !!voice.disabled }}
+                            hitSlop={journal ? 8 : undefined}
+                            className={utility}
+                            style={{ opacity: voice.disabled && !journal ? 0.4 : 1 }}
                         >
-                            <Image
-                                source={{ uri: pendingImage.uri }}
-                                className="h-6 w-6 rounded-[4px]"
-                                contentFit="cover"
-                                accessibilityLabel="Attached photo preview"
+                            <Ionicons
+                                name={journal
+                                    ? (voice.speaking ? 'volume-high-outline' : 'volume-mute-outline')
+                                    : (voice.speaking ? 'stop-circle-outline' : voice.disabled || !voice.enabled ? 'volume-mute-outline' : 'volume-medium-outline')}
+                                size={21}
+                                color={voice.speaking ? activeIconColor : iconColor}
                             />
-                            <MaterialIcons name="close" size={14} color={iconColor} accessibilityElementsHidden />
                         </Pressable>
                     ) : null}
                 </View>
-
-                {voice ? (
-                    <Pressable
-                        onPress={voice.onPress}
-                        accessibilityRole="button"
-                        accessibilityLabel={voice.label}
-                        hitSlop={8}
-                    >
-                        <Ionicons
-                            name={voice.speaking ? 'volume-high-outline' : 'volume-mute-outline'}
-                            size={21}
-                            color={voice.speaking ? activeIconColor : iconColor}
-                        />
-                    </Pressable>
-                ) : null}
             </View>
-
-            <View style={{ height: 1, width: '100%', backgroundColor: dividerColor }} />
-
-            <View className="px-4 pb-3 pt-3">
+            <View>
                 <FooterActions
+                    journal={journal}
                     onGoDeeper={onGoDeeper}
                     onFinishEntry={onFinishEntry}
                     disabled={disabled}

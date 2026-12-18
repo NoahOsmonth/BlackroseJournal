@@ -8,11 +8,9 @@ import {
     type ProviderKind,
     type ProviderKindOption,
 } from '@/services/ai/customModels';
-import { ROSEBUD_SETTINGS_COLORS, SettingsSeam } from './SettingsGroupCard';
+import { useSettingsColors, SettingsSeam } from './SettingsGroupCard';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
-
-const SUBTITLE_COLOR = '#878887';
 
 const KIND_ICONS: Record<ProviderKind, IoniconName> = {
     openai: 'git-network-outline',
@@ -29,6 +27,7 @@ function OptionRow({
     readonly selected: boolean;
     readonly onPress: () => void;
 }) {
+    const colors = useSettingsColors();
     const [pressed, setPressed] = useState(false);
 
     return (
@@ -53,7 +52,7 @@ function OptionRow({
             <Ionicons
                 name={KIND_ICONS[option.kind]}
                 size={20}
-                color={selected ? ROSEBUD_SETTINGS_COLORS.ctaFill : ROSEBUD_SETTINGS_COLORS.textPrimary}
+                color={selected ? colors.text : colors.text}
             />
             <View style={{ minWidth: 0, flex: 1, gap: 2 }}>
                 <Text
@@ -62,7 +61,7 @@ function OptionRow({
                         fontFamily: 'PlusJakartaSansSemiBold',
                         fontSize: 15,
                         lineHeight: 20,
-                        color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                        color: colors.text,
                     }}
                 >
                     {option.label}
@@ -73,16 +72,16 @@ function OptionRow({
                         fontFamily: 'PlusJakartaSansRegular',
                         fontSize: 13,
                         lineHeight: 18,
-                        color: SUBTITLE_COLOR,
+                        color: colors.text2,
                     }}
                 >
                     {option.description}
                 </Text>
             </View>
             {selected ? (
-                <Ionicons name="checkmark" size={20} color={ROSEBUD_SETTINGS_COLORS.ctaFill} />
+                <Ionicons name="checkmark" size={20} color={colors.text} />
             ) : (
-                <Ionicons name="chevron-forward" size={16} color={ROSEBUD_SETTINGS_COLORS.chevron} />
+                <Ionicons name="chevron-forward" size={16} color={colors.text2} />
             )}
         </Pressable>
     );
@@ -101,6 +100,7 @@ export function ProviderKindPickerSheet({
     onSelect,
     onClose,
 }: ProviderKindPickerSheetProps) {
+    const colors = useSettingsColors();
     const insets = useSafeAreaInsets();
 
     return (
@@ -122,7 +122,7 @@ export function ProviderKindPickerSheet({
                     style={{
                         width: '100%',
                         maxWidth: 576,
-                        backgroundColor: ROSEBUD_SETTINGS_COLORS.surface,
+                        backgroundColor: colors.surface,
                         borderTopLeftRadius: 20,
                         borderTopRightRadius: 20,
                         overflow: 'hidden',
@@ -135,7 +135,7 @@ export function ProviderKindPickerSheet({
                                     width: 40,
                                     height: 4,
                                     borderRadius: 2,
-                                    backgroundColor: ROSEBUD_SETTINGS_COLORS.border,
+                                    backgroundColor: colors.hairline,
                                 }}
                             />
                         </View>
@@ -146,7 +146,7 @@ export function ProviderKindPickerSheet({
                                 fontFamily: 'PlusJakartaSansSemiBold',
                                 fontSize: 18,
                                 lineHeight: 24,
-                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                color: colors.text,
                             }}
                         >
                             Add service
@@ -158,7 +158,7 @@ export function ProviderKindPickerSheet({
                                 fontFamily: 'PlusJakartaSansRegular',
                                 fontSize: 13,
                                 lineHeight: 18,
-                                color: SUBTITLE_COLOR,
+                                color: colors.text2,
                             }}
                         >
                             Pick where your AI comes from. You can edit every field next.
@@ -196,7 +196,7 @@ export function ProviderKindPickerSheet({
                             style={{
                                 fontFamily: 'PlusJakartaSansMedium',
                                 fontSize: 15,
-                                color: ROSEBUD_SETTINGS_COLORS.textPrimary,
+                                color: colors.text,
                             }}
                         >
                             Cancel

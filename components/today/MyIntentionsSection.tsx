@@ -1,26 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+    runOnJS,
     useAnimatedStyle,
     useReducedMotion,
     useSharedValue,
-    withSpring,
     withTiming,
 } from 'react-native-reanimated';
 
-import {
-    EASE_STANDARD,
-    MOTION_COLORS,
-    SPRING_DETENT,
-    triggerHaptic,
-} from '@/constants/motion';
+import { EASE_STANDARD, MOTION_COLORS } from '@/constants/motion';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/theme/use-color-scheme';
-import { Intention } from '@/services/intentions/intentionsStorage.types';
-
-const FALLBACK_INTENTION_TITLE = 'Aligned With My Goals';
-const CLOSE_ICON_DARK = '#6C6D6C';
+import { useTodayCardPress } from '@/hooks/today/useTodayCardPress';
+import type { Intention } from '@/services/intentions/intentionsStorage.types';
 
 interface MyIntentionsSectionProps {
     intentions: Intention[];
@@ -29,102 +22,50 @@ interface MyIntentionsSectionProps {
     onHide?: () => void;
 }
 
-interface CardItem {
-    id: string;
-    title: string;
-    intention?: Intention;
-}
-
 interface IntentionCardProps {
-    item: CardItem;
+    intention?: Intention;
     onPress: () => void;
-    baseSurface: string;
-    pressedSurface: string;
-    borderColor: string;
-    textColor: string;
 }
 
-function IntentionCard({
-    item,
-    onPress,
-    baseSurface,
-    pressedSurface,
-    borderColor,
-    textColor,
-}: IntentionCardProps) {
-    const reducedMotion = useReducedMotion();
-    const [isPressed, setIsPressed] = useState(false);
-    const scale = useSharedValue(1);
-
-    const handlePressIn = () => {
-        setIsPressed(true);
-        if (!reducedMotion) {
-            scale.value = withTiming(0.985, {
-                duration: 80,
-                easing: EASE_STANDARD,
-            });
-        }
-    };
-
-    const handlePressOut = () => {
-        setIsPressed(false);
-        triggerHaptic('light');
-        if (!reducedMotion) {
-            scale.value = withSpring(1, SPRING_DETENT);
-        } else {
-            scale.value = 1;
-        }
-    };
-
-    const cardScaleStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: scale.value }],
-    }));
+function IntentionCard({ intention, onPress }: IntentionCardProps) {
+    const isDark = useColorScheme() === 'dark';
+    const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
+    const pressedSurface = isDark ? MOTION_COLORS.surfacePressed : palette.surface2;
+    const { pressed, scaleStyle, pressProps } = useTodayCardPress(onPress);
+    const backgroundColor = pressed ? pressedSurface : palette.surface;
 
     return (
-        <View style={{ flex: 1 }}>
-            <Animated.View style={cardScaleStyle}>
-                <View
-                    style={{
-                        width: '100%',
-                        minHeight: 112,
-                        borderRadius: 16,
-                        overflow: 'hidden',
-                        borderWidth: 1,
-                        borderColor,
-                        backgroundColor: isPressed ? pressedSurface : baseSurface,
-                    }}
-                >
+        <View style={styles.column}>
+            <Animated.View style={scaleStyle}>
+                <View style={[styles.frame, { backgroundColor, borderColor: palette.hairlineSubtle }]}>
                     <Pressable
-                        onPress={onPress}
-                        onPressIn={handlePressIn}
-                        onPressOut={handlePressOut}
+                        {...pressProps}
                         accessibilityRole="button"
-                        accessibilityLabel={
-                            item.intention
-                                ? `Open intention ${item.title}`
-                                : `Add intention: ${item.title}`
-                        }
-                        testID={`intention-card-${item.id}`}
-                        style={{
-                            flex: 1,
-                            minHeight: 112,
-                            padding: 16,
-                            justifyContent: 'space-between',
-                        }}
+                        accessibilityLabel={intention ? `Open intention ${intention.title}` : 'Add an intention'}
+                        testID={intention ? `intention-card-${intention.id}` : 'intention-add'}
+                        style={intention ? styles.intention : styles.invitation}
                     >
-                        <Text style={{ fontSize: 22, lineHeight: 26 }}>🎯</Text>
-                        <Text
-                            numberOfLines={2}
-                            style={{
-                                marginTop: 12,
-                                fontSize: 15,
-                                lineHeight: 20,
-                                fontFamily: 'PlusJakartaSansMedium',
-                                color: textColor,
-                            }}
-                        >
-                            {item.title}
-                        </Text>
+                        {intention ? (
+                            <>
+                                <Ionicons name="flag-outline" size={21} color={palette.accent} />
+                                <Text numberOfLines={2} style={[styles.title, { color: palette.text }]}>
+                                    {intention.title}
+                                </Text>
+                            </>
+                        ) : (
+                            <>
+                                <View style={[styles.addIcon, { backgroundColor: palette.bg }]}>
+                                    <Ionicons name="add" size={22} color={palette.accent} />
+                                </View>
+                                <View style={styles.copy}>
+                                    <Text style={[styles.title, { color: palette.text }]}>Add an intention</Text>
+                                    <Text style={[styles.hint, { color: palette.text2 }]}>
+                                        What do you want to make time for?
+                                    </Text>
+                                </View>
+                                <Ionicons name="chevron-forward" size={17} color={palette.text2} />
+                            </>
+                        )}
                     </Pressable>
                 </View>
             </Animated.View>
@@ -138,140 +79,82 @@ export function MyIntentionsSection({
     onSelect,
     onHide,
 }: MyIntentionsSectionProps) {
-    const isDark = useColorScheme() === 'dark';
-    const palette = isDark ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
-    const closeColor = isDark ? CLOSE_ICON_DARK : palette.text2;
-    const baseSurface = isDark ? MOTION_COLORS.surface : palette.surface;
-    const pressedSurface = isDark ? MOTION_COLORS.surfacePressed : palette.surface;
-    const borderColor = isDark ? '#24273A' : palette.hairline;
-
+    const palette = useColorScheme() === 'dark' ? BLACKROSE_PALETTE.dark : BLACKROSE_PALETTE.light;
     const reducedMotion = useReducedMotion();
     const [hidden, setHidden] = useState(false);
     const [isDismissing, setIsDismissing] = useState(false);
-    const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const progress = useSharedValue(1);
+    const contentHeight = useSharedValue(0);
 
-    const exitOpacity = useSharedValue(1);
-    const exitTranslateY = useSharedValue(0);
-
-    useEffect(() => {
-        return () => {
-            if (hideTimerRef.current) {
-                clearTimeout(hideTimerRef.current);
-            }
-        };
-    }, []);
-
-    const rows = useMemo<CardItem[][]>(() => {
-        const items: CardItem[] =
-            intentions.length > 0
-                ? intentions.map((intention) => ({
-                      id: intention.id,
-                      title: intention.title,
-                      intention,
-                  }))
-                : [{ id: 'fallback-aligned-goals', title: FALLBACK_INTENTION_TITLE }];
-        const paired: CardItem[][] = [];
-        for (let i = 0; i < items.length; i += 2) {
-            paired.push(items.slice(i, i + 2));
+    const rows = useMemo(() => {
+        const pairs: Intention[][] = [];
+        for (let i = 0; i < intentions.length; i += 2) {
+            pairs.push(intentions.slice(i, i + 2));
         }
-        return paired;
+        return pairs;
     }, [intentions]);
 
-    const cardsExitStyle = useAnimatedStyle(() => ({
-        opacity: exitOpacity.value,
-        transform: [{ translateY: exitTranslateY.value }],
+    const exitStyle = useAnimatedStyle(() => ({
+        opacity: progress.value,
+        overflow: 'hidden',
+        height: progress.value < 1 ? contentHeight.value * progress.value : undefined,
     }));
 
-    if (hidden) {
-        return null;
-    }
+    const finishHide = () => {
+        setHidden(true);
+        onHide?.();
+    };
 
     const handleHide = () => {
         if (isDismissing) return;
+        if (reducedMotion) return finishHide();
         setIsDismissing(true);
-        const duration = reducedMotion ? 120 : 140;
-        exitOpacity.value = withTiming(0, {
-            duration,
-            easing: EASE_STANDARD,
+        progress.value = withTiming(0, { duration: 170, easing: EASE_STANDARD }, (finished) => {
+            if (finished) runOnJS(finishHide)();
         });
-        if (!reducedMotion) {
-            exitTranslateY.value = withTiming(-6, {
-                duration: 140,
-                easing: EASE_STANDARD,
-            });
-        }
-        hideTimerRef.current = setTimeout(() => {
-            setHidden(true);
-            onHide?.();
-        }, duration);
     };
+
+    if (hidden) return null;
 
     return (
         <View
-            style={{ width: '100%' }}
+            style={styles.section}
             pointerEvents={isDismissing ? 'none' : 'auto'}
             testID="my-intentions-section"
         >
-            <Animated.View style={cardsExitStyle}>
-                <View style={{ width: '100%', paddingHorizontal: 16, gap: 12 }}>
-                    <View
-                        style={{
-                            height: 24,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            position: 'relative',
-                        }}
-                    >
-                        <Text
-                            style={{
-                                fontSize: 14,
-                                fontFamily: 'PlusJakartaSansMedium',
-                                color: palette.textMuted,
-                                textAlign: 'center',
-                            }}
-                        >
-                            My intentions
-                        </Text>
-
+            <Animated.View style={exitStyle}>
+                <View
+                    style={styles.inner}
+                    onLayout={({ nativeEvent }) => { contentHeight.value = nativeEvent.layout.height; }}
+                >
+                    <View style={styles.heading}>
+                        <Text style={[styles.caption, { color: palette.text2 }]}>My intentions</Text>
                         <Pressable
                             onPress={handleHide}
                             hitSlop={10}
                             accessibilityRole="button"
                             accessibilityLabel="Hide my intentions"
                             testID="my-intentions-hide-button"
-                            style={{
-                                position: 'absolute',
-                                right: 4,
-                                top: 0,
-                                bottom: 0,
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                paddingHorizontal: 4,
-                            }}
+                            style={styles.close}
                         >
-                            <Ionicons name="close" size={18} color={closeColor} />
+                            <Ionicons name="close" size={18} color={palette.text2} />
                         </Pressable>
                     </View>
-                    <View style={{ gap: 8 }}>
-                        {rows.map((row, rowIndex) => (
-                            <View
-                                key={`row-${rowIndex}`}
-                                style={{ flexDirection: 'row', gap: 8 }}
-                            >
-                                {row.map((item) => (
+                    <View style={styles.grid}>
+                        {rows.length === 0 && (
+                            <View style={styles.row}>
+                                <IntentionCard onPress={onAdd} />
+                            </View>
+                        )}
+                        {rows.map((row) => (
+                            <View key={row[0].id} style={styles.row}>
+                                {row.map((intention) => (
                                     <IntentionCard
-                                        key={item.id}
-                                        item={item}
-                                        onPress={() =>
-                                            item.intention ? onSelect(item.intention) : onAdd()
-                                        }
-                                        baseSurface={baseSurface}
-                                        pressedSurface={pressedSurface}
-                                        borderColor={borderColor}
-                                        textColor={palette.text}
+                                        key={intention.id}
+                                        intention={intention}
+                                        onPress={() => onSelect(intention)}
                                     />
                                 ))}
-                                {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
                             </View>
                         ))}
                     </View>
@@ -280,3 +163,29 @@ export function MyIntentionsSection({
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    section: { width: '100%' },
+    inner: { width: '100%', paddingHorizontal: 16, gap: 12 },
+    heading: { minHeight: 24, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
+    caption: { fontSize: 14, fontFamily: 'PlusJakartaSansMedium', textAlign: 'center' },
+    close: {
+        position: 'absolute',
+        right: 0,
+        top: 0,
+        bottom: 0,
+        width: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    grid: { gap: 10 },
+    row: { flexDirection: 'row', gap: 10 },
+    column: { flex: 1 },
+    frame: { width: '100%', borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
+    intention: { minHeight: 112, padding: 16, gap: 12, justifyContent: 'space-between' },
+    invitation: { flexDirection: 'row', alignItems: 'center', minHeight: 88, padding: 16, gap: 12 },
+    addIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+    copy: { flex: 1, gap: 4 },
+    title: { fontSize: 15, lineHeight: 20, fontFamily: 'PlusJakartaSansSemiBold' },
+    hint: { fontSize: 13, lineHeight: 18, fontFamily: 'PlusJakartaSansRegular' },
+});
