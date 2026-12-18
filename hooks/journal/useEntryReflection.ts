@@ -1,18 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useActiveAccountId } from '@/hooks/account/useActiveAccountId';
+import { getActiveAccountId, registerAccountTeardown } from '@/services/account/accountRuntime';
 import { generateEntryReflection } from '@/services/ai/insights';
 import type { EntryReflectionResult } from '@/services/ai/insightsTypes';
 import { getEntry } from '@/services/journal/journalStorage';
 import type { JournalEntry } from '@/services/journal/journalStorage.types';
 import { withTimeout } from '@/utils/async';
 
-/**
- * Ceiling on one reflection generation.
- *
- * A stalled provider used to leave the screen on its skeleton forever, which is
- * the same "it never finishes" feeling as the Finish hang. Past this the screen
- * shows an actionable error and a retry instead.
- */
 export const REFLECTION_TIMEOUT_MS = 30_000;
 
 interface UseEntryReflectionState {
@@ -23,145 +18,99 @@ interface UseEntryReflectionState {
     refresh: () => Promise<void>;
 }
 
-interface ReflectionSetters {
-    setEntry: (entry: JournalEntry | null) => void;
-    setData: (data: EntryReflectionResult | null) => void;
-    setIsLoading: (isLoading: boolean) => void;
-    setError: (error: string | null) => void;
+interface ReflectionRequest {
+    entryText: string;
+    result: Promise<EntryReflectionResult>;
+    pending: boolean;
 }
 
-const reflectionCache = new Map<string, EntryReflectionResult>();
+// Share the result, not the first screen's setters. Reflection and Suggestions
+// can mount concurrently, or a screen can unmount before the result arrives.
+// Keep only recent inputs in memory and never carry them across accounts.
+const reflections = new Map<string, ReflectionRequest>();
+const MAX_RECENT_REFLECTIONS = 4;
+registerAccountTeardown(() => reflections.clear());
 
-/**
- * In-flight loads keyed by `<entryId>:<force>`.
- *
- * A screen that re-renders while a load is pending must not fire a second AI
- * call. Without this guard a render loop on the reflection screen queued
- * thousands of `generateEntryReflection` requests, saturating the browser's
- * per-origin connection pool and starving every later AI call (including the
- * entry title on the next Finish).
- */
-const inFlightLoads = new Map<string, Promise<void>>();
-
-function buildEntryText(entry: JournalEntry): string {
-    const parts = entry.messages
-        .filter((m) => m.role === 'user')
-        .map((m) => m.content.trim())
-        .filter(Boolean);
-
-    return parts.join('\n\n');
-}
-
-async function loadReflection(
+function reflectionFor(
     entryId: string,
-    forceRegenerate: boolean,
-    { setEntry, setData, setIsLoading, setError }: ReflectionSetters,
-): Promise<void> {
-    // A cached reflection is a source-of-truth for the initial mount, but
-    // refresh() must force a fresh generation — otherwise editing an entry
-    // leaves a stale reflection forever and "Regenerate" is a silent no-op.
-    if (forceRegenerate) {
-        reflectionCache.delete(entryId);
+    entry: JournalEntry,
+    force: boolean,
+): Promise<EntryReflectionResult> {
+    // Analysis writes update the timestamp, but not the prompt. An edit to the
+    // same entry's writing, on the other hand, must invalidate the old response.
+    const entryText = entry.messages
+        .filter(m => m.role === 'user')
+        .map(m => m.content.trim())
+        .filter(Boolean)
+        .join('\n\n');
+    const current = reflections.get(entryId);
+    if (current?.entryText === entryText && (current.pending || !force)) {
+        return current.result;
     }
 
-    const cached = forceRegenerate ? undefined : reflectionCache.get(entryId);
-    if (cached) {
-        setIsLoading(false);
-        setError(null);
-        setData(cached);
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-        const storedEntry = await getEntry(entryId);
-        setEntry(storedEntry);
-
-        if (!storedEntry) {
-            setData(null);
-            setError('Entry not found');
-            return;
-        }
-
-        if (!cached) {
-            const entryText = buildEntryText(storedEntry);
-            const reflection = await withTimeout(
-                generateEntryReflection({ entryText }),
-                REFLECTION_TIMEOUT_MS,
-                'Reflection',
-            );
-            reflectionCache.set(entryId, reflection);
-            setData(reflection);
-        }
-    } catch (e) {
-        setData(null);
-        if (e instanceof Error && /timed out/i.test(e.message)) {
-            setError('The reflection took too long to arrive. Try again.');
-        } else if (e instanceof Error) {
-            setError(e.message);
-        } else {
-            setError('Failed to load reflection');
-        }
-    } finally {
-        setIsLoading(false);
-    }
+    const result = withTimeout(generateEntryReflection({ entryText }), REFLECTION_TIMEOUT_MS, 'Reflection');
+    const request = { entryText, result, pending: true };
+    reflections.delete(entryId);
+    reflections.set(entryId, request);
+    result.then(
+        () => {
+            request.pending = false;
+            for (const [key, value] of reflections) {
+                if (reflections.size <= MAX_RECENT_REFLECTIONS) break;
+                if (!value.pending) reflections.delete(key);
+            }
+        },
+        () => {
+            // A timeout must allow retry, without evicting a newer revision.
+            if (reflections.get(entryId) === request) reflections.delete(entryId);
+        },
+    );
+    return result;
 }
 
 export function useEntryReflection(entryId?: string): UseEntryReflectionState {
-    const resolvedEntryId = useMemo(() => {
-        if (!entryId) return undefined;
-        return Array.isArray(entryId) ? entryId[0] : entryId;
-    }, [entryId]);
-
+    const resolvedEntryId = Array.isArray(entryId) ? entryId[0] : entryId;
+    const accountId = useActiveAccountId();
+    const loadId = useRef<symbol | null>(null);
     const [entry, setEntry] = useState<JournalEntry | null>(null);
     const [data, setData] = useState<EntryReflectionResult | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const load = useCallback(async (forceRegenerate = false): Promise<void> => {
-        if (!resolvedEntryId) {
-            setEntry(null);
-            setData(null);
-            setError('Missing entryId');
-            return;
-        }
-
-        const loadKey = `${resolvedEntryId}:${forceRegenerate ? 'force' : 'cached'}`;
-        const pending = inFlightLoads.get(loadKey);
-        if (pending) return pending;
-
-        const run = loadReflection(resolvedEntryId, forceRegenerate, {
-            setEntry,
-            setData,
-            setIsLoading,
-            setError,
-        });
-        inFlightLoads.set(loadKey, run);
-
+    const load = useCallback(async (force = false) => {
+        const id = Symbol();
+        loadId.current = id;
+        const active = () => id === loadId.current && accountId === getActiveAccountId();
+        setIsLoading(true);
+        setError(null);
+        setData(null);
+        setEntry(null);
         try {
-            await run;
-        } finally {
-            if (inFlightLoads.get(loadKey) === run) {
-                inFlightLoads.delete(loadKey);
+            if (!resolvedEntryId) throw new Error('Missing entryId');
+            const storedEntry = await getEntry(resolvedEntryId);
+            if (!active()) return;
+            if (!storedEntry) {
+                reflections.delete(resolvedEntryId);
+                throw new Error('Entry not found');
             }
+            setEntry(storedEntry);
+            const response = await reflectionFor(resolvedEntryId, storedEntry, force);
+            if (active()) setData(response);
+        } catch (error) {
+            if (!active()) return;
+            const message = error instanceof Error ? error.message : 'Failed to load reflection';
+            setError(/timed out/i.test(message) ? 'The reflection took too long to arrive. Try again.' : message);
+        } finally {
+            if (active()) setIsLoading(false);
         }
-    }, [resolvedEntryId]);
+    }, [resolvedEntryId, accountId]);
 
-    // `refresh` must keep a stable identity: consumers list it in effect
-    // dependency arrays, and an inline arrow here re-fires those effects on
-    // every render.
     const refresh = useCallback(() => load(true), [load]);
 
     useEffect(() => {
-        load();
+        void load();
+        return () => { loadId.current = null; };
     }, [load]);
 
-    return {
-        entry,
-        data,
-        isLoading,
-        error,
-        refresh,
-    };
+    return { entry, data, isLoading, error, refresh };
 }

@@ -1,6 +1,7 @@
 /* eslint-disable import/first */
 import { act, renderHook } from '@testing-library/react-native';
 import { REFLECTION_TIMEOUT_MS, useEntryReflection } from '../../hooks/journal/useEntryReflection';
+import { activateAccount, clearActiveAccount } from '../../services/account/accountRuntime';
 import type { JournalEntry } from '../../services/journal/journalStorage.types';
 
 const mockEntry: JournalEntry = {
@@ -151,6 +152,105 @@ describe('useEntryReflection', () => {
             expect(result.current.error).toBeNull();
         } finally {
             jest.useRealTimers();
+        }
+    });
+});
+
+describe('reflection request ownership', () => {
+    beforeEach(() => {
+        mockedGenerate.mockClear();
+    });
+
+    it('delivers one in-flight result to both a remount and a concurrent consumer', async () => {
+        let finish!: (data: Awaited<ReturnType<typeof generateEntryReflection>>) => void;
+        mockedGenerate.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+        const first = renderHook(() => useEntryReflection('entry-remount'));
+        await act(async () => {});
+        first.unmount();
+
+        const second = renderHook(() => useEntryReflection('entry-remount'));
+        const other = renderHook(() => useEntryReflection('entry-remount'));
+        await act(async () => {});
+        await act(async () => {
+            finish({ reflection: 'One result', keyInsight: '', suggestions: [] });
+        });
+
+        expect(mockedGenerate).toHaveBeenCalledTimes(1);
+        expect(second.result.current.data?.reflection).toBe('One result');
+        expect(other.result.current.data).toBe(second.result.current.data);
+        expect(other.result.current.isLoading).toBe(false);
+    });
+
+    it('joins a pending initial generation rather than starting an overlapping retry', async () => {
+        let finish!: (data: Awaited<ReturnType<typeof generateEntryReflection>>) => void;
+        mockedGenerate.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+        const view = renderHook(() => useEntryReflection('entry-overlap'));
+        await act(async () => {});
+        await act(async () => {
+            const retry = view.result.current.refresh();
+            await Promise.resolve();
+            finish({ reflection: 'Still one', keyInsight: '', suggestions: [] });
+            await retry;
+        });
+        expect(mockedGenerate).toHaveBeenCalledTimes(1);
+        expect(view.result.current.data?.reflection).toBe('Still one');
+    });
+
+    it('ignores a late reply from a previous entry after navigation', async () => {
+        let finish!: (data: Awaited<ReturnType<typeof generateEntryReflection>>) => void;
+        mockedGenerate.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+        let entryId = 'entry-previous';
+        const view = renderHook(() => useEntryReflection(entryId));
+        await act(async () => {});
+        entryId = 'entry-current';
+        view.rerender({});
+        await act(async () => {});
+        const current = view.result.current.data;
+        expect(current).not.toBeNull();
+        await act(async () => {
+            finish({ reflection: 'Stale response', keyInsight: '', suggestions: [] });
+        });
+        expect(view.result.current.data).toBe(current);
+        expect(mockedGenerate).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not share a cached result or a pending request between accounts', async () => {
+        await activateAccount('account-one');
+        let finish!: (data: Awaited<ReturnType<typeof generateEntryReflection>>) => void;
+        mockedGenerate.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+        const view = renderHook(() => useEntryReflection('shared-entry-id'));
+        try {
+            await act(async () => {});
+            await act(async () => { await activateAccount('account-two'); });
+            const second = view.result.current.data;
+            expect(second).not.toBeNull();
+            await act(async () => {
+                finish({ reflection: 'Private result', keyInsight: '', suggestions: [] });
+            });
+            expect(view.result.current.data).toBe(second);
+            await act(async () => { await activateAccount('account-three'); });
+            expect(mockedGenerate).toHaveBeenCalledTimes(3);
+            expect(view.result.current.data).not.toBe(second);
+        } finally {
+            view.unmount();
+            await clearActiveAccount();
+        }
+    });
+
+    it('reuses unchanged writing, but not an edit to the same entry', async () => {
+        const original = mockEntry.messages[0].content;
+        try {
+            const first = renderHook(() => useEntryReflection('entry-edit'));
+            await act(async () => {});
+            first.unmount();
+            mockEntry.messages[0].content = 'New draft content.';
+            const next = renderHook(() => useEntryReflection('entry-edit'));
+            await act(async () => {});
+            expect(mockedGenerate).toHaveBeenCalledTimes(2);
+            expect(mockedGenerate).toHaveBeenLastCalledWith({ entryText: 'New draft content.' });
+            expect(next.result.current.data).not.toBeNull();
+        } finally {
+            mockEntry.messages[0].content = original;
         }
     });
 });

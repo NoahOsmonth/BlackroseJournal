@@ -19,7 +19,6 @@ import {
     triggerHaptic,
 } from '@/constants/motion';
 import { BLACKROSE_PALETTE } from '@/constants/theme';
-import { useRefreshOnFinishRun } from '@/hooks/journal/useRefreshOnFinishRun';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useEntryReflection } from '@/hooks/useEntryReflection';
 import type { AiFeedbackValue } from '@/services/feedback/feedbackStorage';
@@ -167,17 +166,17 @@ export default function EntryReflectionScreen() {
     }, [params.entryId]);
 
     const { data, isLoading, error, refresh } = useEntryReflection(entryId);
-    const [reflectionStreamDone, setReflectionStreamDone] = useState(false);
+    // Instant completion runs before the screen reset effect in Reduce Motion.
+    // Show the insight immediately instead of waiting on that animation signal.
+    const [streamFinished, setReflectionStreamDone] = useState(false);
+    const reflectionStreamDone = Boolean(useReducedMotion()) || streamFinished;
 
     useEffect(() => {
         setReflectionStreamDone(false);
     }, [data?.reflection]);
 
-    // When the background analysis lands, refresh the reflection so the
-    // entry's analysis-backed content (and any regenerated reflection) shows.
-    // One refresh per finished run — never one per render.
-    useRefreshOnFinishRun(refresh, entryId);
-
+    // The reflection uses only the saved user messages. Memory/analysis completion
+    // updates the banner, not the text; regenerating here would replay the card.
     const handleBack = () => {
         router.replace('/(tabs)/entries');
     };
@@ -214,7 +213,7 @@ export default function EntryReflectionScreen() {
     const canContinue = !isLoading && !error && Boolean(data);
 
     return (
-        <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
+        <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark">
             <View className="flex-1 max-w-md mx-auto w-full">
                 <View className="min-h-[56px] flex-row items-center justify-end bg-surface-light px-5 dark:bg-surface-dark">
                     <Pressable
@@ -378,7 +377,7 @@ export default function EntryReflectionScreen() {
                     )}
                 </ScrollView>
 
-                <View className="px-5 pb-6 pt-4">
+                <View className="px-5 py-4">
                     <Pressable
                         onPress={handleContinue}
                         disabled={!canContinue}

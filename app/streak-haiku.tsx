@@ -7,7 +7,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
     cancelAnimation,
     useAnimatedStyle,
@@ -197,7 +197,7 @@ export default function StreakHaikuScreen() {
     const dayLabel = displayStreak === 1 ? 'day' : 'days';
 
     return (
-        <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark" edges={['top']}>
+        <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark">
             <View className="mx-auto w-full max-w-md flex-1">
                 <View className="min-h-[56px] flex-row items-center justify-between bg-surface-light px-4 py-3 dark:bg-surface-dark">
                     <Text
@@ -217,7 +217,7 @@ export default function StreakHaikuScreen() {
                     </Pressable>
                 </View>
 
-                <View className="flex-1 px-4">
+                <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 16 }}>
                     <View className="mt-8 items-center">
                         <View className="flex-row items-center gap-2">
                             <Animated.View style={flameAnimatedStyle}>
@@ -285,7 +285,7 @@ export default function StreakHaikuScreen() {
                                                 key={`haiku-line-${index}`}
                                                 text={line}
                                                 index={index}
-                                                active={index <= activeLineIndex}
+                                                active={reducedMotion || index <= activeLineIndex}
                                                 showCursor={index === activeLineIndex}
                                                 reducedMotion={reducedMotion}
                                                 onComplete={() => {
@@ -312,24 +312,22 @@ export default function StreakHaikuScreen() {
                             </>
                         )}
                     </View>
+                </ScrollView>
 
-                    <View className="flex-1" />
-
-                    <View className="pb-8">
-                        <Pressable
-                            onPress={handleExit}
-                            accessibilityRole="button"
-                            accessibilityLabel="Continue"
-                            className="min-h-[52px] items-center justify-center rounded-[14px] bg-bone-light active:opacity-85 dark:bg-bone-dark"
+                <View className="px-4 py-4">
+                    <Pressable
+                        onPress={handleExit}
+                        accessibilityRole="button"
+                        accessibilityLabel="Continue"
+                        className="min-h-[52px] items-center justify-center rounded-[14px] bg-bone-light active:opacity-85 dark:bg-bone-dark"
+                    >
+                        <Text
+                            className="text-[16px] text-on-bone-light dark:text-on-bone-dark"
+                            style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
                         >
-                            <Text
-                                className="text-[16px] text-on-bone-light dark:text-on-bone-dark"
-                                style={{ fontFamily: 'PlusJakartaSansSemiBold' }}
-                            >
-                                Continue
-                            </Text>
-                        </Pressable>
-                    </View>
+                            Continue
+                        </Text>
+                    </Pressable>
                 </View>
             </View>
         </SafeAreaView>
