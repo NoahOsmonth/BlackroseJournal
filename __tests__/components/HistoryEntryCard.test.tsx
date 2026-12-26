@@ -54,7 +54,7 @@ const threadsItem: HistoryItem = {
 
 describe('HistoryEntryCard', () => {
     it('renders journal meta without inventing mood', () => {
-        render(<HistoryEntryCard item={journalItem} onPress={jest.fn()} isLast />);
+        render(<HistoryEntryCard item={journalItem} onPress={jest.fn()} />);
         expect(screen.getByText('Journal')).toBeTruthy();
         expect(screen.getByText('Grateful Code')).toBeTruthy();
         expect(screen.getByText('Feeling progress on personal projects.')).toBeTruthy();
@@ -63,7 +63,7 @@ describe('HistoryEntryCard', () => {
     });
 
     it('labels a note written on Threads instead of claiming a conversation', () => {
-        render(<HistoryEntryCard item={threadsItem} onPress={jest.fn()} isLast />);
+        render(<HistoryEntryCard item={threadsItem} onPress={jest.fn()} />);
         expect(screen.getByText('Written on Threads')).toBeTruthy();
         expect(screen.queryByText('Journal')).toBeNull();
     });
@@ -75,15 +75,30 @@ describe('HistoryEntryCard', () => {
     });
 
     it('renders the title in the serif display face', () => {
-        render(<HistoryEntryCard item={journalItem} onPress={jest.fn()} isLast />);
+        render(<HistoryEntryCard item={journalItem} onPress={jest.fn()} />);
         expect(screen.getByText('Grateful Code').props.style).toEqual(
             expect.objectContaining({ fontFamily: 'PlayfairDisplayRegular' })
         );
     });
 
+    it('keeps the full mood and time accessible on a compact tile', () => {
+        render(<HistoryEntryCard item={morningItem} width={156} onPress={jest.fn()} />);
+        expect(screen.getByText('Hopeful')).toBeTruthy();
+        expect(screen.getByText(/8:04/)).toBeTruthy();
+        expect(screen.getByLabelText('Open Wellbeing Important').props.accessibilityHint)
+            .toMatch(/Morning note, 8:04.*Hopeful/);
+    });
+
+    it('falls back to the source when the title is blank and never repeats the excerpt', () => {
+        const item = { ...morningItem, title: ' ', summary: 'Morning note' };
+        render(<HistoryEntryCard item={item} featured onPress={jest.fn()} />);
+        expect(screen.getAllByText('Morning note')).toHaveLength(1);
+        expect(screen.getByLabelText('Open Morning note')).toBeTruthy();
+    });
+
     it('invokes onPress when pressed', () => {
         const onPress = jest.fn();
-        render(<HistoryEntryCard item={journalItem} onPress={onPress} isLast />);
+        render(<HistoryEntryCard item={journalItem} onPress={onPress} />);
         fireEvent.press(screen.getByLabelText('Open Grateful Code'));
         expect(onPress).toHaveBeenCalledTimes(1);
     });

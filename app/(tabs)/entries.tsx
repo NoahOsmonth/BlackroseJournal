@@ -1,19 +1,19 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FinishBackgroundBanner } from '@/components/entries/FinishBackgroundBanner';
 import { HistoryHeader } from '@/components/history/HistoryHeader';
 import { HistoryEmpty } from '@/components/history/HistoryEmpty';
-import { HistorySection } from '@/components/history/HistorySection';
+import { HistoryGrid } from '@/components/history/HistorySection';
+import { HISTORY_MAX_WIDTH, historyLayout } from '@/components/history/historyLayout';
 import { HistorySkeleton } from '@/components/history/HistorySkeleton';
 import { BottomNav, ResumeSessionBanner } from '@/components/journal';
 import { RevealItem } from '@/components/ui/RevealItem';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { StaggerEntranceItem } from '@/components/ui/StaggerEntrance';
 import { useScrollReveal } from '@/components/ui/useScrollReveal';
 import {
     filterHistorySections,
@@ -27,8 +27,6 @@ import {
     getMostRecentActiveSession,
     type ChatSession,
 } from '@/services/ai/sessionStorage';
-
-const STAGGER_CAP = 6;
 
 function getWeekWindow(weekOffset: number, now: Date) {
     const start = new Date(now);
@@ -57,6 +55,10 @@ function isIntentionSession(session: ChatSession): boolean {
 export default function EntriesScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
+    // Keep focused cards and their controls above the floating dock and its raised write button.
+    const dockClearance = 60 + 14 + Math.max(insets.bottom, Platform.OS === 'android' ? 52 : 8);
+    const { width, fontScale } = useWindowDimensions();
+    const layout = useMemo(() => historyLayout(width, fontScale), [width, fontScale]);
     const { scrollY, onScroll } = useScrollReveal();
     const { sections, draftCount, isLoading, refresh: refreshFeed } = useHistoryFeed();
     const { goToTab } = useTabNavigation();
@@ -152,9 +154,10 @@ export default function EntriesScreen() {
     const isEmpty = !isLoading && filteredSections.length === 0;
 
     return (
-        <ScreenContainer edges="top">
+        <ScreenContainer edges="top" maxContentWidth={HISTORY_MAX_WIDTH}>
             <View style={{ flex: 1 }}>
                 <HistoryHeader
+                    layout={layout}
                     filter={filter}
                     onFilter={setFilter}
                     draftCount={draftCount}
@@ -177,11 +180,11 @@ export default function EntriesScreen() {
                     ref={listRef}
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
-                    style={{ flex: 1 }}
+                    style={{ flex: 1, marginBottom: dockClearance }}
                     contentContainerStyle={{
-                        paddingHorizontal: 20,
-                        paddingTop: 20,
-                        paddingBottom: Math.max(112, insets.bottom + 96),
+                        paddingHorizontal: layout.gutter,
+                        paddingTop: 16,
+                        paddingBottom: 24,
                     }}
                     showsVerticalScrollIndicator={false}
                     onScroll={onScroll}
@@ -200,7 +203,7 @@ export default function EntriesScreen() {
                     ) : null}
 
                     {isLoading && !hasAnyItems ? (
-                        <HistorySkeleton />
+                        <HistorySkeleton layout={layout} />
                     ) : isEmpty ? (
                         <HistoryEmpty
                             hasAnyItems={hasAnyItems}
@@ -210,30 +213,12 @@ export default function EntriesScreen() {
                             onWritePress={() => router.push('/chat')}
                         />
                     ) : (
-                        <View style={{ gap: 26 }}>
-                            {filteredSections.map((section, index) => {
-                                const content = <HistorySection section={section} onPressItem={handlePressItem} />;
-
-                                if (index >= STAGGER_CAP || isSearching || weekFilterActive || filter !== 'all') {
-                                    return <View key={section.dateKey}>{content}</View>;
-                                }
-
-                                return (
-                                    <StaggerEntranceItem
-                                        key={section.dateKey}
-                                        index={index}
-                                        columns={1}
-                                        totalItems={Math.min(filteredSections.length, STAGGER_CAP)}
-                                        staggerType="linear"
-                                        baseDelayMs={30}
-                                        delayFactorMs={50}
-                                        className="w-full"
-                                    >
-                                        {content}
-                                    </StaggerEntranceItem>
-                                );
-                            })}
-                        </View>
+                        <HistoryGrid
+                            sections={filteredSections}
+                            onPressItem={handlePressItem}
+                            layout={layout}
+                            animate={!isSearching && !weekFilterActive && filter === 'all'}
+                        />
                     )}
                 </Animated.ScrollView>
             </View>

@@ -1,38 +1,37 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Skeleton } from '@/components/ui/Skeleton';
+
 import { LoadingStatus } from '@/components/ui/LoadingStatus';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { BLACKROSE_PALETTE } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { arrangeTiles, historyLayout, tileWidth, type HistoryLayout } from './historyLayout';
 
-function DaySkeleton() {
+export function HistorySkeleton({ layout = historyLayout(390, 1) }: { layout?: HistoryLayout }) {
+    const colors = BLACKROSE_PALETTE[useColorScheme() === 'dark' ? 'dark' : 'light'];
     return (
-        <View style={{ gap: 10 }}>
-            <View>
-                <Skeleton className="h-4 w-36" />
-            </View>
-            <View
-                style={{
-                    paddingLeft: 32,
-                    gap: 10,
-                }}
-            >
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Skeleton className="h-3 w-24" />
-                    <Skeleton className="h-3 w-14" />
-                </View>
-                <Skeleton className="h-4 w-48" />
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-20" />
-            </View>
-        </View>
-    );
-}
-
-export function HistorySkeleton() {
-    return (
-        <View style={{ gap: 20 }} accessibilityLabel="Loading history">
+        <View style={{ gap: layout.gap }} accessibilityLabel="Loading history">
             <LoadingStatus label="Loading your history" compact />
-            <DaySkeleton />
-            <DaySkeleton />
+            <Skeleton className="h-4 w-36 rounded-md" />
+            {arrangeTiles([0, 1, 2], layout.columns).map((row) => (
+                <View key={row[0]} style={{ flexDirection: 'row', gap: layout.gap }}>
+                    {row.map((id, index) => (
+                        <View
+                            key={id}
+                            style={{
+                                flex: tileWidth(layout, row.length, index), padding: 16, gap: 16,
+                                borderRadius: 20, backgroundColor: colors.surface,
+                            }}
+                        >
+                            <Skeleton className="h-3 w-1/2 rounded-md" />
+                            <Skeleton className="h-6 w-3/4 rounded-md" />
+                            <Skeleton className="h-4 w-full rounded-md" />
+                            <Skeleton className="h-4 w-2/3 rounded-md" />
+                            <Skeleton className="h-3 w-1/3 rounded-md" />
+                        </View>
+                    ))}
+                </View>
+            ))}
         </View>
     );
 }

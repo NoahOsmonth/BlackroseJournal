@@ -28,7 +28,10 @@ export function HistoryEmpty({ hasAnyItems, isSearching, onWritePress, category 
     const action = onClear ? 'Clear filters' : 'Write an entry';
 
     return (
-        <View style={{ alignItems: 'center', paddingHorizontal: 16, paddingVertical: 56 }}>
+        <View style={{
+            alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: 520,
+            backgroundColor: colors.surface, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 40,
+        }}>
             <Ionicons name={isSearching ? 'search-outline' : 'book-outline'} size={32} color={colors.roseMuted} />
             <Text
                 accessibilityRole="header"
@@ -39,7 +42,7 @@ export function HistoryEmpty({ hasAnyItems, isSearching, onWritePress, category 
             <Text
                 style={{
                     fontFamily: 'PlusJakartaSansRegular', fontSize: 14, lineHeight: 21,
-                    color: colors.text2, textAlign: 'center', marginTop: 8, maxWidth: 250,
+                    color: colors.text, opacity: 0.75, textAlign: 'center', marginTop: 8, maxWidth: 250,
                 }}
             >
                 {message}
@@ -50,9 +53,9 @@ export function HistoryEmpty({ hasAnyItems, isSearching, onWritePress, category 
                     accessibilityRole="button"
                     accessibilityLabel={action}
                     className="mt-6 min-h-[44px] max-w-[220px] items-center justify-center rounded-full px-6 py-2 active:opacity-70"
-                    style={{ backgroundColor: colors.text }}
+                    style={{ backgroundColor: colors.roseMuted }}
                 >
-                    <Text style={{ color: colors.bg, textAlign: 'center', fontFamily: 'PlusJakartaSansSemiBold', fontSize: 14 }}>
+                    <Text style={{ color: colors.onAccent, textAlign: 'center', fontFamily: 'PlusJakartaSansSemiBold', fontSize: 14 }}>
                         {action}
                     </Text>
                 </Pressable>
